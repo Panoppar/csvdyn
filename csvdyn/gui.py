@@ -35,6 +35,36 @@ FONT_NORMAL = ("Tahoma", 12)
 FONT_HEADER = ("Tahoma", 14, "bold")
 
 
+def _parse_dnd_file_list(data: str) -> list[str]:
+    """Parses tkinterdnd2's DND_FILES event.data: a space-separated list
+    where any path containing a space is wrapped in {curly braces}.
+
+    Deliberately does NOT use self.root.tk.splitlist() here: Tcl's list
+    parser treats backslash as an escape character, so a raw Windows path
+    like "C:\\Users\\foo\\bar.csv" gets silently corrupted (backslashes
+    dropped, characters merged) when run through it. This parser only
+    looks for brace boundaries and whitespace, never touching backslashes.
+    """
+    paths: list[str] = []
+    rest = data.strip()
+    while rest:
+        if rest.startswith("{"):
+            end = rest.find("}")
+            if end == -1:
+                paths.append(rest[1:])
+                break
+            paths.append(rest[1:end])
+            rest = rest[end + 1 :].lstrip()
+        else:
+            space_idx = rest.find(" ")
+            if space_idx == -1:
+                paths.append(rest)
+                break
+            paths.append(rest[:space_idx])
+            rest = rest[space_idx + 1 :].lstrip()
+    return paths
+
+
 class CsvdynApp:
     def __init__(self) -> None:
         self.ruleset: RuleSet = load_ruleset()
@@ -119,7 +149,7 @@ class CsvdynApp:
     # ---- selection -------------------------------------------------------
 
     def _on_drop(self, event) -> None:
-        paths = self.root.tk.splitlist(event.data)
+        paths = _parse_dnd_file_list(event.data)
         self._queue_files([Path(p) for p in paths if p.lower().endswith(".csv")])
 
     def _on_pick_file(self) -> None:
