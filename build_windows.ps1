@@ -63,7 +63,7 @@ Write-Host "Running PyInstaller (one-folder mode)..."
     --windowed `
     --noconfirm `
     --clean `
-    csvdyn\gui.py
+    run_csvdyn.py
 
 Write-Host "Copying config/ (read-only rules) into the build output..."
 Copy-Item -Path (Join-Path $root "config") -Destination (Join-Path $root "dist\csvdyn\config") -Recurse -Force
