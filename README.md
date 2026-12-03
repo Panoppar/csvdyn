@@ -1,0 +1,81 @@
+# csvdyn (Phase 1)
+
+A local-only desktop tool that reads a hospital CSV export, cuts/formats
+columns, and hashes personal-data columns with Argon2id, per the rules in
+`config/rules.yaml`. **Phase 1 has no network access and no upload
+step** -- see [SECURITY.md](SECURITY.md) for the full threat model and
+[docs/IT_GUIDE.md](docs/IT_GUIDE.md) / [docs/USER_GUIDE_TH.md](docs/USER_GUIDE_TH.md)
+for deployment and end-user instructions.
+
+## Project layout
+
+```
+csvdyn/
+  config.py          # loads config/rules.yaml (read-only)
+  hashing.py          # Argon2id, deterministic salt, NO pepper/secret
+  transform.py         # applies a matched rule's column actions
+  policy.py            # the pre-release policy gate (section "Policy gate" in SECURITY.md)
+  output_writer.py     # atomic, collision-safe writes; CSV/manifest/rejects
+  release.py           # release_output() -- the single Phase-2 chokepoint
+  history.py           # local JSON "already converted this file" tracker
+  logging_setup.py     # value-free, rotating logging
+  controller.py         # orchestrates the full pipeline (no UI code)
+  gui.py                # Tkinter presenter -- renders controller results only
+config/
+  rules.yaml           # column rules + policy thresholds (read-only at runtime)
+sample_data/
+  appointmentlist.csv  # the sample file shape described in the spec
+tests/                 # unit + required security tests
+docs/
+  IT_GUIDE.md
+  USER_GUIDE_TH.md
+build_windows.ps1       # PyInstaller one-folder packaging script
+requirements.lock       # pinned runtime dependencies
+requirements-dev.lock    # pinned dev/test/build tooling
+```
+
+## Setting up a dev environment
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\pip install -r requirements.lock -r requirements-dev.lock
+```
+
+## Running the tests
+
+```powershell
+.\.venv\Scripts\python -m pytest tests/ -v
+```
+
+43 tests, including the required security tests from spec section 6:
+no-plaintext-leak, policy-blocks-all-output-on-failure, no-cell-values-in-logs,
+no-network-connection-ever, and no-pepper/keyring-code-anywhere.
+
+## Running the GUI locally
+
+```powershell
+.\.venv\Scripts\python -m csvdyn.gui
+```
+
+## Building the Windows package
+
+See [build_windows.ps1](build_windows.ps1) and
+[docs/IT_GUIDE.md](docs/IT_GUIDE.md).
+
+## Design notes worth knowing before touching the code
+
+- **No pepper, anywhere, on purpose.** See SECURITY.md A4. Do not add one
+  back without updating `tests/test_security_no_pepper.py` and rereading
+  that section.
+- **The policy gate in `policy.py` is independent of what a rule
+  declares.** Even if a rule's YAML says a column is hashed, the gate
+  re-checks the actual output cells for the hash pattern before any file
+  is written. Don't remove that re-check as "redundant" -- it is the
+  thing that catches a transform bug before it becomes a data leak.
+- **`release_output()` is the only path from "approved data" to "bytes on
+  disk that Phase 2 can see."** Phase 2 upload code should be added after
+  this function, consuming its `ReleasedOutput` return value -- never a
+  raw path.
+- **No new dependency that talks to a network**, ever, in Phase 1. If a
+  future dependency transitively pulls one in, that's a problem to flag,
+  not silence.

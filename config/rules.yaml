@@ -1,0 +1,72 @@
+# csvdyn rule definitions. Read-only at runtime; end users have no screen
+# to edit this file (prevents accidentally turning hashing off).
+#
+# policy.must_hash: columns that MUST end up hashed (or blank) in every
+# output row. Enforced by csvdyn/policy.py before any file is released.
+policy:
+  must_hash: [hn, name, phone, nok_phone, nok_name]
+  max_reject_ratio: 0.05
+  salt_label: v1
+  unknown_columns: drop  # mandatory; csvdyn never emits a column the rule didn't name
+
+rules:
+  - name: appointment_list
+    description: "นัดคนไข้ (appointmentlist.csv)"
+    match:
+      # A file matches this rule only if its header is exactly this set
+      # (case-insensitive, whitespace-trimmed), in any column order.
+      header: [no., date, time, hn, gender, age, name, phone, nok phone, nok name, status, comment]
+    columns:
+      - source: "no."
+        target: "no"
+        action: keep
+      - source: date
+        target: date
+        action: format_date
+        input_formats: ["%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y"]
+        output_format: "%Y-%m-%d"
+      - source: time
+        target: time
+        action: keep
+      - source: hn
+        target: hn
+        action: hash
+        mode: deterministic
+      - source: gender
+        target: gender
+        action: keep
+      - source: age
+        target: age
+        action: keep
+      - source: name
+        target: name
+        action: hash
+        mode: deterministic
+      - source: phone
+        target: phone
+        action: hash
+        mode: deterministic
+      - source: "nok phone"
+        target: nok_phone
+        action: hash
+        mode: deterministic
+      - source: "nok name"
+        target: nok_name
+        action: hash
+        mode: deterministic
+      - source: status
+        target: status
+        action: keep
+      - source: comment
+        target: comment
+        # Free-text comments can contain unstructured PII that cannot be
+        # reliably hashed or validated, so this build drops the column
+        # rather than passing it through. Recorded as an added assumption
+        # in SECURITY.md (A8).
+        action: drop
+
+argon2:
+  time_cost: 3
+  memory_cost: 65536
+  parallelism: 4
+  hash_len: 32

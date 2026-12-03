@@ -1,0 +1,213 @@
+# SECURITY.md -- csvdyn (Phase 1)
+
+## Scope of this document
+
+Phase 1 of csvdyn is a **local-only** desktop tool. It reads a CSV file
+from disk, hashes/formats columns according to `config/rules.yaml`, and
+writes output files to a local folder. **It never uploads anything and
+never opens a network connection.** Uploading to SeaweedFS/S3 is Phase 2
+and is explicitly out of scope -- no upload code exists anywhere in this
+codebase (see "Phase 2" section below).
+
+## Threat model
+
+**csvdyn protects against accidental mistakes**, not against a
+determined attacker who already has access to the machine or the output
+files:
+
+- A staff member forgetting to hash a column, or picking the wrong file
+  type -> blocked by the policy gate (see below): no output is written
+  unless every required column is actually hashed.
+- A rule being edited to accidentally disable hashing -> the rules file
+  lives in the installation folder as a read-only config; end users have
+  no screen to edit it.
+- A corrupted/partial output file appearing in the output folder -> all
+  writes are atomic (temp file + rename); nothing partial is ever visible.
+
+**csvdyn does NOT protect against:**
+
+- A user who intentionally works around it on their own machine (for
+  example, opening the raw source file directly, or disabling an
+  antivirus/DLP control). That is outside what a desktop app can enforce.
+- A user manually copying the *raw, unprocessed* source CSV elsewhere
+  (email, USB drive, personal cloud storage). **csvdyn has no way to stop
+  this.** It must be handled by hospital policy and tooling (DLP, web
+  filtering, USB policy, email attachment scanning) -- not by this
+  application.
+- Anyone with access to the *output* files and knowledge of how csvdyn
+  hashes values (see "Hashing is not anonymization" below).
+
+## A1-A7: assumptions from the spec, and their limits
+
+- **A1 (target machine):** Windows 10/11 64-bit, standard user (no admin
+  rights), no Python preinstalled. Shipped as a PyInstaller one-folder
+  build; no system-wide install, no services, no scheduled tasks.
+- **A2 (network):** the host machine may have internet access, but
+  csvdyn itself never uses it. Enforced by: no network-client dependency
+  in `requirements.lock` (no `requests`, `boto3`, etc.), and an automated
+  test (`tests/test_security_no_network.py`) that patches
+  `socket.socket.connect` / `socket.create_connection` to raise, then runs
+  the entire read -> transform -> policy -> write pipeline through that
+  patch. The test passing proves no connection attempt occurred during
+  that run.
+- **A3 (data volume):** designed for files up to ~50 MB / ~100,000 rows,
+  processed a few files at a time. The implementation loads one file into
+  memory at a time, which is adequate at this scale but would need
+  streaming for much larger files -- out of scope for Phase 1.
+- **A4 (no pepper/secret -- the core design decision):** there is no
+  secret key, pepper, environment variable, or keyring/Credential Manager
+  entry anywhere in this program. The "deterministic" hashing mode
+  derives its salt only from non-secret values:
+
+  ```
+  salt = SHA-256("csvdyn:" + salt_label + ":" + column_name)[:16]
+  ```
+
+  `salt_label` (default `v1`) lives in `config/rules.yaml`, in plain
+  text, as policy config -- not a secret. This means the same input value
+  in the same column hashes to the same output on every machine, with
+  zero key provisioning, which is exactly what "compare across
+  files/machines without any setup" requires.
+
+  **Trade-off, stated plainly: this is NOT anonymization.** HN numbers
+  and phone numbers are low-entropy values. Anyone who has (a) an output
+  file and (b) knowledge of how csvdyn hashes (which is in this public
+  repository) can brute-force the entire space of plausible HNs/phone
+  numbers and match them to hashes by just re-running the same
+  computation. Argon2id's cost parameters make each guess slow, but they
+  do not make the guess impossible -- a small search space is still a
+  small search space.
+
+  **Consequence: output files must still be treated and access-controlled
+  as personal data**, not as de-identified/anonymous data. They remove
+  *display* of the raw value, not its determinability.
+
+  **Safer alternatives for a future phase** (not implemented now, by
+  design -- see spec section 3.3):
+  - Add a pepper/secret back in, provisioned per-deployment (reintroduces
+    key-management burden, which Phase 1 explicitly avoids).
+  - Replace hashing with a random token + a separate, access-controlled
+    lookup table (tokenization) -- breaks the "guessable from the hash
+    alone" property, at the cost of needing a token vault.
+
+- **A5 (users):** non-technical hospital staff. UI is Thai-only, the
+  primary flow is select file -> one button -> done (2-3 clicks), and
+  every error message is plain Thai text plus a short code for IT.
+- **A6 (what "accidental mistakes" means, restated):** see Threat model
+  above.
+- **A7 (legal/PDPA):** csvdyn does not make legal/compliance decisions.
+  The hospital's DPO decides those. Items the DPO should specifically
+  review for this tool:
+  1. Whether hashed-but-guessable output still counts as personal data
+     under PDPA for retention/access-control purposes (recommendation:
+     yes, treat it as such -- see A4 above).
+  2. Who may access `%USERPROFILE%\Documents\csvdyn_output` and what
+     folder permissions/encryption (e.g. BitLocker) are required on
+     staff machines.
+  3. Retention period for output files and for the local conversion
+     history (`history.json`) and logs.
+  4. Whether `salt_label` should ever be rotated, and what that means for
+     comparing old vs. new hashes (rotating it intentionally breaks
+     cross-batch comparison -- see "Hash scheme versioning" below).
+  5. Whether dropping the free-text `comment` column (see A8 below) is
+     acceptable, or whether a separate retention/redaction process is
+     needed for it instead.
+
+- **A8 (added during implementation, not in the original spec):** the
+  sample rule for `appointmentlist.csv` **drops the `comment` column
+  entirely** rather than hashing or passing it through. Free-text fields
+  can contain unstructured PII (e.g. a patient's name written inline)
+  that cannot be reliably detected or hashed at the field level. Dropping
+  it is the safer default; a future rule could instead redact or hash
+  specific detected patterns in free text, but that is a much larger
+  effort explicitly out of scope here.
+
+## Hash scheme versioning
+
+The Argon2id parameters (`time_cost`, `memory_cost`, `parallelism`,
+`hash_len`), `salt_label`, and `hash_scheme_version` are all recorded in
+every manifest. **Changing any of them means old and new hashes are not
+comparable** -- there is no migration path, by design; a changed
+parameter set should be treated as producing an entirely new, unrelated
+set of hashes.
+
+## Policy gate (why no output can ever leak plaintext)
+
+Before any byte is written to the output folder, `csvdyn/policy.py` runs
+every check below, in order, and stops at the first failure. On any
+failure: **zero output files are written** (any temp files used during
+the check are deleted), and the user sees a short Thai message plus an
+error code (e.g. `E-POL-03`) to report to IT.
+
+1. The file's header must match a known rule. No match = no file is
+   processed at all (code `E-POL-01`).
+2. The matched rule must declare `hash` for every column listed in
+   `policy.must_hash` (code `E-POL-02`).
+3. Independently of what the rule *declares*, every actual output cell in
+   a `must_hash` column must be empty or match the expected hash pattern
+   -- this catches bugs in the transform step itself, not just
+   misconfigured rules (code `E-POL-03`).
+4. The ratio of rejected rows to input rows must not exceed
+   `policy.max_reject_ratio` (default 5%) (code `E-POL-04`).
+5. The output must contain no columns beyond what the rule explicitly
+   lists (`unknown_columns: drop` is mandatory, not configurable to
+   anything else) (code `E-POL-05`).
+
+`config/rules.yaml` lives in the installation folder and is loaded
+read-only. There is no in-app screen to edit it, specifically so a user
+cannot accidentally (or otherwise) turn hashing off from the GUI.
+
+## Logging and local history
+
+- Log lines may only ever contain: timestamp, a truncated sha256,
+  rule name, row counts, status, and a short error code. **Never a cell
+  value, never a patient name.**
+- Filenames are logged only if the `log_filenames` option is explicitly
+  turned on (default: **off**), because a filename can itself carry
+  identifying information.
+- The manifest file written alongside each output **does** include the
+  source filename (this is a mandatory manifest field per spec, separate
+  from the `log_filenames` log setting) along with sha256s, rule name,
+  config/hash-scheme versions, Argon2 parameters, `salt_label`, and row
+  counts. It never contains any cell value.
+- Local conversion history (`history.json`, under
+  `%LOCALAPPDATA%\csvdyn\`) stores only sha256/status/timestamp (plus
+  filename if `log_filenames` is on), and is used solely to warn the user
+  "you already converted this file" before they reprocess it.
+- Logs rotate at 2 MB with 3 backups, so they cannot grow unbounded.
+
+## No network, enforced
+
+- No network-client dependency exists in `requirements.lock` (no
+  `requests`, `boto3`, `urllib3`-for-remote-calls, etc.).
+- No telemetry, auto-update, version check, or crash reporter that sends
+  data anywhere.
+- `tests/test_security_no_network.py` patches `socket.socket.connect`
+  and `socket.create_connection` to raise `AssertionError`, then runs the
+  full read -> preview -> transform -> policy -> write pipeline through
+  that patch. If the pipeline still completes successfully, no network
+  call was attempted.
+
+## Phase 2: what changes in the threat model once upload exists
+
+Phase 1 deliberately has **zero upload code**. To make Phase 2 (uploading
+released output to SeaweedFS/S3) possible without rewriting Phase 1:
+
+- The only function allowed to turn "policy-approved data" into "bytes on
+  disk" is `release_output()` in `csvdyn/release.py`. It returns a
+  `ReleasedOutput` object (paths + sha256 + row counts + rule name) --
+  **not** a bare path string. A Phase 2 upload step would take this
+  object as its only input, so it can never be pointed at an arbitrary,
+  unvalidated file.
+- All transform/policy/write logic lives outside the GUI
+  (`csvdyn/controller.py`, `policy.py`, `transform.py`,
+  `output_writer.py`); `csvdyn/gui.py` only renders the results. This
+  controller/presenter split means an upload step can be added as a new
+  stage after `release_output()` without touching the GUI layer.
+
+When upload is added, the threat model changes substantially and will
+need its own review: network egress becomes possible (so A2 no longer
+holds), the destination's access control and transport security become
+part of the trust boundary, and the question of whether to add a
+server-side pepper/key (reversing part of A4) should be revisited at that
+point. None of that is decided or implemented here.
