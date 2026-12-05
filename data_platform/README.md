@@ -40,12 +40,16 @@ csvdyn (local, offline)
   landing zone for uploaded files (`incoming/<rule>/<file>`).
 - **pipeline** (`./pipeline`) -- polls SeaweedFS for new files, loads
   them into **bronze** (raw, 1:1, untyped), then rebuilds **silver**
-  (typed/cleaned) and **gold** (dashboard-ready aggregates) in MySQL.
+  (typed/cleaned) and **gold** (row-level, query-ready) in MySQL.
 - **MySQL** -- three databases: `bronze`, `silver`, `gold`. A
   `pipeline` user has full access to all three; a separate `metabase`
   user has **read-only access to `gold` only** -- Metabase never sees
-  bronze/silver, which still carry hashed-but-sensitive identifiers.
-- **Metabase** -- dashboards, built on top of `gold`.
+  bronze/silver, which still carry hashed-but-sensitive identifiers (and
+  so, as of the row-level redesign below, does gold -- see "Bronze/
+  silver/gold").
+- **Metabase** -- dashboards, built on top of `gold`; each dashboard's
+  questions do their own aggregation in SQL, since gold itself is
+  row-level, not pre-aggregated.
 
 ## Server-side re-validation (why upload-web doesn't just trust the file)
 
@@ -83,27 +87,39 @@ first one.
 - **silver** (`pipeline/sql/silver/*.sql`) -- one typed/cleaned table per
   bronze table: dates parsed to `DATE`, times to `TIME`, money/counts
   cast to `DECIMAL`/`INT`, blank strings normalized to `NULL`.
-- **gold** (`pipeline/sql/gold/*.sql`) -- seventeen dashboard-ready
-  tables covering OPD volume, wait times (a six-stage breakdown:
-  screening, history-taking, doctor wait, consultation, billing,
-  pharmacy), patient-level ICD-10 search, IPD census and LOS,
-  payor/finance summaries, discharge outcomes, referral/revisit/readmit
-  quality metrics, no-show rates, and drug dispensing. Each file
-  documents its own join/grouping choices and any real limitations of
-  the underlying de-identified data (e.g. IPD diagnosis text is dropped
-  by its csvdyn rule, so IPD diagnosis-frequency gold tables only have
-  ICD-10 codes, not descriptions -- OPD's pre-aggregated
-  `topdiagnosisreport.csv` is used instead where a human-readable label
-  is needed). A handful of small gold tables
-  (`opd_visits_by_hour`, `opd_payor_mix`, `opd_patient_summary`) exist
-  purely so Metabase never needs direct access to silver, which still
-  carries hashed-but-sensitive identifiers -- see "MySQL" above (the
-  `metabase` user only has `SELECT` on `gold`).
+- **gold** (`pipeline/sql/gold/*.sql`) -- **row-level, as-is** (one
+  table per rule, 15 total, mirroring silver 1:1): every gold table is a
+  straight copy of its matching silver table, one row per visit/
+  admission/appointment/dispense-line, **with no `GROUP BY` or
+  aggregate function anywhere in this layer**. A couple of tables add a
+  per-row enrichment join for a human-readable diagnosis label (e.g.
+  `outpatientstatistics` joins in `problem` from the hospital's own
+  pre-aggregated `topdiagnosisreport`, since the patient-level
+  `Diagnosis` text column is dropped by its own csvdyn rule -- codes
+  outside that report are left `NULL`), and
+  `patient_waiting_time_statistics_op` adds three per-row derived
+  wait-stage columns computed from existing timestamps -- but nothing
+  collapses multiple rows into one. **Aggregation happens entirely in
+  each Metabase question's own SQL** (`metabase/setup_metabase.py`),
+  reading straight off these row-level tables.
 
-Both layers rebuild via a **full TRUNCATE + INSERT SELECT** every time
-new files are ingested, not incrementally -- correct by construction and
-fast enough at this project's data volume (tens of thousands of rows);
-a larger deployment would want incremental merge/upsert logic instead.
+  **Real consequence of this design, not a side effect to gloss over:**
+  gold now carries hashed HN/VN/AN at row granularity, the same as
+  silver. A Metabase viewer can see individual (hashed) visit/admission
+  rows, not just aggregate counts -- a change from this project's
+  earlier pre-aggregated gold layer, where no single row was traceable
+  to one visit. The hashes are still Argon2id/SHA-256, not plaintext
+  (see `../SECURITY.md` A4), but anyone with Metabase access and enough
+  patience could now in principle correlate rows across dashboards by
+  matching hash values. Gold's data is still only reachable through the
+  `metabase` MySQL user (read-only, gold only -- see "MySQL" above), so
+  this is a tradeoff within that boundary, not a breach of it.
+
+Silver and gold both rebuild via a **full TRUNCATE + INSERT SELECT**
+every time new files are ingested, not incrementally -- correct by
+construction and fast enough at this project's data volume (tens of
+thousands of rows); a larger deployment would want incremental
+merge/upsert logic instead.
 
 ## Running it
 

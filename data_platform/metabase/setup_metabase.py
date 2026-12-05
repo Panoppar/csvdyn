@@ -12,6 +12,16 @@ this project covers fund transfers/insurance claims, and reproducing it
 would mean fabricating a whole new data domain -- skipped by the
 person's own choice when asked.
 
+Gold is row-level ("as-is", not aggregated) -- see
+pipeline/sql/gold/*.sql: every gold table is a straight (optionally
+enriched/joined) copy of its matching silver table, one row per visit/
+admission/appointment, with no GROUP BY anywhere in the pipeline layer.
+Every question below does its own aggregation in SQL against those
+row-level tables. The real consequence: gold now carries hashed HN/VN/
+AN at row granularity (same as silver), not just aggregate counts --
+Metabase viewers can see individual (hashed) visit rows, not only
+summary statistics.
+
 Uses only the Python standard library (urllib) against Metabase's own
 REST API -- no browser automation, no extra dependencies. Re-running
 this script deletes and recreates every question/dashboard again (not
@@ -38,7 +48,7 @@ METABASE_URL = os.environ.get("METABASE_URL", "http://localhost:3000")
 ADMIN_EMAIL = os.environ.get("METABASE_ADMIN_EMAIL", "admin@csvdyn.local")
 ADMIN_PASSWORD = os.environ.get("METABASE_ADMIN_PASSWORD", "CsvdynAdmin!2026")
 GOLD_DB_NAME = "gold"
-EXPECTED_GOLD_TABLES = 17
+EXPECTED_GOLD_TABLES = 15
 
 
 def _load_env_file(path: Path) -> dict:
@@ -144,16 +154,25 @@ def find_or_create_gold_database(session: str) -> int:
 
 
 def wait_for_tables(session: str, db_id: int, expected_count: int, timeout_s: int = 60) -> dict[str, int]:
+    """Triggers a schema sync and polls until Metabase's cached table
+    list has settled on EXACTLY expected_count tables -- not merely
+    ">=", which would (and once did) silently match against a stale
+    cached list from before gold's table set changed, returning before
+    the real sync had actually finished.
+    """
     api("POST", f"/api/database/{db_id}/sync_schema", session=session)
     deadline = time.time() + timeout_s
     tables: dict[str, int] = {}
+    time.sleep(3)  # give the just-triggered sync a moment before the first check
     while time.time() < deadline:
         meta = api("GET", f"/api/database/{db_id}/metadata", session=session)
         tables = {t["name"]: t["id"] for t in meta.get("tables", [])}
-        if len(tables) >= expected_count:
+        if len(tables) == expected_count:
             return tables
         time.sleep(3)
-    raise RuntimeError(f"only found {len(tables)} tables after {timeout_s}s, expected {expected_count}")
+    raise RuntimeError(
+        f"found {len(tables)} tables after {timeout_s}s, expected exactly {expected_count}: {sorted(tables)}"
+    )
 
 
 def delete_all_existing_content(session: str) -> None:
@@ -185,154 +204,175 @@ def delete_all_existing_content(session: str) -> None:
 # project's file types.
 # ---------------------------------------------------------------------------
 
+# Gold is row-level (as-is, no GROUP BY anywhere in pipeline/sql/gold/)
+# -- every aggregation below happens in the question's own SQL, reading
+# straight from gold's per-visit/per-admission rows.
+#
 # (table_name, question_name, display_type, sql, description)
 QUESTIONS = [
     # --- Home Overview ------------------------------------------------
     (
-        "daily_opd_summary", "KPI: OPD Visits (Total)", "scalar",
-        "SELECT SUM(visit_count) AS opd_visits FROM gold.daily_opd_summary",
+        "outpatientstatistics", "KPI: OPD Visits (Total)", "scalar",
+        "SELECT COUNT(*) AS opd_visits FROM gold.outpatientstatistics",
         "Total outpatient visits across the whole dataset.",
     ),
     (
-        "appointment_noshow_rate", "KPI: Appointments (Total)", "scalar",
-        "SELECT SUM(total_appointments) AS appointments FROM gold.appointment_noshow_rate",
+        "appointment_list", "KPI: Appointments (Total)", "scalar",
+        "SELECT COUNT(*) AS appointments FROM gold.appointment_list",
         "Total scheduled appointments across the whole dataset.",
     ),
     (
-        "appointment_noshow_rate", "KPI: Appointment No-Show Rate", "scalar",
-        "SELECT ROUND(100.0 * SUM(noshow_count) / NULLIF(SUM(total_appointments), 0), 1) AS noshow_rate_pct "
-        "FROM gold.appointment_noshow_rate",
+        "appointment_list", "KPI: Appointment No-Show Rate", "scalar",
+        "SELECT ROUND(100.0 * SUM(CASE WHEN status = 'no-show' THEN 1 ELSE 0 END) / COUNT(*), 1) AS noshow_rate_pct "
+        "FROM gold.appointment_list",
         "Share of scheduled appointments where the patient did not show up, overall.",
     ),
     (
-        "ipd_daily_census", "KPI: IPD Admissions (Total)", "scalar",
-        "SELECT SUM(admission_count) AS ipd_admissions FROM gold.ipd_daily_census",
+        "patient_on_wards", "KPI: IPD Admissions (Total)", "scalar",
+        "SELECT COUNT(*) AS ipd_admissions FROM gold.patient_on_wards",
         "Total inpatient admissions across the whole dataset.",
     ),
     (
-        "ipd_daily_census", "KPI: IPD Average Length of Stay", "scalar",
-        "SELECT ROUND(SUM(admission_count * avg_los_days) / NULLIF(SUM(admission_count), 0), 1) AS avg_los_days "
-        "FROM gold.ipd_daily_census",
-        "Admission-weighted average length of stay, in days.",
+        "patient_on_wards", "KPI: IPD Average Length of Stay", "scalar",
+        "SELECT ROUND(AVG(los), 1) AS avg_los_days FROM gold.patient_on_wards",
+        "Average length of stay across all admissions, in days.",
     ),
     (
-        "referral_summary", "KPI: Referrals Out (Total)", "scalar",
-        "SELECT SUM(referral_count) AS referrals_out FROM gold.referral_summary",
+        "referoutstatistic", "KPI: Referrals Out (Total)", "scalar",
+        "SELECT COUNT(*) AS referrals_out FROM gold.referoutstatistic",
         "Total visits referred out to another facility.",
     ),
     (
-        "opd_visits_by_hour", "OPD Visits by Hour of Day", "bar",
-        "SELECT hour_of_day, visit_count FROM gold.opd_visits_by_hour ORDER BY hour_of_day",
+        "patient_waiting_time_statistics_op", "OPD Visits by Hour of Day", "bar",
+        "SELECT HOUR(arrived) AS hour_of_day, COUNT(*) AS visit_count "
+        "FROM gold.patient_waiting_time_statistics_op WHERE arrived IS NOT NULL "
+        "GROUP BY HOUR(arrived) ORDER BY hour_of_day",
         "Intraday OPD arrival pattern -- only OPD is available; this project has no ER or IPD hourly data.",
     ),
     (
-        "daily_opd_summary", "OPD Visits per Day (Trend)", "line",
-        "SELECT visit_date, visit_count FROM gold.daily_opd_summary ORDER BY visit_date",
+        "outpatientstatistics", "OPD Visits per Day (Trend)", "line",
+        "SELECT `date`, COUNT(*) AS visit_count FROM gold.outpatientstatistics GROUP BY `date` ORDER BY `date`",
         "Daily outpatient visit volume across the whole dataset.",
     ),
     (
-        "opd_payor_mix", "OPD Patient Mix by Payor", "pie",
-        "SELECT payor, visit_count FROM gold.opd_payor_mix ORDER BY visit_count DESC",
+        "outpatientstatistics", "OPD Patient Mix by Payor", "pie",
+        "SELECT payor, COUNT(*) AS visit_count FROM gold.outpatientstatistics "
+        "WHERE payor IS NOT NULL GROUP BY payor ORDER BY visit_count DESC",
         "OPD visit share by payor scheme, across the whole dataset (not just 'today').",
     ),
     # --- ICD-10 Search --------------------------------------------------
     (
-        "icd10_opd_search", "KPI: Distinct ICD-10 Codes (OPD)", "scalar",
-        "SELECT COUNT(*) AS code_count FROM gold.icd10_opd_search",
+        "outpatientstatistics", "KPI: Distinct ICD-10 Codes (OPD)", "scalar",
+        "SELECT COUNT(DISTINCT icd10) AS code_count FROM gold.outpatientstatistics WHERE icd10 IS NOT NULL",
         "Distinct ICD-10 codes seen across OPD visits. (This project's mock diagnosis catalog has 24 OPD "
         "codes, far fewer than a real hospital's full ICD-10 usage -- a scale difference worth knowing, not a bug.)",
     ),
     (
-        "opd_patient_summary", "KPI: Patients Served (Distinct HN)", "scalar",
-        "SELECT distinct_patients FROM gold.opd_patient_summary",
+        "outpatientstatistics", "KPI: Patients Served (Distinct HN)", "scalar",
+        "SELECT COUNT(DISTINCT hn) AS distinct_patients FROM gold.outpatientstatistics WHERE icd10 IS NOT NULL",
         "Distinct patients with at least one OPD diagnosis recorded.",
     ),
     (
-        "icd10_opd_search", "KPI: Total OPD Visits (with diagnosis)", "scalar",
-        "SELECT SUM(visit_count) AS total_visits FROM gold.icd10_opd_search",
+        "outpatientstatistics", "KPI: Total OPD Visits (with diagnosis)", "scalar",
+        "SELECT COUNT(*) AS total_visits FROM gold.outpatientstatistics WHERE icd10 IS NOT NULL",
         "Total OPD visits with a recorded ICD-10 code.",
     ),
     (
-        "icd10_opd_search", "KPI: Most Frequent Diagnosis", "scalar",
-        "SELECT CONCAT('[', icd10, '] ', COALESCE(problem, '(no description available)')) AS top_diagnosis "
-        "FROM gold.icd10_opd_search ORDER BY visit_count DESC LIMIT 1",
+        "outpatientstatistics", "KPI: Most Frequent Diagnosis", "scalar",
+        "SELECT CONCAT('[', icd10, '] ', COALESCE(problem, icd10)) AS top_diagnosis "
+        "FROM gold.outpatientstatistics WHERE icd10 IS NOT NULL "
+        "GROUP BY icd10, problem ORDER BY COUNT(*) DESC LIMIT 1",
         "The single most frequent OPD diagnosis by visit count.",
     ),
     (
-        "icd10_opd_search", "Top 20 ICD-10 Codes (Visits vs. Patients)", "bar",
-        "SELECT CONCAT('[', icd10, '] ', COALESCE(problem, icd10)) AS diagnosis, visit_count, distinct_patients "
-        "FROM gold.icd10_opd_search ORDER BY visit_count DESC LIMIT 20",
+        "outpatientstatistics", "Top 20 ICD-10 Codes (Visits vs. Patients)", "bar",
+        "SELECT CONCAT('[', icd10, '] ', COALESCE(problem, icd10)) AS diagnosis, "
+        "COUNT(*) AS visit_count, COUNT(DISTINCT hn) AS distinct_patients "
+        "FROM gold.outpatientstatistics WHERE icd10 IS NOT NULL "
+        "GROUP BY icd10, problem ORDER BY visit_count DESC LIMIT 20",
         "Visit count and distinct-patient count per diagnosis, most frequent first.",
     ),
     (
-        "icd10_opd_search", "Top 5 Diagnoses Share (vs. All Others)", "pie",
-        "SELECT COALESCE(problem, icd10) AS diagnosis, visit_count FROM gold.icd10_opd_search "
-        "ORDER BY visit_count DESC LIMIT 5 "
+        "outpatientstatistics", "Top 5 Diagnoses Share (vs. All Others)", "pie",
+        "SELECT COALESCE(problem, icd10) AS diagnosis, COUNT(*) AS visit_count "
+        "FROM gold.outpatientstatistics WHERE icd10 IS NOT NULL "
+        "GROUP BY icd10, problem ORDER BY visit_count DESC LIMIT 5 "
         "UNION ALL "
         "SELECT 'All other diagnoses' AS diagnosis, "
-        "  (SELECT SUM(visit_count) FROM gold.icd10_opd_search) "
-        "  - (SELECT SUM(visit_count) FROM (SELECT visit_count FROM gold.icd10_opd_search "
-        "     ORDER BY visit_count DESC LIMIT 5) top5) AS visit_count",
+        "  (SELECT COUNT(*) FROM gold.outpatientstatistics WHERE icd10 IS NOT NULL) "
+        "  - (SELECT SUM(visit_count) FROM ("
+        "       SELECT COUNT(*) AS visit_count FROM gold.outpatientstatistics WHERE icd10 IS NOT NULL "
+        "       GROUP BY icd10 ORDER BY visit_count DESC LIMIT 5"
+        "     ) top5) AS visit_count",
         "The top 5 diagnoses by visit count, against everything else combined.",
     ),
     (
-        "icd10_opd_search", "Top 10 Diagnoses (Ranked Table)", "table",
-        "SELECT ROW_NUMBER() OVER (ORDER BY visit_count DESC) AS `rank`, icd10, "
-        "COALESCE(problem, '(no description available)') AS problem, distinct_patients, visit_count "
-        "FROM gold.icd10_opd_search ORDER BY visit_count DESC LIMIT 10",
+        "outpatientstatistics", "Top 10 Diagnoses (Ranked Table)", "table",
+        "SELECT ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC) AS `rank`, icd10, "
+        "COALESCE(problem, '(no description available)') AS problem, "
+        "COUNT(DISTINCT hn) AS distinct_patients, COUNT(*) AS visit_count "
+        "FROM gold.outpatientstatistics WHERE icd10 IS NOT NULL "
+        "GROUP BY icd10, problem ORDER BY visit_count DESC LIMIT 10",
         "Ranked top-10 OPD diagnoses with both distinct-patient and visit counts.",
     ),
     # --- OPD Waiting Time ------------------------------------------------
     (
-        "daily_opd_waiting_stages", "KPI: Avg Screening Wait (min)", "scalar",
-        "SELECT ROUND(AVG(screening_wait_min), 1) AS avg_min FROM gold.daily_opd_waiting_stages",
+        "patient_waiting_time_statistics_op", "KPI: Avg Screening Wait (min)", "scalar",
+        "SELECT ROUND(AVG(screening_wait_min), 1) AS avg_min FROM gold.patient_waiting_time_statistics_op",
         "Average wait from registration to arrival/triage, in minutes.",
     ),
     (
-        "daily_opd_waiting_stages", "KPI: Avg History-Taking Wait (min)", "scalar",
-        "SELECT ROUND(AVG(history_taking_wait_min), 1) AS avg_min FROM gold.daily_opd_waiting_stages",
+        "patient_waiting_time_statistics_op", "KPI: Avg History-Taking Wait (min)", "scalar",
+        "SELECT ROUND(AVG(history_taking_wait_min), 1) AS avg_min FROM gold.patient_waiting_time_statistics_op",
         "Average wait from arrival to being sent to the doctor's queue, in minutes.",
     ),
     (
-        "daily_opd_waiting_stages", "KPI: Avg Wait for Doctor (min)", "scalar",
-        "SELECT ROUND(AVG(doctor_wait_min), 1) AS avg_min FROM gold.daily_opd_waiting_stages",
+        "patient_waiting_time_statistics_op", "KPI: Avg Wait for Doctor (min)", "scalar",
+        "SELECT ROUND(AVG(doctor_wait_min), 1) AS avg_min FROM gold.patient_waiting_time_statistics_op",
         "Average wait from being queued to consultation start, in minutes.",
     ),
     (
-        "daily_opd_waiting_stages", "KPI: Avg Consultation Duration (min)", "scalar",
-        "SELECT ROUND(AVG(consultation_min), 1) AS avg_min FROM gold.daily_opd_waiting_stages",
+        "patient_waiting_time_statistics_op", "KPI: Avg Consultation Duration (min)", "scalar",
+        "SELECT ROUND(AVG(consultation_min), 1) AS avg_min FROM gold.patient_waiting_time_statistics_op",
         "Average consultation duration, in minutes.",
     ),
     (
-        "daily_opd_waiting_stages", "KPI: Avg Wait for Medicine (min)", "scalar",
-        "SELECT ROUND(AVG(pharmacy_wait_min), 1) AS avg_min FROM gold.daily_opd_waiting_stages",
+        "patient_waiting_time_statistics_op", "KPI: Avg Wait for Medicine (min)", "scalar",
+        "SELECT ROUND(AVG(pharmacy_wait_min), 1) AS avg_min FROM gold.patient_waiting_time_statistics_op",
         "Average wait at the pharmacy after financial discharge, in minutes.",
     ),
     (
-        "daily_opd_waiting_stages", "KPI: Avg Wait for Billing (min)", "scalar",
-        "SELECT ROUND(AVG(billing_wait_min), 1) AS avg_min FROM gold.daily_opd_waiting_stages",
+        "patient_waiting_time_statistics_op", "KPI: Avg Wait for Billing (min)", "scalar",
+        "SELECT ROUND(AVG(billing_wait_min), 1) AS avg_min FROM gold.patient_waiting_time_statistics_op",
         "Average wait between medical and financial discharge, in minutes.",
     ),
     (
-        "daily_opd_waiting_stages", "KPI: Avg Total Visit Duration (min)", "scalar",
-        "SELECT ROUND(AVG(total_wait_min), 1) AS avg_min FROM gold.daily_opd_waiting_stages",
+        "patient_waiting_time_statistics_op", "KPI: Avg Total Visit Duration (min)", "scalar",
+        "SELECT ROUND(AVG(total_wait_min), 1) AS avg_min FROM gold.patient_waiting_time_statistics_op",
         "Average total elapsed time from registration to medicine dispense, in minutes.",
     ),
     (
-        "daily_opd_waiting_stages", "Daily Waiting Time Trend (All Stages)", "line",
-        "SELECT visit_date, screening_wait_min, history_taking_wait_min, doctor_wait_min, "
-        "consultation_min, billing_wait_min, pharmacy_wait_min, total_wait_min "
-        "FROM gold.daily_opd_waiting_stages ORDER BY visit_date",
-        "All six wait stages plus the total, by day, across the whole dataset.",
+        "patient_waiting_time_statistics_op", "Daily Waiting Time Trend (All Stages)", "line",
+        "SELECT visit_date, "
+        "ROUND(AVG(screening_wait_min), 1) AS screening_wait_min, "
+        "ROUND(AVG(history_taking_wait_min), 1) AS history_taking_wait_min, "
+        "ROUND(AVG(doctor_wait_min), 1) AS doctor_wait_min, "
+        "ROUND(AVG(consultation_min), 1) AS consultation_min, "
+        "ROUND(AVG(billing_wait_min), 1) AS billing_wait_min, "
+        "ROUND(AVG(pharmacy_wait_min), 1) AS pharmacy_wait_min, "
+        "ROUND(AVG(total_wait_min), 1) AS total_wait_min "
+        "FROM gold.patient_waiting_time_statistics_op GROUP BY visit_date ORDER BY visit_date",
+        "All six wait stages plus the total, averaged per day, across the whole dataset.",
     ),
     (
-        "daily_opd_waiting_stages", "12-Month Waiting Time Summary", "table",
+        "patient_waiting_time_statistics_op", "12-Month Waiting Time Summary", "table",
         "SELECT DATE_FORMAT(visit_date, '%Y-%m') AS `month`, "
         "ROUND(AVG(screening_wait_min), 1) AS screening, ROUND(AVG(history_taking_wait_min), 1) AS history_taking, "
         "ROUND(AVG(doctor_wait_min), 1) AS wait_for_doctor, ROUND(AVG(consultation_min), 1) AS consultation, "
         "ROUND(AVG(billing_wait_min), 1) AS billing, ROUND(AVG(pharmacy_wait_min), 1) AS pharmacy, "
         "ROUND(AVG(total_wait_min), 1) AS total "
-        "FROM gold.daily_opd_waiting_stages GROUP BY DATE_FORMAT(visit_date, '%Y-%m') ORDER BY `month` DESC LIMIT 12",
+        "FROM gold.patient_waiting_time_statistics_op GROUP BY DATE_FORMAT(visit_date, '%Y-%m') "
+        "ORDER BY `month` DESC LIMIT 12",
         "Monthly average of every wait stage, most recent month first.",
     ),
 ]
