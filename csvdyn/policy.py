@@ -8,7 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .config import Policy, Rule
-from .hashing import is_valid_hash_or_empty
+from .hashing import SHA256_HEX_LEN, is_valid_hex_string_or_empty
 from .transform import TransformResult
 
 ERR_NO_RULE = "E-POL-01"
@@ -41,22 +41,37 @@ class PolicyCheckResult:
         return PolicyCheckResult(ok=True)
 
 
-def check_rule_has_required_hashing(rule: Rule, policy: Policy) -> PolicyCheckResult:
+def check_rule_has_required_hashing(rule: Rule) -> PolicyCheckResult:
+    """Every column the RULE ITSELF declares as must_hash (see config.py's
+    Rule.must_hash -- this is per-rule, not a single global list, since
+    different file types have entirely different sensitive columns) must
+    actually be a hash action, whether or not it's also present in
+    output_columns(). A declared must_hash target that the rule dropped,
+    kept as plaintext, or simply forgot to list under columns at all is
+    equally a failure here.
+    """
     hashed_targets = {c.target for c in rule.columns if c.action == "hash"}
-    missing = [m for m in policy.must_hash if m in rule.output_columns() and m not in hashed_targets]
-    # A must_hash column that the rule doesn't emit at all is also missing protection.
-    missing += [m for m in policy.must_hash if m not in rule.output_columns() and m not in hashed_targets and m not in missing]
+    missing = [m for m in rule.must_hash if m not in hashed_targets]
     if missing:
         return PolicyCheckResult.failure(ERR_MISSING_HASH_COLUMN)
     return PolicyCheckResult.success()
 
 
-def check_no_plaintext_leak(result: TransformResult, policy: Policy, hash_len: int) -> PolicyCheckResult:
+def check_no_plaintext_leak(result: TransformResult, rule: Rule, argon2_hash_len: int) -> PolicyCheckResult:
+    """Independently of what the rule declares, re-checks the ACTUAL output
+    cells. Each must_hash column is validated against the hex length its
+    own configured mode actually produces (sha256 is always 64 hex chars
+    regardless of the Argon2 hash_len setting) so a column hashed with the
+    "wrong" mode for its declared length still gets caught, not waved
+    through by an accidental length coincidence.
+    """
     for row in result.out_rows:
-        for col_name in policy.must_hash:
+        for col_name in rule.must_hash:
             if col_name not in row:
                 continue
-            if not is_valid_hash_or_empty(row[col_name], hash_len=hash_len):
+            mode = rule.mode_for_target(col_name)
+            expected_hex_len = SHA256_HEX_LEN if mode == "sha256" else argon2_hash_len * 2
+            if not is_valid_hex_string_or_empty(row[col_name], expected_hex_len):
                 return PolicyCheckResult.failure(ERR_PLAINTEXT_LEAK)
     return PolicyCheckResult.success()
 
@@ -86,8 +101,8 @@ def run_all_checks(
 ) -> PolicyCheckResult:
     """Runs every policy-check step in order; stops at the first failure."""
     for check in (
-        lambda: check_rule_has_required_hashing(rule, policy),
-        lambda: check_no_plaintext_leak(result, policy, hash_len),
+        lambda: check_rule_has_required_hashing(rule),
+        lambda: check_no_plaintext_leak(result, rule, hash_len),
         lambda: check_reject_ratio(result, policy),
         lambda: check_no_unknown_columns(result, rule),
     ):

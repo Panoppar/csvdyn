@@ -1,22 +1,36 @@
 # csvdyn rule definitions. Read-only at runtime; end users have no screen
 # to edit this file (prevents accidentally turning hashing off).
 #
-# policy.must_hash: columns that MUST end up hashed (or blank) in every
-# output row. Enforced by csvdyn/policy.py before any file is released.
+# Each rule declares its own `must_hash` list: target column names THIS
+# rule must emit as hashed. This is deliberately per-rule, not a single
+# global list -- different hospital report types have entirely different
+# sensitive columns (some have none at all, e.g. topdiagnosisreport).
+# Enforced by csvdyn/policy.py before any file is released: a must_hash
+# column that ends up dropped, kept as plaintext, or simply missing from
+# a rule's columns list is treated exactly like a column that was hashed
+# incorrectly -- zero output is written either way.
+#
+# Two hash modes are available for action: hash columns:
+#   mode: deterministic -- Argon2id, salted from salt_label + column name
+#                           (see csvdyn/hashing.py). Used for HN/patient ID.
+#   mode: sha256         -- plain, unsalted SHA-256. Used for VN/AN-style
+#                           visit identifiers, by explicit request: these
+#                           are join keys, not direct patient identifiers,
+#                           and don't need Argon2id's slow cost function.
+#                           Applied to every VN/AN-shaped column across
+#                           every rule below, even where a given file's
+#                           own notes didn't call it out individually.
 policy:
-  # name/phone/nok_phone/nok_name are dropped outright by the rule below
-  # (not hashed), so only hn is still both emitted and required to be
-  # hashed. See SECURITY.md "Dropped vs. hashed columns" for why.
-  must_hash: [hn]
   max_reject_ratio: 0.05
   salt_label: v1
-  unknown_columns: drop  # mandatory; csvdyn never emits a column the rule didn't name
+  unknown_columns: drop  # mandatory; csvdyn never emits a column a rule didn't name
 
 rules:
   - name: appointment_list
     description: "นัดคนไข้ (appointmentlist.csv)"
+    must_hash: [hn]
     match:
-      # A file matches this rule only if its header is exactly this set
+      # A file matches a rule only if its header is exactly this set
       # (case-insensitive, whitespace-trimmed), in any column order.
       header: [no., date, time, hn, gender, age, name, phone, nok phone, nok name, status, comment]
     columns:
@@ -45,7 +59,7 @@ rules:
         target: name
         # Dropped rather than hashed: patient name is high-value PII and
         # this build's policy no longer requires it to be retained even
-        # in hashed form. See SECURITY.md.
+        # in hashed form. See SECURITY.md A9.
         action: drop
       - source: phone
         target: phone
@@ -63,9 +77,566 @@ rules:
         target: comment
         # Free-text comments can contain unstructured PII that cannot be
         # reliably hashed or validated, so this build drops the column
-        # rather than passing it through. Recorded as an added assumption
-        # in SECURITY.md (A8).
+        # rather than passing it through. Recorded in SECURITY.md (A8).
         action: drop
+
+  - name: appointment_list_noshow
+    description: "รายการนัดที่ไม่มา (appointmentlist_noshow.csv)"
+    must_hash: [hn]
+    match:
+      header: ["No", Date, Time, HN, Gender, Age, Name, Phone, "Nok Phone", "Nok Name", status, Comments]
+    columns:
+      - source: "No"
+        target: "no"
+        action: keep
+      - source: Date
+        target: date
+        action: keep
+      - source: Time
+        target: time
+        action: keep
+      - source: HN
+        target: hn
+        action: hash
+        mode: deterministic
+      - source: Gender
+        target: gender
+        action: keep
+      - source: Age
+        target: age
+        action: keep
+      - source: Name
+        target: name
+        action: drop
+      - source: Phone
+        target: phone
+        action: drop
+      - source: "Nok Phone"
+        target: nok_phone
+        action: drop
+      - source: "Nok Name"
+        target: nok_name
+        action: drop
+      - source: status
+        target: status
+        action: keep
+      - source: Comments
+        target: comments
+        action: drop
+
+  - name: drugdispense_by_benefits
+    description: "รายการจ่ายยาตามสิทธิ (drugdispense_by_benefits.csv)"
+    # No patient identifiers in this file at all -- nothing to hash or drop.
+    must_hash: []
+    match:
+      header: ["ชื่อยา", "รหัสยา", "จำนวน", "หน่วย", "มูลค่า", "ต้นทุน", "service point", "payor plan", "agreement plan"]
+    columns:
+      - source: "ชื่อยา"
+        target: drug_name
+        action: keep
+      - source: "รหัสยา"
+        target: drug_code
+        action: keep
+      - source: "จำนวน"
+        target: quantity
+        action: keep
+      - source: "หน่วย"
+        target: unit
+        action: keep
+      - source: "มูลค่า"
+        target: value
+        action: keep
+      - source: "ต้นทุน"
+        target: cost
+        action: keep
+      - source: "service point"
+        target: service_point
+        action: keep
+      - source: "payor plan"
+        target: payor_plan
+        action: keep
+      - source: "agreement plan"
+        target: agreement_plan
+        action: keep
+
+  - name: outpatientstatistics
+    description: "สถิติผู้ป่วยนอก (outpatientstatistics.csv)"
+    must_hash: [hn, vn]
+    match:
+      header: ["No.", Date, HN, VN, "Patient Name", Age, Doctor, Diagnosis, "ICD 10", Payor, "D/C Date"]
+    columns:
+      - source: "No."
+        target: "no"
+        action: keep
+      - source: Date
+        target: date
+        action: keep
+      - source: HN
+        target: hn
+        action: hash
+        mode: deterministic
+      - source: VN
+        target: vn
+        action: hash
+        mode: sha256
+      - source: "Patient Name"
+        target: patient_name
+        action: drop
+      - source: Age
+        target: age
+        action: keep
+      - source: Doctor
+        target: doctor
+        action: drop
+      - source: Diagnosis
+        target: diagnosis
+        action: drop
+      - source: "ICD 10"
+        target: icd10
+        action: keep
+      - source: Payor
+        target: payor
+        action: keep
+      - source: "D/C Date"
+        target: dc_date
+        action: keep
+
+  - name: referoutstatistic
+    description: "สถิติการส่งต่อผู้ป่วยออก (referoutstatistic.csv)"
+    must_hash: [hn, vn_an]
+    match:
+      header: ["No.", "Visit Date", HN, "VN/AN", "Refer To", "Refer From", "Refer to Doctor", "Refer Date", "Refer Category", Cause]
+    columns:
+      - source: "No."
+        target: "no"
+        action: keep
+      - source: "Visit Date"
+        target: visit_date
+        action: keep
+      - source: HN
+        target: hn
+        action: hash
+        mode: deterministic
+      - source: "VN/AN"
+        target: vn_an
+        action: hash
+        mode: sha256
+      - source: "Refer To"
+        target: refer_to
+        action: keep
+      - source: "Refer From"
+        target: refer_from
+        action: keep
+      - source: "Refer to Doctor"
+        target: refer_to_doctor
+        action: drop
+      - source: "Refer Date"
+        target: refer_date
+        action: keep
+      - source: "Refer Category"
+        target: refer_category
+        action: keep
+      - source: Cause
+        target: cause
+        action: keep
+
+  - name: topdiagnosisreport
+    description: "รายงานการวินิจฉัยสูงสุด (topdiagnosisreport.csv)"
+    must_hash: []
+    match:
+      header: ["No.", Code, Problem, Total]
+    columns:
+      - source: "No."
+        target: "no"
+        action: keep
+      - source: Code
+        target: code
+        action: keep
+      - source: Problem
+        target: problem
+        action: keep
+      - source: Total
+        target: total
+        action: keep
+
+  - name: top10_diagnosis_ipd
+    description: "10 อันดับการวินิจฉัยผู้ป่วยใน (top10diagnosisrforipd.csv)"
+    must_hash: []
+    match:
+      header: ["No", Code, Problem, Total]
+    columns:
+      - source: "No"
+        target: "no"
+        action: keep
+      - source: Code
+        target: code
+        action: keep
+      - source: Problem
+        target: problem
+        action: keep
+      - source: Total
+        target: total
+        action: keep
+
+  - name: revisit_48hr
+    description: "ผู้ป่วยกลับมาซ้ำภายใน 48 ชม. (Revisit48Hr.csv)"
+    must_hash: [hn, vn]
+    match:
+      header: ["No.", LastVisitDate, LastDichargeDate, HN, VN, PatientName, Age, CurrentDiag, LastDiag]
+    columns:
+      - source: "No."
+        target: "no"
+        action: keep
+      - source: LastVisitDate
+        target: last_visit_date
+        action: keep
+      - source: LastDichargeDate
+        target: last_discharge_date
+        action: keep
+      - source: HN
+        target: hn
+        action: hash
+        mode: deterministic
+      - source: VN
+        target: vn
+        action: hash
+        mode: sha256
+      - source: PatientName
+        target: patient_name
+        action: drop
+      - source: Age
+        target: age
+        action: keep
+      - source: CurrentDiag
+        target: current_diag
+        action: keep
+      - source: LastDiag
+        target: last_diag
+        action: keep
+
+  - name: revisit_72hr
+    description: "ผู้ป่วยกลับมาซ้ำภายใน 72 ชม. (Revisit72Hr.csv)"
+    # "Revisit VN" is a VN-shaped column -- hashed with sha256 per the
+    # blanket "every VN and AN" rule, even though this file's own notes
+    # only called out hashing HN. See SECURITY.md A10.
+    must_hash: [hn, revisit_vn]
+    match:
+      header: ["No", "Revisit VN", "Revisit Date", LastVisitDate, LastDichargeDate, HN, PatientName, "Revisit Department", Age, PatientContact, Ward, Bed]
+    columns:
+      - source: "No"
+        target: "no"
+        action: keep
+      - source: "Revisit VN"
+        target: revisit_vn
+        action: hash
+        mode: sha256
+      - source: "Revisit Date"
+        target: revisit_date
+        action: keep
+      - source: LastVisitDate
+        target: last_visit_date
+        action: keep
+      - source: LastDichargeDate
+        target: last_discharge_date
+        action: keep
+      - source: HN
+        target: hn
+        action: hash
+        mode: deterministic
+      - source: PatientName
+        target: patient_name
+        action: drop
+      - source: "Revisit Department"
+        target: revisit_department
+        action: keep
+      - source: Age
+        target: age
+        action: keep
+      - source: PatientContact
+        target: patient_contact
+        action: drop
+      - source: Ward
+        target: ward
+        action: keep
+      - source: Bed
+        target: bed
+        action: keep
+
+  - name: appointment_not_arrive
+    description: "รายการนัดที่ไม่มาตามนัด (appointmentisnotarrive.csv)"
+    must_hash: [hn]
+    match:
+      header: ["No.", AppointmentDate, HN, PatientName, MobilePhone, Careprovider, Status, Comment]
+    columns:
+      - source: "No."
+        target: "no"
+        action: keep
+      - source: AppointmentDate
+        target: appointment_date
+        action: keep
+      - source: HN
+        target: hn
+        action: hash
+        mode: deterministic
+      - source: PatientName
+        target: patient_name
+        action: drop
+      - source: MobilePhone
+        target: mobile_phone
+        action: drop
+      - source: Careprovider
+        target: careprovider
+        action: drop
+      - source: Status
+        target: status
+        action: keep
+      - source: Comment
+        target: comment
+        action: drop
+
+  - name: patient_on_wards
+    description: "ผู้ป่วยในหอผู้ป่วย (patientonwards.csv)"
+    must_hash: [hn, an]
+    match:
+      header: ["No", Date, HN, AN, "Patient Name", Age, Doctor, Diagnosis, ICD10, Payor, Nationality, Bed, LOS, Total, Deposit, Balance]
+    columns:
+      - source: "No"
+        target: "no"
+        action: keep
+      - source: Date
+        target: date
+        action: keep
+      - source: HN
+        target: hn
+        action: hash
+        mode: deterministic
+      - source: AN
+        target: an
+        action: hash
+        mode: sha256
+      - source: "Patient Name"
+        target: patient_name
+        action: drop
+      - source: Age
+        target: age
+        action: keep
+      - source: Doctor
+        target: doctor
+        action: drop
+      - source: Diagnosis
+        target: diagnosis
+        action: drop
+      - source: ICD10
+        target: icd10
+        action: keep
+      - source: Payor
+        target: payor
+        action: keep
+      - source: Nationality
+        target: nationality
+        action: keep
+      - source: Bed
+        target: bed
+        action: keep
+      - source: LOS
+        target: los
+        action: keep
+      - source: Total
+        target: total
+        action: keep
+      - source: Deposit
+        target: deposit
+        action: keep
+      - source: Balance
+        target: balance
+        action: keep
+
+  - name: readmit_28day
+    description: "ผู้ป่วยกลับมานอนซ้ำภายใน 28 วัน (readmit28day.csv)"
+    must_hash: [hn, an]
+    match:
+      header: ["No.", LastVisitDate, LastDichargeDate, CurrentVisitDate, HN, AN, PatientName, Age, "Mobile Phone", Diagnosis]
+    columns:
+      - source: "No."
+        target: "no"
+        action: keep
+      - source: LastVisitDate
+        target: last_visit_date
+        action: keep
+      - source: LastDichargeDate
+        target: last_discharge_date
+        action: keep
+      - source: CurrentVisitDate
+        target: current_visit_date
+        action: keep
+      - source: HN
+        target: hn
+        action: hash
+        mode: deterministic
+      - source: AN
+        target: an
+        action: hash
+        mode: sha256
+      - source: PatientName
+        target: patient_name
+        action: drop
+      - source: Age
+        target: age
+        action: keep
+      - source: "Mobile Phone"
+        target: mobile_phone
+        action: drop
+      - source: Diagnosis
+        target: diagnosis
+        action: keep
+
+  - name: readmit_24hr
+    description: "ผู้ป่วยกลับมานอนซ้ำภายใน 24 ชม. (readmit24hr.csv)"
+    must_hash: [hn, vn]
+    match:
+      header: ["No.", LastVisitDate, LastDichargeDate, HN, VN, PatientName, Age, PatientContact, Ward, Bed]
+    columns:
+      - source: "No."
+        target: "no"
+        action: keep
+      - source: LastVisitDate
+        target: last_visit_date
+        action: keep
+      - source: LastDichargeDate
+        target: last_discharge_date
+        action: keep
+      - source: HN
+        target: hn
+        action: hash
+        mode: deterministic
+      - source: VN
+        target: vn
+        action: hash
+        mode: sha256
+      - source: PatientName
+        target: patient_name
+        action: drop
+      - source: Age
+        target: age
+        action: keep
+      - source: PatientContact
+        target: patient_contact
+        action: drop
+      - source: Ward
+        target: ward
+        action: keep
+      - source: Bed
+        target: bed
+        action: keep
+
+  - name: discharged_patient_list
+    description: "รายชื่อผู้ป่วยที่จำหน่าย (dischargedpatientlist.csv)"
+    # AN is hashed with sha256 per the blanket "every VN and AN" rule,
+    # even though this file's own notes only called out HN. See
+    # SECURITY.md A10.
+    must_hash: [hn, an]
+    match:
+      header: ["No.", "Admitted Date", Bed, HN, AN, "Patient Name", "Age/Sex", "Patient Contact", Careprovider, "Medical D/C", "Discharged Date", LOS, Diagnosis]
+    columns:
+      - source: "No."
+        target: "no"
+        action: keep
+      - source: "Admitted Date"
+        target: admitted_date
+        action: keep
+      - source: Bed
+        target: bed
+        action: keep
+      - source: HN
+        target: hn
+        action: hash
+        mode: deterministic
+      - source: AN
+        target: an
+        action: hash
+        mode: sha256
+      - source: "Patient Name"
+        target: patient_name
+        action: drop
+      - source: "Age/Sex"
+        target: age_sex
+        action: keep
+      - source: "Patient Contact"
+        target: patient_contact
+        action: drop
+      - source: Careprovider
+        target: careprovider
+        action: drop
+      - source: "Medical D/C"
+        target: medical_dc
+        action: keep
+      - source: "Discharged Date"
+        target: discharged_date
+        action: keep
+      - source: LOS
+        target: los
+        action: keep
+      - source: Diagnosis
+        target: diagnosis
+        action: keep
+
+  - name: patient_waiting_time_statistics_op
+    description: "สถิติเวลารอคอยผู้ป่วยนอก (patientwaitingtimestatisticsop.csv)"
+    # "Patient ID" is assumed to be the same identifier as HN elsewhere
+    # (per the spec's own "which probably HN" note) and is hashed into the
+    # SAME target name "hn" with the SAME salt, so it is joinable against
+    # hn hashes from every other rule for the same underlying patient.
+    # See SECURITY.md A11.
+    must_hash: [hn]
+    match:
+      header: ["No", "Visit Date", "Patient ID", "Patient Name", "Regis.", Arrived, "Sent To Doctor", "Consult Start", "Consult End", "Medical Discharge", "Financial Discharge", "Medicine Dispense", "Wait For Doctor", "Wait For Billing (mins)", "Wait For Pharmacy"]
+    columns:
+      - source: "No"
+        target: "no"
+        action: keep
+      - source: "Visit Date"
+        target: visit_date
+        action: keep
+      - source: "Patient ID"
+        target: hn
+        action: hash
+        mode: deterministic
+      - source: "Patient Name"
+        target: patient_name
+        action: drop
+      - source: "Regis."
+        target: regis
+        action: keep
+      - source: Arrived
+        target: arrived
+        action: keep
+      - source: "Sent To Doctor"
+        target: sent_to_doctor
+        action: keep
+      - source: "Consult Start"
+        target: consult_start
+        action: keep
+      - source: "Consult End"
+        target: consult_end
+        action: keep
+      - source: "Medical Discharge"
+        target: medical_discharge
+        action: keep
+      - source: "Financial Discharge"
+        target: financial_discharge
+        action: keep
+      - source: "Medicine Dispense"
+        target: medicine_dispense
+        action: keep
+      - source: "Wait For Doctor"
+        target: wait_for_doctor
+        action: keep
+      - source: "Wait For Billing (mins)"
+        target: wait_for_billing_mins
+        action: keep
+      - source: "Wait For Pharmacy"
+        target: wait_for_pharmacy
+        action: keep
 
 argon2:
   time_cost: 3

@@ -3,9 +3,10 @@ from csvdyn.config import load_ruleset
 
 def test_load_ruleset_from_default_path():
     rs = load_ruleset()
-    assert rs.policy.must_hash == ["hn"]
     assert rs.policy.unknown_columns == "drop"
-    assert len(rs.rules) >= 1
+    assert len(rs.rules) >= 15
+    appointment_list = next(r for r in rs.rules if r.name == "appointment_list")
+    assert appointment_list.must_hash == ["hn"]
 
 
 def test_match_appointment_list_header():

@@ -130,14 +130,14 @@ files:
 
 - **A9 (added later, by request):** `name`, `phone`, `nok_phone` and
   `nok_name` are now **dropped entirely** from the `appointment_list`
-  rule's output, rather than hashed. `policy.must_hash` was correspondingly
-  reduced to `[hn]` -- it previously listed all five columns, but the
-  policy gate ([policy.py](csvdyn/policy.py) `check_rule_has_required_hashing`)
-  treats a declared-must-hash column that a rule doesn't emit as hashed
-  at all (dropped or otherwise) as a failure (`E-POL-02`), so the two
-  settings must always stay in sync: every column the rule drops must
-  also be removed from `must_hash`, or no file will ever pass the policy
-  gate.
+  rule's output, rather than hashed. The rule's `must_hash` list was
+  correspondingly reduced to `[hn]` -- it previously listed all five
+  columns, but the policy gate ([policy.py](csvdyn/policy.py)
+  `check_rule_has_required_hashing`) treats a declared-must-hash column
+  that a rule doesn't emit as hashed at all (dropped or otherwise) as a
+  failure (`E-POL-02`), so the two settings must always stay in sync:
+  every column a rule drops must also be removed from that rule's
+  `must_hash`, or no file will ever pass the policy gate.
 
   This is a stronger privacy posture than hashing for these four columns
   (dropped data cannot be brute-forced at all, unlike a guessable hash),
@@ -147,6 +147,48 @@ files:
   `status`). Anything downstream that needs to contact a patient or
   display their name cannot be built from this output; it would need the
   original source file instead, with its own existing access controls.
+
+- **A10 (architecture change, required by the 14-file expansion below):**
+  `must_hash` moved from a single global `policy.must_hash` list to a
+  `must_hash` field on each individual rule ([config.py](csvdyn/config.py)
+  `Rule.must_hash`). A single global list stopped making sense once
+  rules were added for file types with entirely different column sets --
+  several of them (`drugdispense_by_benefits`, `topdiagnosisreport`,
+  `top10_diagnosis_ipd`) have no patient identifier at all, and a global
+  `must_hash: [hn]` would have made every one of their files fail
+  `E-POL-02` for lacking a column they were never supposed to have. Each
+  rule now declares exactly the columns it must hash, independent of what
+  any other rule requires.
+
+- **A11 (VN/AN hashing, by explicit request):** every column shaped like
+  a visit/admission number (`VN`, `AN`, `VN/AN`, `Revisit VN`) is hashed
+  with **plain, unsalted SHA-256** (`mode: sha256` in
+  [config/rules.yaml](config/rules.yaml), implemented in
+  [hashing.py](csvdyn/hashing.py) `hash_value_sha256`), not Argon2id. This
+  was applied as a blanket rule across every file that has such a column,
+  including two files (`dischargedpatientlist.csv`'s `AN`,
+  `Revisit72Hr.csv`'s `Revisit VN`) whose own per-file instructions didn't
+  individually call out hashing that column -- the final instruction
+  ("for every VN and AN use sha-256 to hash") is treated as overriding
+  each file's own "keep as-is" default for that one column.
+
+  **This is a weaker protection than the HN hashing above, not a
+  stronger one.** SHA-256 has no cost factor at all (Argon2id's whole
+  point is to make each guess deliberately slow); a VN/AN value space is
+  brute-forced trivially fast compared to an HN hashed with Argon2id. If
+  VN/AN values ever need the same guessability resistance as HN, they
+  should move to the deterministic Argon2id mode instead -- this was
+  implemented exactly as requested, not as a security recommendation.
+
+- **A12 (`patientwaitingtimestatisticsop.csv`'s `Patient ID`):** hashed
+  into the **same target column name `hn`**, with the same salt, as every
+  other rule's `HN` column -- not into a separate `patient_id` target.
+  This means a patient's hash here is identical to their `hn` hash in
+  every other file's output, so the two are joinable. This follows the
+  spec note "Hash Patient ID which probably HN" literally: if `Patient
+  ID` in this file is NOT actually the same identifier space as `HN`
+  elsewhere, this was the wrong call and it should hash into its own
+  separate target instead to avoid an incorrect cross-file join.
 
 ## Hash scheme versioning
 
@@ -168,7 +210,9 @@ error code (e.g. `E-POL-03`) to report to IT.
 1. The file's header must match a known rule. No match = no file is
    processed at all (code `E-POL-01`).
 2. The matched rule must declare `hash` for every column listed in
-   `policy.must_hash` (code `E-POL-02`).
+   *that rule's own* `must_hash` (code `E-POL-02`; see A10 below --
+   `must_hash` is per-rule, not a single global list, since different
+   file types have entirely different sensitive columns).
 3. Independently of what the rule *declares*, every actual output cell in
    a `must_hash` column must be empty or match the expected hash pattern
    -- this catches bugs in the transform step itself, not just

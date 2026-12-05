@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from .config import ColumnRule, Policy, Rule
-from .hashing import Argon2Params, hash_value_deterministic
+from .hashing import Argon2Params, hash_value_deterministic, hash_value_sha256
 
 
 @dataclass
@@ -56,11 +56,16 @@ def _transform_cell(
     if col.action == "hash":
         if value.strip() == "":
             return "", None
-        digest = hash_value_deterministic(
-            value=value.strip(),
-            column_name=col.target,
-            salt_label=policy.salt_label,
-        )
+        if col.mode == "sha256":
+            # Plain SHA-256, no salt -- used only for VN/AN visit
+            # identifiers, by explicit request. See hashing.py.
+            digest = hash_value_sha256(value.strip())
+        else:
+            digest = hash_value_deterministic(
+                value=value.strip(),
+                column_name=col.target,
+                salt_label=policy.salt_label,
+            )
         return digest, None
 
     if col.action == "format_date":

@@ -13,7 +13,14 @@ from .hashing import Argon2Params
 
 @dataclass(frozen=True)
 class Policy:
-    must_hash: list[str]
+    """Settings shared across every rule. must_hash is deliberately NOT
+    here -- it lives on each Rule instead, since different file types have
+    entirely different sets of sensitive columns (some have none at all).
+    A single global must_hash list would force every rule to either have
+    a column it doesn't have, or be exempted some other way; per-rule is
+    the simpler, correct model.
+    """
+
     max_reject_ratio: float
     salt_label: str
     unknown_columns: str  # always "drop"
@@ -24,7 +31,7 @@ class ColumnRule:
     source: str
     target: str
     action: str  # keep | hash | format_date | drop
-    mode: str | None = None
+    mode: str | None = None  # "deterministic" (Argon2id) | "sha256", only for action="hash"
     input_formats: list[str] = field(default_factory=list)
     output_format: str | None = None
 
@@ -35,12 +42,19 @@ class Rule:
     description: str
     header: list[str]
     columns: list[ColumnRule]
+    must_hash: list[str]  # target column names this rule must emit as hashed
 
     def output_columns(self) -> list[str]:
         return [c.target for c in self.columns if c.action != "drop"]
 
     def normalized_header_set(self) -> frozenset[str]:
         return frozenset(_normalize_header(h) for h in self.header)
+
+    def mode_for_target(self, target: str) -> str:
+        for c in self.columns:
+            if c.target == target and c.action == "hash":
+                return c.mode or "deterministic"
+        return "deterministic"
 
 
 @dataclass(frozen=True)
@@ -87,7 +101,6 @@ def load_ruleset(path: Path | None = None) -> RuleSet:
     if policy_raw.get("unknown_columns") != "drop":
         raise ValueError("policy.unknown_columns must be 'drop' (mandatory)")
     policy = Policy(
-        must_hash=list(policy_raw["must_hash"]),
         max_reject_ratio=float(policy_raw["max_reject_ratio"]),
         salt_label=str(policy_raw["salt_label"]),
         unknown_columns=policy_raw["unknown_columns"],
@@ -120,6 +133,7 @@ def load_ruleset(path: Path | None = None) -> RuleSet:
                 description=rule_raw.get("description", rule_raw["name"]),
                 header=list(rule_raw["match"]["header"]),
                 columns=columns,
+                must_hash=list(rule_raw["must_hash"]),
             )
         )
 

@@ -8,12 +8,13 @@ from csvdyn.policy import (
 )
 from csvdyn.transform import RejectRecord, TransformResult
 
-POLICY = Policy(must_hash=["hn"], max_reject_ratio=0.05, salt_label="v1", unknown_columns="drop")
+POLICY = Policy(max_reject_ratio=0.05, salt_label="v1", unknown_columns="drop")
 
 GOOD_RULE = Rule(
     name="r",
     description="r",
     header=["hn", "status"],
+    must_hash=["hn"],
     columns=[
         ColumnRule(source="hn", target="hn", action="hash", mode="deterministic"),
         ColumnRule(source="status", target="status", action="keep"),
@@ -24,6 +25,7 @@ BAD_RULE_NO_HASH = Rule(
     name="r2",
     description="r2",
     header=["hn", "status"],
+    must_hash=["hn"],
     columns=[
         ColumnRule(source="hn", target="hn", action="keep"),
         ColumnRule(source="status", target="status", action="keep"),
@@ -77,3 +79,25 @@ def test_empty_hash_column_value_is_allowed():
     result = TransformResult(out_rows=[{"hn": "", "status": "ok"}], rejects=[], rows_in=1)
     outcome = run_all_checks(GOOD_RULE, POLICY, result, hash_len=32)
     assert outcome.ok
+
+
+SHA256_RULE = Rule(
+    name="r3",
+    description="r3",
+    header=["vn"],
+    must_hash=["vn"],
+    columns=[ColumnRule(source="vn", target="vn", action="hash", mode="sha256")],
+)
+
+
+def test_sha256_column_validated_at_64_hex_chars_independent_of_argon2_hash_len():
+    # argon2_hash_len=16 would mean 32 hex chars for a deterministic
+    # column, but a sha256-mode column must still require 64 hex chars
+    # regardless -- the validation is mode-aware, not just hash_len-aware.
+    result_ok = TransformResult(out_rows=[{"vn": "a" * 64}], rejects=[], rows_in=1)
+    assert run_all_checks(SHA256_RULE, POLICY, result_ok, hash_len=16).ok
+
+    result_wrong_len = TransformResult(out_rows=[{"vn": "a" * 32}], rejects=[], rows_in=1)
+    outcome = run_all_checks(SHA256_RULE, POLICY, result_wrong_len, hash_len=16)
+    assert not outcome.ok
+    assert outcome.error_code == ERR_PLAINTEXT_LEAK

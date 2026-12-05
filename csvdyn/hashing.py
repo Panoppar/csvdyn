@@ -95,18 +95,37 @@ def hash_value_random(
     return f"{salt.hex()}:{raw.hex()}"
 
 
+def hash_value_sha256(value: str) -> str:
+    """Plain, unsalted SHA-256 hex digest -- used only for VN/AN-style visit
+    identifiers, by explicit request, instead of Argon2id. These are join
+    keys rather than direct patient identifiers like HN, and don't need a
+    deliberately slow cost function. Still fully guessable by brute force
+    if the value space is small -- same caveat as deterministic Argon2id
+    hashing, actually more so since there is no cost factor at all. See
+    SECURITY.md.
+    """
+    return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+
+SHA256_HEX_LEN = 64  # hashlib.sha256().hexdigest() is always 64 hex chars
+
+
 def hash_hex_pattern(hash_len: int = DEFAULT_PARAMS.hash_len) -> str:
     """Regex pattern matching a deterministic-mode hash's hex output."""
     return rf"^[0-9a-f]{{{hash_len * 2}}}$"
 
 
-def is_valid_hash_or_empty(value: str, hash_len: int = DEFAULT_PARAMS.hash_len) -> bool:
+def is_valid_hex_string_or_empty(value: str, num_hex_chars: int) -> bool:
     if value == "":
         return True
-    if len(value) != hash_len * 2:
+    if len(value) != num_hex_chars:
         return False
     try:
         int(value, 16)
     except ValueError:
         return False
     return True
+
+
+def is_valid_hash_or_empty(value: str, hash_len: int = DEFAULT_PARAMS.hash_len) -> bool:
+    return is_valid_hex_string_or_empty(value, hash_len * 2)

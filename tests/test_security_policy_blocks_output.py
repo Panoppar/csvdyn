@@ -16,13 +16,14 @@ def test_rule_missing_required_hash_writes_no_files(tmp_path: Path):
         name="unsafe",
         description="unsafe",
         header=["hn", "status"],
+        must_hash=["hn"],
         columns=[
             ColumnRule(source="hn", target="hn", action="keep"),  # BUG: should be "hash"
             ColumnRule(source="status", target="status", action="keep"),
         ],
     )
     ruleset = RuleSet(
-        policy=Policy(must_hash=["hn"], max_reject_ratio=0.05, salt_label="v1", unknown_columns="drop"),
+        policy=Policy(max_reject_ratio=0.05, salt_label="v1", unknown_columns="drop"),
         rules=[unsafe_rule],
         argon2=DEFAULT_PARAMS,
         config_version="test",
