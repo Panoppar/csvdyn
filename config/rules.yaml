@@ -4,7 +4,10 @@
 # policy.must_hash: columns that MUST end up hashed (or blank) in every
 # output row. Enforced by csvdyn/policy.py before any file is released.
 policy:
-  must_hash: [hn, name, phone, nok_phone, nok_name]
+  # name/phone/nok_phone/nok_name are dropped outright by the rule below
+  # (not hashed), so only hn is still both emitted and required to be
+  # hashed. See SECURITY.md "Dropped vs. hashed columns" for why.
+  must_hash: [hn]
   max_reject_ratio: 0.05
   salt_label: v1
   unknown_columns: drop  # mandatory; csvdyn never emits a column the rule didn't name
@@ -40,20 +43,19 @@ rules:
         action: keep
       - source: name
         target: name
-        action: hash
-        mode: deterministic
+        # Dropped rather than hashed: patient name is high-value PII and
+        # this build's policy no longer requires it to be retained even
+        # in hashed form. See SECURITY.md.
+        action: drop
       - source: phone
         target: phone
-        action: hash
-        mode: deterministic
+        action: drop
       - source: "nok phone"
         target: nok_phone
-        action: hash
-        mode: deterministic
+        action: drop
       - source: "nok name"
         target: nok_name
-        action: hash
-        mode: deterministic
+        action: drop
       - source: status
         target: status
         action: keep

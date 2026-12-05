@@ -24,30 +24,30 @@ def _row(**overrides):
     return base
 
 
-def test_must_hash_columns_are_hashed_not_plaintext():
+def test_hn_is_hashed_not_plaintext():
     rs = load_ruleset()
     rule = rs.match(HEADER)
     result = apply_rule([_row()], rule, rs.policy)
     assert result.rows_out == 1
     out = result.out_rows[0]
-    for col in ("hn", "name", "phone", "nok_phone", "nok_name"):
-        assert is_valid_hash_or_empty(out[col])
-        assert out[col] != ""
+    assert is_valid_hash_or_empty(out["hn"])
+    assert out["hn"] != ""
 
 
-def test_comment_column_is_dropped():
+def test_comment_name_phone_nok_columns_are_dropped():
     rs = load_ruleset()
     rule = rs.match(HEADER)
     result = apply_rule([_row()], rule, rs.policy)
-    assert "comment" not in result.out_rows[0]
+    out = result.out_rows[0]
+    for dropped_col in ("comment", "name", "phone", "nok_phone", "nok_name"):
+        assert dropped_col not in out
 
 
-def test_empty_hash_column_stays_empty():
+def test_empty_hn_stays_empty():
     rs = load_ruleset()
     rule = rs.match(HEADER)
-    result = apply_rule([_row(**{"nok phone": "", "nok name": ""})], rule, rs.policy)
-    assert result.out_rows[0]["nok_phone"] == ""
-    assert result.out_rows[0]["nok_name"] == ""
+    result = apply_rule([_row(hn="")], rule, rs.policy)
+    assert result.out_rows[0]["hn"] == ""
 
 
 def test_invalid_date_is_rejected_not_crashed():

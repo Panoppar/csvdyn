@@ -69,14 +69,18 @@ files:
   zero key provisioning, which is exactly what "compare across
   files/machines without any setup" requires.
 
-  **Trade-off, stated plainly: this is NOT anonymization.** HN numbers
-  and phone numbers are low-entropy values. Anyone who has (a) an output
-  file and (b) knowledge of how csvdyn hashes (which is in this public
-  repository) can brute-force the entire space of plausible HNs/phone
-  numbers and match them to hashes by just re-running the same
-  computation. Argon2id's cost parameters make each guess slow, but they
-  do not make the guess impossible -- a small search space is still a
-  small search space.
+  **Trade-off, stated plainly: this is NOT anonymization.** HN is a
+  low-entropy value. Anyone who has (a) an output file and (b) knowledge
+  of how csvdyn hashes (which is in this public repository) can
+  brute-force the entire space of plausible HNs and match them to hashes
+  by just re-running the same computation. Argon2id's cost parameters
+  make each guess slow, but they do not make the guess impossible -- a
+  small search space is still a small search space.
+
+  (As of the `appointment_list` rule's current revision, `name`, `phone`,
+  `nok_phone` and `nok_name` are no longer hashed into the output at all
+  -- they are dropped outright, see A9 below. `hn` is now the only
+  column this guessability trade-off actually applies to.)
 
   **Consequence: output files must still be treated and access-controlled
   as personal data**, not as de-identified/anonymous data. They remove
@@ -109,9 +113,11 @@ files:
   4. Whether `salt_label` should ever be rotated, and what that means for
      comparing old vs. new hashes (rotating it intentionally breaks
      cross-batch comparison -- see "Hash scheme versioning" below).
-  5. Whether dropping the free-text `comment` column (see A8 below) is
-     acceptable, or whether a separate retention/redaction process is
-     needed for it instead.
+  5. Whether dropping the `comment`, `name`, `phone`, `nok_phone` and
+     `nok_name` columns entirely (see A8 and A9 below) is acceptable for
+     every downstream use of this output, given that it means the output
+     file can no longer be used to contact or identify a patient by name
+     or phone number, only by the hashed `hn`.
 
 - **A8 (added during implementation, not in the original spec):** the
   sample rule for `appointmentlist.csv` **drops the `comment` column
@@ -121,6 +127,26 @@ files:
   it is the safer default; a future rule could instead redact or hash
   specific detected patterns in free text, but that is a much larger
   effort explicitly out of scope here.
+
+- **A9 (added later, by request):** `name`, `phone`, `nok_phone` and
+  `nok_name` are now **dropped entirely** from the `appointment_list`
+  rule's output, rather than hashed. `policy.must_hash` was correspondingly
+  reduced to `[hn]` -- it previously listed all five columns, but the
+  policy gate ([policy.py](csvdyn/policy.py) `check_rule_has_required_hashing`)
+  treats a declared-must-hash column that a rule doesn't emit as hashed
+  at all (dropped or otherwise) as a failure (`E-POL-02`), so the two
+  settings must always stay in sync: every column the rule drops must
+  also be removed from `must_hash`, or no file will ever pass the policy
+  gate.
+
+  This is a stronger privacy posture than hashing for these four columns
+  (dropped data cannot be brute-forced at all, unlike a guessable hash),
+  but it is also a loss of functionality: the output file no longer
+  carries a patient's name or any phone number in any form, only the
+  hashed `hn` and non-identifying fields (`date`, `time`, `gender`, `age`,
+  `status`). Anything downstream that needs to contact a patient or
+  display their name cannot be built from this output; it would need the
+  original source file instead, with its own existing access controls.
 
 ## Hash scheme versioning
 

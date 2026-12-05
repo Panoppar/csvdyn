@@ -3,7 +3,7 @@ from csvdyn.config import load_ruleset
 
 def test_load_ruleset_from_default_path():
     rs = load_ruleset()
-    assert rs.policy.must_hash == ["hn", "name", "phone", "nok_phone", "nok_name"]
+    assert rs.policy.must_hash == ["hn"]
     assert rs.policy.unknown_columns == "drop"
     assert len(rs.rules) >= 1
 
