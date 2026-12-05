@@ -217,6 +217,19 @@ def main() -> None:
     ensure_bucket(s3)
     ensure_bronze_schema(ruleset)
 
+    # Always rebuild on startup, not only after a newly-ingested file:
+    # if a previous rebuild failed partway through (bad data, a SQL bug),
+    # silver/gold are left stale until something happens to trigger
+    # another rebuild. A fresh container start is exactly the moment an
+    # operator expects the warehouse to catch back up.
+    log("rebuilding silver and gold on startup")
+    try:
+        rebuild_layer("silver")
+        rebuild_layer("gold")
+        log("startup rebuild complete")
+    except Exception as exc:  # noqa: BLE001 -- don't let a bad rebuild block the poll loop from starting
+        log(f"ERROR during startup rebuild: {exc!r}")
+
     log("entering poll loop")
     while True:
         try:

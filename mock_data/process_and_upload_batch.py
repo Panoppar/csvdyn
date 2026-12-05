@@ -20,9 +20,8 @@ from csvdyn.config import load_ruleset  # noqa: E402
 from csvdyn.controller import process_file  # noqa: E402
 
 FILES = [
-    "patientonwards.csv",
-    "dischargedpatientlist.csv",
-    "appointmentlist.csv",
+    "outpatientstatistics.csv",
+    "patientwaitingtimestatisticsop.csv",
 ]
 
 TOKEN = "devsecrettoken"
