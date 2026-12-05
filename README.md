@@ -24,7 +24,10 @@ csvdyn/
 config/
   rules.yaml           # column rules + policy thresholds (read-only at runtime)
 sample_data/
-  appointmentlist.csv  # the sample file shape described in the spec
+  appointmentlist.csv  # small fixed fixture -- several tests assert its exact contents
+mock_data/
+  generate_mock_data.py # produces realistic multi-month mock hospital data, all 15 file types
+  *.csv                 # its output -- for manual testing/demos/dashboards, NOT test fixtures
 tests/                 # unit + required security tests
 docs/
   IT_GUIDE.md
