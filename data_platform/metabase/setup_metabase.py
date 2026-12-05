@@ -43,6 +43,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+import uuid
 from pathlib import Path
 
 # Several question/dashboard names are Thai (captured from the Metabase
@@ -322,10 +323,14 @@ QUESTIONS = [
         "Visit count and distinct-patient count per diagnosis, most frequent first.",
     ),
     (
+        # MySQL rejects a bare "... ORDER BY ... LIMIT ... UNION ALL ..."
+        # -- the first branch's ORDER BY/LIMIT must be parenthesized, or
+        # it's a syntax error (caught by actually running this card in
+        # the browser: "There was a problem displaying this chart").
         "outpatientstatistics", "Top 5 Diagnoses Share (vs. All Others)", "pie",
-        "SELECT COALESCE(problem, icd10) AS diagnosis, COUNT(*) AS visit_count "
+        "(SELECT COALESCE(problem, icd10) AS diagnosis, COUNT(*) AS visit_count "
         "FROM gold.outpatientstatistics WHERE icd10 IS NOT NULL "
-        "GROUP BY icd10, problem ORDER BY visit_count DESC LIMIT 5 "
+        "GROUP BY icd10, problem ORDER BY visit_count DESC LIMIT 5) "
         "UNION ALL "
         "SELECT 'All other diagnoses' AS diagnosis, "
         "  (SELECT COUNT(*) FROM gold.outpatientstatistics WHERE icd10 IS NOT NULL) "
@@ -424,6 +429,9 @@ DASHBOARDS = {
         "KPI: Total OPD Visits (with diagnosis)", "KPI: Most Frequent Diagnosis",
         "Top 20 ICD-10 Codes (Visits vs. Patients)", "Top 5 Diagnoses Share (vs. All Others)",
         "Top 10 Diagnoses (Ranked Table)",
+        # Both share one dashboard-level Month filter, wired in main()
+        # via wire_shared_month_filter() -- picking a month updates both.
+        "ICD-10 Rank - OPD (by Month)", "ICD-10 Rank - IPD (by Month)",
     ],
     # Renamed from "OPD Waiting Time" and rearranged in the Metabase GUI
     # -- captured here with its exact (row, col, size_x, size_y) layout
@@ -485,18 +493,75 @@ VIZ_SETTINGS: dict[str, dict] = {
 }
 
 
-def create_question(session: str, db_id: int, name: str, display: str, sql: str, description: str) -> int:
+def create_question(
+    session: str, db_id: int, name: str, display: str, sql: str, description: str,
+    template_tags: dict | None = None, parameters: list | None = None,
+) -> int:
+    native = {"query": sql}
+    if template_tags:
+        native["template-tags"] = template_tags
     payload = {
         "name": name,
         "description": description,
-        "dataset_query": {"type": "native", "native": {"query": sql}, "database": db_id},
+        "dataset_query": {"type": "native", "native": native, "database": db_id},
         "display": display,
         "visualization_settings": VIZ_SETTINGS.get(name, {}),
         "collection_id": None,
     }
+    if parameters:
+        payload["parameters"] = parameters
     result = api("POST", "/api/card", payload, session=session)
     log(f"created question: {name}")
     return result["id"]
+
+
+def get_field_id(session: str, db_id: int, table_name: str, column_name: str) -> int:
+    """Field IDs are assigned by Metabase's own sync and are NOT stable
+    across machines/rebuilds -- always looked up at runtime here, never
+    hardcoded, so a field-filter question still works after a fresh
+    `docker compose up` + rebuild on a different machine.
+    """
+    meta = api("GET", f"/api/database/{db_id}/metadata", session=session)
+    for t in meta["tables"]:
+        if t["name"] == table_name:
+            for f in t["fields"]:
+                if f["name"] == column_name:
+                    return f["id"]
+    raise RuntimeError(f"field {table_name}.{column_name} not found in gold metadata")
+
+
+def build_month_filter(tag_name: str, field_id: int) -> tuple[dict, list]:
+    """A Metabase native-query 'Field Filter' template tag bound to a
+    real column, rendered as a Month-and-Year picker. Used with
+    `[[AND {{tag_name}}]]` in the SQL so the filter is optional -- leave
+    it blank to see all-time results, pick a month to narrow to it.
+
+    Returns (template_tags, parameters) -- both go on the card, and MUST
+    share the same id, or Metabase won't treat them as the same filter
+    (and a dashboard-level filter mapped to this card's parameter id
+    would silently fail to connect).
+    """
+    tag_id = str(uuid.uuid4())
+    display_name = tag_name.replace("_", " ").title()
+    template_tags = {
+        tag_name: {
+            "id": tag_id,
+            "name": tag_name,
+            "display-name": display_name,
+            "type": "dimension",
+            "dimension": ["field", field_id, None],
+            "widget-type": "date/month-year",
+            "default": None,
+        }
+    }
+    parameters = [{
+        "id": tag_id,
+        "type": "date/month-year",
+        "target": ["dimension", ["template-tag", tag_name]],
+        "name": display_name,
+        "slug": tag_name,
+    }]
+    return template_tags, parameters
 
 
 def create_dashboard(session: str, name: str, items: list, card_ids_by_name: dict[str, int]) -> int:
@@ -535,6 +600,69 @@ def create_dashboard(session: str, name: str, items: list, card_ids_by_name: dic
     return dashboard_id
 
 
+# ICD-10 ranking by month, for OPD and IPD, built from each one's own
+# row-level gold table (not the hospital's pre-aggregated top-N
+# reports, which have no date column at all). The Month filter is
+# optional ([[AND ...]]) -- leave it blank to see the all-time ranking,
+# same as the existing Top 20/Top 10 questions, or pick a month to see
+# that month's ranking only.
+ICD10_RANK_OPD_SQL = (
+    "SELECT ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC) AS `rank`, icd10, "
+    "COALESCE(problem, '(no description available)') AS problem, "
+    "COUNT(DISTINCT hn) AS distinct_patients, COUNT(*) AS visit_count "
+    "FROM gold.outpatientstatistics "
+    "WHERE icd10 IS NOT NULL [[AND {{opd_month}}]] "
+    "GROUP BY icd10, problem ORDER BY visit_count DESC LIMIT 20"
+)
+
+ICD10_RANK_IPD_SQL = (
+    "SELECT ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC) AS `rank`, icd10, "
+    "COALESCE(problem, '(no description available)') AS problem, "
+    "COUNT(DISTINCT hn) AS distinct_patients, COUNT(*) AS admission_count "
+    "FROM gold.patient_on_wards "
+    "WHERE icd10 IS NOT NULL [[AND {{ipd_month}}]] "
+    "GROUP BY icd10, problem ORDER BY admission_count DESC LIMIT 20"
+)
+
+ICD10_RANK_OPD_NAME = "ICD-10 Rank - OPD (by Month)"
+ICD10_RANK_IPD_NAME = "ICD-10 Rank - IPD (by Month)"
+
+
+def wire_shared_month_filter(session: str, dashboard_id: int, mappings: list[tuple[int, str]]) -> None:
+    """Adds ONE dashboard-level Month filter and links it to every
+    (card_id, template_tag_name) pair in `mappings`, so picking a month
+    once updates all of them together -- instead of each card only
+    having its own separate filter widget when viewed standalone.
+    """
+    shared_param_id = str(uuid.uuid4())
+    dashboard = api("GET", f"/api/dashboard/{dashboard_id}", session=session)
+    tag_by_card = dict(mappings)
+
+    new_dashcards = []
+    for dc in dashboard["dashcards"]:
+        entry = {
+            "id": dc["id"], "card_id": dc["card_id"], "row": dc["row"], "col": dc["col"],
+            "size_x": dc["size_x"], "size_y": dc["size_y"],
+        }
+        if dc["card_id"] in tag_by_card:
+            entry["parameter_mappings"] = [{
+                "parameter_id": shared_param_id,
+                "card_id": dc["card_id"],
+                "target": ["dimension", ["template-tag", tag_by_card[dc["card_id"]]]],
+            }]
+        new_dashcards.append(entry)
+
+    api(
+        "PUT", f"/api/dashboard/{dashboard_id}",
+        {
+            "dashcards": new_dashcards,
+            "parameters": [{"id": shared_param_id, "name": "Month", "slug": "month", "type": "date/month-year"}],
+        },
+        session=session,
+    )
+    log(f"wired shared Month filter on dashboard {dashboard_id} to {len(tag_by_card)} card(s)")
+
+
 def main() -> None:
     session = get_session()
     log("authenticated")
@@ -554,12 +682,32 @@ def main() -> None:
             continue
         card_ids_by_name[question_name] = create_question(session, db_id, question_name, display, sql, description)
 
+    opd_tags, opd_params = build_month_filter("opd_month", get_field_id(session, db_id, "outpatientstatistics", "date"))
+    ipd_tags, ipd_params = build_month_filter("ipd_month", get_field_id(session, db_id, "patient_on_wards", "date"))
+    card_ids_by_name[ICD10_RANK_OPD_NAME] = create_question(
+        session, db_id, ICD10_RANK_OPD_NAME, "table", ICD10_RANK_OPD_SQL,
+        "Ranked OPD diagnoses by visit count. Leave the Month filter blank for all-time; "
+        "pick a month to rank that month only.",
+        template_tags=opd_tags, parameters=opd_params,
+    )
+    card_ids_by_name[ICD10_RANK_IPD_NAME] = create_question(
+        session, db_id, ICD10_RANK_IPD_NAME, "table", ICD10_RANK_IPD_SQL,
+        "Ranked IPD (admission) diagnoses by admission count. Leave the Month filter blank for all-time; "
+        "pick a month to rank that month only.",
+        template_tags=ipd_tags, parameters=ipd_params,
+    )
+
     for dashboard_name, items in DASHBOARDS.items():
         present_items = [
             item for item in items
             if (item[0] if isinstance(item, tuple) else item) in card_ids_by_name
         ]
-        create_dashboard(session, dashboard_name, present_items, card_ids_by_name)
+        dashboard_id = create_dashboard(session, dashboard_name, present_items, card_ids_by_name)
+        if dashboard_name == "ICD-10 Search":
+            wire_shared_month_filter(session, dashboard_id, [
+                (card_ids_by_name[ICD10_RANK_OPD_NAME], "opd_month"),
+                (card_ids_by_name[ICD10_RANK_IPD_NAME], "ipd_month"),
+            ])
 
     log("done -- open http://localhost:3000 and sign in as the admin user to see the dashboards")
 
