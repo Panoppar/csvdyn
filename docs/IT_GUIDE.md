@@ -70,6 +70,21 @@ The GUI shows a short Thai message plus a code like `E-POL-03`. Codes:
 | `E-IO-01` | File couldn't be read (permissions, in-use, not actually a CSV). |
 | `E-IO-02` | Couldn't write to the output folder (permissions, disk full, path too long). |
 
+Individual rows (not the whole file) can also be rejected and listed in
+that run's `*.rejects.csv`, with their own reason codes (no cell values,
+just row number / column / code):
+
+| Code | Meaning |
+|---|---|
+| `E-ROW-COL` | The row doesn't have a value for a column the rule expects. |
+| `E-ROW-DATE` | A date column's value didn't match any of the accepted date formats. |
+| `E-ROW-AGE` | An age column's value isn't a valid non-negative whole number. |
+| `E-ROW-AGESEX` | A combined "Age/Sex" value wasn't in the expected `age/sex` format (e.g. `45/M`). |
+
+A single file with too many row-level rejects fails the whole file with
+`E-POL-04` (over the 5% reject-ratio threshold) rather than silently
+dropping most of its rows.
+
 Full technical detail for any of these is in
 `%LOCALAPPDATA%\csvdyn\logs\csvdyn.log` -- it never contains cell values
 or patient names, so it's safe to attach to a support ticket, but may

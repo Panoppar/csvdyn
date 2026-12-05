@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 
+from .age_groups import age_to_group
 from .config import ColumnRule, Policy, Rule
 from .hashing import Argon2Params, hash_value_deterministic, hash_value_sha256
 
@@ -37,6 +38,8 @@ class TransformResult:
 
 REASON_BAD_DATE = "E-ROW-DATE"
 REASON_MISSING_COLUMN = "E-ROW-COL"
+REASON_BAD_AGE = "E-ROW-AGE"
+REASON_BAD_AGE_SEX = "E-ROW-AGESEX"
 
 
 def _transform_cell(
@@ -79,7 +82,33 @@ def _transform_cell(
                 continue
         return None, REASON_BAD_DATE
 
+    if col.action == "age_group":
+        if value.strip() == "":
+            return "", None
+        label = age_to_group(value)
+        if label is None:
+            return None, REASON_BAD_AGE
+        return label, None
+
     raise ValueError(f"unknown column action: {col.action}")
+
+
+def _split_age_sex(value: str) -> tuple[dict[str, str] | None, str | None]:
+    """Parses a combined "Age/Sex" cell (e.g. "45/M") into two separate
+    output values: age_groups-bucketed age, and sex kept as-is. Assumes
+    "<age>/<sex>" ordering -- if a source file actually uses a different
+    order or separator, this needs updating (see SECURITY.md A13).
+    """
+    value = value.strip()
+    if value == "":
+        return {"age": "", "sex": ""}, None
+    if "/" not in value:
+        return None, REASON_BAD_AGE_SEX
+    age_part, _, sex_part = value.partition("/")
+    label = age_to_group(age_part)
+    if label is None:
+        return None, REASON_BAD_AGE_SEX
+    return {"age": label, "sex": sex_part.strip()}, None
 
 
 def apply_rule(
@@ -107,6 +136,16 @@ def apply_rule(
                 row_failed = True
                 break
             raw_value = row.get(actual_key, "")
+
+            if col.action == "split_age_sex":
+                values, reason = _split_age_sex(raw_value)
+                if reason is not None:
+                    rejects.append(RejectRecord(row_number=i, column=col.target, reason_code=reason))
+                    row_failed = True
+                    break
+                out_row.update(values)
+                continue
+
             new_value, reason = _transform_cell(raw_value, col, policy)
             if reason is not None:
                 rejects.append(RejectRecord(row_number=i, column=col.target, reason_code=reason))

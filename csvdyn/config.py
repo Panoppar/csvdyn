@@ -30,10 +30,15 @@ class Policy:
 class ColumnRule:
     source: str
     target: str
-    action: str  # keep | hash | format_date | drop
+    action: str  # keep | hash | format_date | age_group | split_age_sex | drop
     mode: str | None = None  # "deterministic" (Argon2id) | "sha256", only for action="hash"
     input_formats: list[str] = field(default_factory=list)
     output_format: str | None = None
+    # Only for an action that fans one source column out into several
+    # output columns (currently just split_age_sex). When set, these
+    # names -- not `target` -- are what actually appear in the output row;
+    # `target` is then just a label for the source column, unused for output.
+    produced_targets: list[str] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -45,7 +50,12 @@ class Rule:
     must_hash: list[str]  # target column names this rule must emit as hashed
 
     def output_columns(self) -> list[str]:
-        return [c.target for c in self.columns if c.action != "drop"]
+        cols: list[str] = []
+        for c in self.columns:
+            if c.action == "drop":
+                continue
+            cols.extend(c.produced_targets if c.produced_targets else [c.target])
+        return cols
 
     def normalized_header_set(self) -> frozenset[str]:
         return frozenset(_normalize_header(h) for h in self.header)
@@ -124,6 +134,7 @@ def load_ruleset(path: Path | None = None) -> RuleSet:
                 mode=c.get("mode"),
                 input_formats=list(c.get("input_formats", [])),
                 output_format=c.get("output_format"),
+                produced_targets=list(c.get("produced_targets", [])),
             )
             for c in rule_raw["columns"]
         ]

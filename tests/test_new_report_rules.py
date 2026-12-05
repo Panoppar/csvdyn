@@ -277,8 +277,8 @@ CASES = [
         ["hn"],
         ["an"],  # AN hashed per the blanket VN/AN rule even though this
         # file's own notes didn't call it out individually
-        ["patient_name", "patient_contact", "careprovider"],
-        {"los": "4", "diagnosis": "J00"},
+        ["patient_name", "patient_contact", "careprovider", "age_sex"],
+        {"los": "4", "diagnosis": "J00", "age": "40-49", "sex": "M"},
     ),
     (
         "patient_waiting_time_statistics_op",

@@ -20,6 +20,14 @@
 #                           Applied to every VN/AN-shaped column across
 #                           every rule below, even where a given file's
 #                           own notes didn't call it out individually.
+#
+# action: age_group (csvdyn/age_groups.py) replaces a plain numeric age
+# with a coarse band (00-04, 05-09, 10-14, 15-17, 18-22, 23-29, 30-39,
+# 40-49, 50-59, 60+) instead of the exact age. Applied to every plain Age
+# column across every rule below. dischargedpatientlist's "Age/Sex"
+# field is a separate case (see action: split_age_sex on that rule
+# below): it is split into its own "age" (bucketed) and "sex" columns
+# rather than kept as one combined string.
 policy:
   max_reject_ratio: 0.05
   salt_label: v1
@@ -54,7 +62,7 @@ rules:
         action: keep
       - source: age
         target: age
-        action: keep
+        action: age_group
       - source: name
         target: name
         # Dropped rather than hashed: patient name is high-value PII and
@@ -104,7 +112,7 @@ rules:
         action: keep
       - source: Age
         target: age
-        action: keep
+        action: age_group
       - source: Name
         target: name
         action: drop
@@ -184,7 +192,7 @@ rules:
         action: drop
       - source: Age
         target: age
-        action: keep
+        action: age_group
       - source: Doctor
         target: doctor
         action: drop
@@ -306,7 +314,7 @@ rules:
         action: drop
       - source: Age
         target: age
-        action: keep
+        action: age_group
       - source: CurrentDiag
         target: current_diag
         action: keep
@@ -351,7 +359,7 @@ rules:
         action: keep
       - source: Age
         target: age
-        action: keep
+        action: age_group
       - source: PatientContact
         target: patient_contact
         action: drop
@@ -419,7 +427,7 @@ rules:
         action: drop
       - source: Age
         target: age
-        action: keep
+        action: age_group
       - source: Doctor
         target: doctor
         action: drop
@@ -482,7 +490,7 @@ rules:
         action: drop
       - source: Age
         target: age
-        action: keep
+        action: age_group
       - source: "Mobile Phone"
         target: mobile_phone
         action: drop
@@ -518,7 +526,7 @@ rules:
         action: drop
       - source: Age
         target: age
-        action: keep
+        action: age_group
       - source: PatientContact
         target: patient_contact
         action: drop
@@ -559,8 +567,9 @@ rules:
         target: patient_name
         action: drop
       - source: "Age/Sex"
-        target: age_sex
-        action: keep
+        target: age_sex  # label only; see produced_targets below
+        action: split_age_sex
+        produced_targets: [age, sex]
       - source: "Patient Contact"
         target: patient_contact
         action: drop

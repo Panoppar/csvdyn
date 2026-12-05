@@ -190,6 +190,28 @@ files:
   elsewhere, this was the wrong call and it should hash into its own
   separate target instead to avoid an incorrect cross-file join.
 
+- **A13 (age bucketing, added by request):** every plain `Age` column,
+  across every rule that has one, now uses `action: age_group`
+  ([age_groups.py](csvdyn/age_groups.py)) instead of passing the raw age
+  through unchanged. A raw age in single-year granularity, combined with
+  other columns in the same row (date, ward, diagnosis), can narrow a
+  record down to a specific person even without a name; bucketing into
+  bands (`00-04`, `05-09`, `10-14`, `15-17`, `18-22`, `23-29`, `30-39`,
+  `40-49`, `50-59`, `60+`) trades that precision for a meaningfully
+  larger anonymity set per bucket. A value that isn't a valid
+  non-negative integer rejects the row (`E-ROW-AGE`) rather than passing
+  through unbucketed.
+
+- **A14 (`dischargedpatientlist.csv`'s `Age/Sex`):** this is a combined
+  field (e.g. `"45/M"`), not a plain age, so it needed a new mechanism:
+  `action: split_age_sex` fans one source column out into two output
+  columns, `age` (bucketed per A13) and `sex` (kept as-is) -- the
+  combined `age_sex` field itself never appears in the output at all.
+  This assumes `"<age>/<sex>"` ordering with a `/` separator; if a real
+  source file uses a different order or separator, [transform.py](csvdyn/transform.py)'s
+  `_split_age_sex` needs updating, and a row that doesn't contain `/`
+  currently rejects with `E-ROW-AGESEX` rather than guessing.
+
 ## Hash scheme versioning
 
 The Argon2id parameters (`time_cost`, `memory_cost`, `parallelism`,
