@@ -1,0 +1,9 @@
+boto3==1.40.9
+botocore==1.40.9
+PyMySQL==1.1.2
+cryptography==43.0.3
+PyYAML==6.0.4
+argon2-cffi==25.1.0
+argon2-cffi-bindings==26.2.0
+cffi==2.1.1
+pycparser==3.12

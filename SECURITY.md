@@ -303,3 +303,14 @@ holds), the destination's access control and transport security become
 part of the trust boundary, and the question of whether to add a
 server-side pepper/key (reversing part of A4) should be revisited at that
 point. None of that is decided or implemented here.
+
+**Update: Phase 2 now exists**, in [`data_platform/`](data_platform/) --
+a separate server-side deployment (upload web page -> SeaweedFS ->
+MySQL bronze/silver/gold -> Metabase), built exactly on the chokepoint
+and controller/presenter split described above. It never runs on an end
+user's machine and never changes anything about Phase 1 itself. See
+[`data_platform/README.md`](data_platform/README.md) for its own
+architecture and threat-model notes (server-side re-validation of every
+upload, least-privilege database users, and an explicit "what this
+prototype does not solve" list -- its upload authentication in
+particular is a placeholder shared secret, not real per-user auth).

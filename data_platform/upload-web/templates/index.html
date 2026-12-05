@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="utf-8">
+    <title>อัปโหลดไฟล์ที่แปลงแล้ว - csvdyn</title>
+    <style>
+        body { font-family: "Tahoma", sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; color: #222; }
+        h1 { font-size: 22px; }
+        .box { background: #f4f7fb; border: 1px solid #d7e0ec; border-radius: 8px; padding: 20px; margin-top: 16px; }
+        label { display: block; margin: 12px 0 4px; font-weight: bold; }
+        input[type=password], input[type=file] { width: 100%; padding: 8px; box-sizing: border-box; }
+        button { margin-top: 16px; padding: 10px 20px; font-size: 15px; cursor: pointer; }
+        .result { padding: 10px; border-radius: 6px; margin-top: 10px; }
+        .ok { background: #e3f6e8; border: 1px solid #a9dcb5; }
+        .fail { background: #fbe9e9; border: 1px solid #e8b4b4; }
+        .note { font-size: 13px; color: #666; margin-top: 24px; }
+    </style>
+</head>
+<body>
+    <h1>อัปโหลดไฟล์ CSV ที่แปลงแล้ว (csvdyn)</h1>
+    <p>
+        เลือกไฟล์ <code>*.processed.csv</code> พร้อมกับ <code>*.manifest.json</code>
+        ของไฟล์เดียวกัน (เลือกได้หลายคู่พร้อมกัน) ไฟล์จะถูกตรวจสอบอีกครั้งก่อนอัปโหลด
+        ไม่รับไฟล์ดิบที่ยังไม่ได้แปลงด้วยโปรแกรม csvdyn
+    </p>
+
+    <div class="box">
+        <form method="post" action="/upload" enctype="multipart/form-data">
+            <label for="token">รหัสผ่านสำหรับอัปโหลด</label>
+            <input type="password" id="token" name="token" required>
+
+            <label for="files">ไฟล์ .processed.csv และ .manifest.json</label>
+            <input type="file" id="files" name="files" multiple required
+                   accept=".csv,.json">
+
+            <button type="submit">อัปโหลด</button>
+        </form>
+    </div>
+
+    {% if results %}
+        <div class="box">
+            <h2 style="font-size:16px;">ผลการอัปโหลด</h2>
+            {% for r in results %}
+                <div class="result {{ 'ok' if r.ok else 'fail' }}">
+                    <strong>{{ r.filename }}</strong> -- {{ r.message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <p class="note">
+        ไฟล์ที่อัปโหลดต้องผ่านการแปลงด้วยโปรแกรม csvdyn ในเครื่องของท่านมาก่อนแล้วเท่านั้น
+        (ไม่มีข้อมูลดิบของผู้ป่วยถูกส่งผ่านหน้านี้)
+    </p>
+</body>
+</html>

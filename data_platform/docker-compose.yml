@@ -1,0 +1,93 @@
+name: csvdyn-platform
+
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      PIPELINE_DB_PASSWORD: ${PIPELINE_DB_PASSWORD}
+      METABASE_DB_PASSWORD: ${METABASE_DB_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  seaweedfs:
+    build: ./seaweedfs
+    restart: unless-stopped
+    environment:
+      SEAWEEDFS_PIPELINE_ACCESS_KEY: ${SEAWEEDFS_PIPELINE_ACCESS_KEY}
+      SEAWEEDFS_PIPELINE_SECRET_KEY: ${SEAWEEDFS_PIPELINE_SECRET_KEY}
+      SEAWEEDFS_UPLOAD_ACCESS_KEY: ${SEAWEEDFS_UPLOAD_ACCESS_KEY}
+      SEAWEEDFS_UPLOAD_SECRET_KEY: ${SEAWEEDFS_UPLOAD_SECRET_KEY}
+    volumes:
+      - seaweedfs_data:/data
+    ports:
+      # Exposed to the host for local dev/debugging convenience only --
+      # a real deployment should keep these internal to the compose
+      # network and reach SeaweedFS only through the services below.
+      - "8333:8333"   # S3 API
+      - "8888:8888"   # filer
+      - "9333:9333"   # master UI
+
+  upload-web:
+    build: ./upload-web
+    restart: unless-stopped
+    depends_on:
+      - seaweedfs
+    environment:
+      SEAWEEDFS_S3_ENDPOINT: http://seaweedfs:8333
+      SEAWEEDFS_UPLOAD_ACCESS_KEY: ${SEAWEEDFS_UPLOAD_ACCESS_KEY}
+      SEAWEEDFS_UPLOAD_SECRET_KEY: ${SEAWEEDFS_UPLOAD_SECRET_KEY}
+      UPLOAD_BUCKET: ${UPLOAD_BUCKET}
+      UPLOAD_SHARED_SECRET: ${UPLOAD_SHARED_SECRET}
+    volumes:
+      - ../csvdyn:/app/csvdyn:ro
+      - ../config:/app/config:ro
+    ports:
+      - "8080:8080"
+
+  pipeline:
+    build: ./pipeline
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      seaweedfs:
+        condition: service_started
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_PORT: "3306"
+      PIPELINE_DB_USER: pipeline
+      PIPELINE_DB_PASSWORD: ${PIPELINE_DB_PASSWORD}
+      SEAWEEDFS_S3_ENDPOINT: http://seaweedfs:8333
+      SEAWEEDFS_PIPELINE_ACCESS_KEY: ${SEAWEEDFS_PIPELINE_ACCESS_KEY}
+      SEAWEEDFS_PIPELINE_SECRET_KEY: ${SEAWEEDFS_PIPELINE_SECRET_KEY}
+      UPLOAD_BUCKET: ${UPLOAD_BUCKET}
+      POLL_INTERVAL_SECONDS: "20"
+    volumes:
+      - ../csvdyn:/app/csvdyn:ro
+      - ../config:/app/config:ro
+
+  metabase:
+    image: metabase/metabase:v0.52.17
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      MB_DB_FILE: /metabase-data/metabase.db
+    volumes:
+      - metabase_data:/metabase-data
+    ports:
+      - "3000:3000"
+
+volumes:
+  mysql_data:
+  seaweedfs_data:
+  metabase_data:

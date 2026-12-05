@@ -1,0 +1,18 @@
+{
+  "identities": [
+    {
+      "name": "pipeline",
+      "credentials": [
+        {"accessKey": "${SEAWEEDFS_PIPELINE_ACCESS_KEY}", "secretKey": "${SEAWEEDFS_PIPELINE_SECRET_KEY}"}
+      ],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    },
+    {
+      "name": "upload-web",
+      "credentials": [
+        {"accessKey": "${SEAWEEDFS_UPLOAD_ACCESS_KEY}", "secretKey": "${SEAWEEDFS_UPLOAD_SECRET_KEY}"}
+      ],
+      "actions": ["Write:csvdyn-uploads/*", "Read:csvdyn-uploads/*"]
+    }
+  ]
+}
