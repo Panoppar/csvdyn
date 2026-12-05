@@ -499,6 +499,9 @@ DASHBOARDS = {
         # Both share one dashboard-level Month filter, wired in main()
         # via wire_shared_month_filter() -- picking a month updates both.
         "ICD-10 Rank - OPD (by Month)", "ICD-10 Rank - IPD (by Month)",
+        # Fixed rolling window (no filter needed) -- always the last 3
+        # full calendar months, computed from CURDATE() on every run.
+        "ICD-10 Rank - OPD (Last 3 Full Months)", "ICD-10 Rank - IPD (Last 3 Full Months)",
     ],
     # Renamed from "OPD Waiting Time" and rearranged in the Metabase GUI
     # -- captured here with its exact (row, col, size_x, size_y) layout
@@ -722,6 +725,38 @@ ICD10_RANK_IPD_SQL = (
 ICD10_RANK_OPD_NAME = "ICD-10 Rank - OPD (by Month)"
 ICD10_RANK_IPD_NAME = "ICD-10 Rank - IPD (by Month)"
 
+# Same ranking, but a fixed rolling window instead of a user-picked
+# month: the last 3 FULL calendar months, always excluding the current
+# (partial) month. The window is computed from CURDATE() every time the
+# question runs, so it rolls forward automatically -- no filter widget,
+# nothing to pick.
+#   window start (inclusive): first day of 3 months ago
+#   window end   (exclusive): first day of the current month
+ICD10_RANK_OPD_3MO_SQL = (
+    "SELECT ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC) AS `rank`, icd10, "
+    "COALESCE(problem, '(no description available)') AS problem, "
+    "COUNT(DISTINCT hn) AS distinct_patients, COUNT(*) AS visit_count "
+    "FROM gold.outpatientstatistics "
+    "WHERE icd10 IS NOT NULL "
+    "AND `date` >= DATE_SUB(DATE_FORMAT(CURDATE(), '%Y-%m-01'), INTERVAL 3 MONTH) "
+    "AND `date` < DATE_FORMAT(CURDATE(), '%Y-%m-01') "
+    "GROUP BY icd10, problem ORDER BY visit_count DESC LIMIT 20"
+)
+
+ICD10_RANK_IPD_3MO_SQL = (
+    "SELECT ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC) AS `rank`, icd10, "
+    "COALESCE(problem, '(no description available)') AS problem, "
+    "COUNT(DISTINCT hn) AS distinct_patients, COUNT(*) AS admission_count "
+    "FROM gold.patient_on_wards "
+    "WHERE icd10 IS NOT NULL "
+    "AND `date` >= DATE_SUB(DATE_FORMAT(CURDATE(), '%Y-%m-01'), INTERVAL 3 MONTH) "
+    "AND `date` < DATE_FORMAT(CURDATE(), '%Y-%m-01') "
+    "GROUP BY icd10, problem ORDER BY admission_count DESC LIMIT 20"
+)
+
+ICD10_RANK_OPD_3MO_NAME = "ICD-10 Rank - OPD (Last 3 Full Months)"
+ICD10_RANK_IPD_3MO_NAME = "ICD-10 Rank - IPD (Last 3 Full Months)"
+
 
 def wire_shared_month_filter(
     session: str, dashboard_id: int, mappings: list[tuple[int, str]], filter_name: str = "Month",
@@ -801,6 +836,16 @@ def main() -> None:
         "Ranked IPD (admission) diagnoses by admission count. Leave the Month filter blank for all-time; "
         "pick a month to rank that month only.",
         template_tags=ipd_tags, parameters=ipd_params,
+    )
+    card_ids_by_name[ICD10_RANK_OPD_3MO_NAME] = create_question(
+        session, db_id, ICD10_RANK_OPD_3MO_NAME, "table", ICD10_RANK_OPD_3MO_SQL,
+        "Ranked OPD diagnoses over the last 3 full calendar months (excludes the current, still-partial "
+        "month). The window is computed from CURDATE() every time this runs, so it rolls forward on its own.",
+    )
+    card_ids_by_name[ICD10_RANK_IPD_3MO_NAME] = create_question(
+        session, db_id, ICD10_RANK_IPD_3MO_NAME, "table", ICD10_RANK_IPD_3MO_SQL,
+        "Ranked IPD (admission) diagnoses over the last 3 full calendar months (excludes the current, "
+        "still-partial month). The window is computed from CURDATE() every time this runs.",
     )
 
     for dashboard_name, items in DASHBOARDS.items():
