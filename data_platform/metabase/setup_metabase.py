@@ -48,7 +48,7 @@ METABASE_URL = os.environ.get("METABASE_URL", "http://localhost:3000")
 ADMIN_EMAIL = os.environ.get("METABASE_ADMIN_EMAIL", "admin@csvdyn.local")
 ADMIN_PASSWORD = os.environ.get("METABASE_ADMIN_PASSWORD", "CsvdynAdmin!2026")
 GOLD_DB_NAME = "gold"
-EXPECTED_GOLD_TABLES = 15
+EXPECTED_GOLD_TABLES = 16
 
 
 def _load_env_file(path: Path) -> dict:
@@ -243,11 +243,14 @@ QUESTIONS = [
         "Total visits referred out to another facility.",
     ),
     (
-        "patient_waiting_time_statistics_op", "OPD Visits by Hour of Day", "bar",
-        "SELECT HOUR(arrived) AS hour_of_day, COUNT(*) AS visit_count "
-        "FROM gold.patient_waiting_time_statistics_op WHERE arrived IS NOT NULL "
-        "GROUP BY HOUR(arrived) ORDER BY hour_of_day",
-        "Intraday OPD arrival pattern -- only OPD is available; this project has no ER or IPD hourly data.",
+        "hours_of_day", "OPD Visits by Hour of Day", "bar",
+        "SELECT h.hour_label AS hour_of_day, COUNT(p.`no`) AS visit_count "
+        "FROM gold.hours_of_day h "
+        "LEFT JOIN gold.patient_waiting_time_statistics_op p ON HOUR(p.`arrived`) = h.hour_of_day "
+        "GROUP BY h.hour_of_day, h.hour_label ORDER BY h.hour_of_day",
+        "Intraday OPD arrival pattern -- only OPD is available; this project has no ER or IPD hourly data. "
+        "LEFT JOINs against gold.hours_of_day so every hour shows (as zero), even ones with no visits at all -- "
+        "a plain GROUP BY would silently drop hours with zero rows instead of showing them as zero.",
     ),
     (
         "outpatientstatistics", "OPD Visits per Day (Trend)", "line",
