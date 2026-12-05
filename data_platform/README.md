@@ -83,15 +83,22 @@ first one.
 - **silver** (`pipeline/sql/silver/*.sql`) -- one typed/cleaned table per
   bronze table: dates parsed to `DATE`, times to `TIME`, money/counts
   cast to `DECIMAL`/`INT`, blank strings normalized to `NULL`.
-- **gold** (`pipeline/sql/gold/*.sql`) -- twelve dashboard-ready tables
-  covering OPD volume and wait times, IPD census and LOS, payor/finance
-  summaries, discharge outcomes, referral/revisit/readmit quality
-  metrics, no-show rates, and drug dispensing. Each file documents its
-  own join/grouping choices and any real limitations of the underlying
-  de-identified data (e.g. IPD diagnosis text is dropped by its csvdyn
-  rule, so IPD diagnosis-frequency gold tables only have ICD-10 codes,
-  not descriptions -- OPD's pre-aggregated `topdiagnosisreport.csv` is
-  used instead where a human-readable label is needed).
+- **gold** (`pipeline/sql/gold/*.sql`) -- seventeen dashboard-ready
+  tables covering OPD volume, wait times (a six-stage breakdown:
+  screening, history-taking, doctor wait, consultation, billing,
+  pharmacy), patient-level ICD-10 search, IPD census and LOS,
+  payor/finance summaries, discharge outcomes, referral/revisit/readmit
+  quality metrics, no-show rates, and drug dispensing. Each file
+  documents its own join/grouping choices and any real limitations of
+  the underlying de-identified data (e.g. IPD diagnosis text is dropped
+  by its csvdyn rule, so IPD diagnosis-frequency gold tables only have
+  ICD-10 codes, not descriptions -- OPD's pre-aggregated
+  `topdiagnosisreport.csv` is used instead where a human-readable label
+  is needed). A handful of small gold tables
+  (`opd_visits_by_hour`, `opd_payor_mix`, `opd_patient_summary`) exist
+  purely so Metabase never needs direct access to silver, which still
+  carries hashed-but-sensitive identifiers -- see "MySQL" above (the
+  `metabase` user only has `SELECT` on `gold`).
 
 Both layers rebuild via a **full TRUNCATE + INSERT SELECT** every time
 new files are ingested, not incrementally -- correct by construction and
@@ -120,17 +127,24 @@ Then:
    ingestion and rebuild activity.
 3. **Set up Metabase**: run `metabase/setup_metabase.py` (stdlib-only,
    no extra dependencies) -- it completes Metabase's first-run setup,
-   connects it to `gold` (as the read-only `metabase` DB user), and
-   creates one SQL question per gold table plus four dashboards (OPD
-   Overview, IPD Overview, Quality Indicators, Pharmacy):
+   connects it to `gold` (as the read-only `metabase` DB user), deletes
+   every existing question/dashboard, and creates a fresh set: three
+   dashboards -- **Home Overview**, **ICD-10 Search**, **OPD Waiting
+   Time** -- modeled on a reference hospital dashboard's screenshots
+   (layout and KPI types, not its real data). A fourth dashboard in that
+   reference ("Fund Transfer / claim data") is deliberately not rebuilt
+   -- no file type or gold table in this project covers fund
+   transfers/insurance claims, and nothing here fabricates that data
+   domain without being asked to:
 
    ```powershell
    ..\.venv\Scripts\python.exe metabase\setup_metabase.py
    ```
 
-   It's safe to re-run (updates existing questions/dashboards by name
-   rather than duplicating them) -- rerun it any time after uploading
-   more files to refresh the question set. The admin login it creates
+   Re-running it deletes and recreates every question/dashboard again
+   from scratch (not just these three) -- it's meant to fully reset
+   Metabase's content, not to coexist with anything added manually
+   through its UI. The admin login it creates
    is `admin@csvdyn.local` / `CsvdynAdmin!2026` (override via
    `METABASE_ADMIN_EMAIL` / `METABASE_ADMIN_PASSWORD` env vars) --
    change this before using the stack for anything beyond local

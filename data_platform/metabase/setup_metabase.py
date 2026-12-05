@@ -1,12 +1,22 @@
 """Scripted Metabase setup: completes first-run setup (admin user + the
-gold MySQL connection), then creates one SQL question per gold table
-and groups them into four dashboards.
+gold MySQL connection), deletes every existing question and dashboard,
+then rebuilds a fresh set of three dashboards -- "Home Overview", "ICD-10
+Search", and "OPD Waiting Time" -- modeled on a reference hospital
+dashboard's layout (screenshots a person shared in conversation), wired
+to this project's own gold tables and data, not the reference's real
+numbers.
+
+A fourth dashboard shown in that reference ("Fund Transfer / claim
+data") is deliberately NOT rebuilt here: no file type or gold table in
+this project covers fund transfers/insurance claims, and reproducing it
+would mean fabricating a whole new data domain -- skipped by the
+person's own choice when asked.
 
 Uses only the Python standard library (urllib) against Metabase's own
-REST API -- no browser automation, no extra dependencies. Safe to
-re-run: it skips first-run setup if already done, and looks up
-existing databases/questions/dashboards by name before creating new
-ones, so a second run updates in place rather than duplicating.
+REST API -- no browser automation, no extra dependencies. Re-running
+this script deletes and recreates every question/dashboard again (not
+just these three) -- it is meant to fully reset Metabase's content, not
+to coexist with manually-added questions.
 
 Run from the data_platform/ directory (reads METABASE_DB_PASSWORD and
 METABASE_URL from .env / environment):
@@ -28,6 +38,7 @@ METABASE_URL = os.environ.get("METABASE_URL", "http://localhost:3000")
 ADMIN_EMAIL = os.environ.get("METABASE_ADMIN_EMAIL", "admin@csvdyn.local")
 ADMIN_PASSWORD = os.environ.get("METABASE_ADMIN_PASSWORD", "CsvdynAdmin!2026")
 GOLD_DB_NAME = "gold"
+EXPECTED_GOLD_TABLES = 17
 
 
 def _load_env_file(path: Path) -> dict:
@@ -135,6 +146,7 @@ def find_or_create_gold_database(session: str) -> int:
 def wait_for_tables(session: str, db_id: int, expected_count: int, timeout_s: int = 60) -> dict[str, int]:
     api("POST", f"/api/database/{db_id}/sync_schema", session=session)
     deadline = time.time() + timeout_s
+    tables: dict[str, int] = {}
     while time.time() < deadline:
         meta = api("GET", f"/api/database/{db_id}/metadata", session=session)
         tables = {t["name"]: t["id"] for t in meta.get("tables", [])}
@@ -144,132 +156,246 @@ def wait_for_tables(session: str, db_id: int, expected_count: int, timeout_s: in
     raise RuntimeError(f"only found {len(tables)} tables after {timeout_s}s, expected {expected_count}")
 
 
+def delete_all_existing_content(session: str) -> None:
+    """Hard-deletes every existing question and dashboard. This script
+    is meant to fully reset Metabase's content on each run, not merge
+    with whatever was there before.
+    """
+    cards = api("GET", "/api/card", session=session)
+    for card in cards:
+        api("DELETE", f"/api/card/{card['id']}", session=session)
+    log(f"deleted {len(cards)} existing question(s)")
+
+    dashboards = api("GET", "/api/dashboard", session=session)
+    for dash in dashboards:
+        api("DELETE", f"/api/dashboard/{dash['id']}", session=session)
+    log(f"deleted {len(dashboards)} existing dashboard(s)")
+
+
+# ---------------------------------------------------------------------------
+# Question definitions
+#
+# Modeled on a reference hospital dashboard's screenshots (layout, KPI
+# types, Thai labels) -- NOT on that reference's real data. Every query
+# here reads this project's own gold tables, built from fully synthetic
+# mock_data/. Some KPIs visible in the reference have no equivalent here
+# and are intentionally left out (see data_platform/README.md): ER
+# volume, OPD treatment cost, bed availability/occupancy %, AdjRW, and
+# the whole Fund Transfer dashboard -- none of that data exists in this
+# project's file types.
+# ---------------------------------------------------------------------------
+
 # (table_name, question_name, display_type, sql, description)
 QUESTIONS = [
+    # --- Home Overview ------------------------------------------------
     (
-        "daily_opd_summary", "OPD Visits per Day", "line",
+        "daily_opd_summary", "KPI: OPD Visits (Total)", "scalar",
+        "SELECT SUM(visit_count) AS opd_visits FROM gold.daily_opd_summary",
+        "Total outpatient visits across the whole dataset.",
+    ),
+    (
+        "appointment_noshow_rate", "KPI: Appointments (Total)", "scalar",
+        "SELECT SUM(total_appointments) AS appointments FROM gold.appointment_noshow_rate",
+        "Total scheduled appointments across the whole dataset.",
+    ),
+    (
+        "appointment_noshow_rate", "KPI: Appointment No-Show Rate", "scalar",
+        "SELECT ROUND(100.0 * SUM(noshow_count) / NULLIF(SUM(total_appointments), 0), 1) AS noshow_rate_pct "
+        "FROM gold.appointment_noshow_rate",
+        "Share of scheduled appointments where the patient did not show up, overall.",
+    ),
+    (
+        "ipd_daily_census", "KPI: IPD Admissions (Total)", "scalar",
+        "SELECT SUM(admission_count) AS ipd_admissions FROM gold.ipd_daily_census",
+        "Total inpatient admissions across the whole dataset.",
+    ),
+    (
+        "ipd_daily_census", "KPI: IPD Average Length of Stay", "scalar",
+        "SELECT ROUND(SUM(admission_count * avg_los_days) / NULLIF(SUM(admission_count), 0), 1) AS avg_los_days "
+        "FROM gold.ipd_daily_census",
+        "Admission-weighted average length of stay, in days.",
+    ),
+    (
+        "referral_summary", "KPI: Referrals Out (Total)", "scalar",
+        "SELECT SUM(referral_count) AS referrals_out FROM gold.referral_summary",
+        "Total visits referred out to another facility.",
+    ),
+    (
+        "opd_visits_by_hour", "OPD Visits by Hour of Day", "bar",
+        "SELECT hour_of_day, visit_count FROM gold.opd_visits_by_hour ORDER BY hour_of_day",
+        "Intraday OPD arrival pattern -- only OPD is available; this project has no ER or IPD hourly data.",
+    ),
+    (
+        "daily_opd_summary", "OPD Visits per Day (Trend)", "line",
         "SELECT visit_date, visit_count FROM gold.daily_opd_summary ORDER BY visit_date",
         "Daily outpatient visit volume across the whole dataset.",
     ),
     (
-        "daily_opd_summary", "OPD Average Wait Times (minutes)", "line",
-        "SELECT visit_date, avg_wait_for_doctor_min, avg_wait_for_billing_min, avg_wait_for_pharmacy_min "
-        "FROM gold.daily_opd_summary ORDER BY visit_date",
-        "Average time patients waited at each stage of an OPD visit, by day.",
+        "opd_payor_mix", "OPD Patient Mix by Payor", "pie",
+        "SELECT payor, visit_count FROM gold.opd_payor_mix ORDER BY visit_count DESC",
+        "OPD visit share by payor scheme, across the whole dataset (not just 'today').",
+    ),
+    # --- ICD-10 Search --------------------------------------------------
+    (
+        "icd10_opd_search", "KPI: Distinct ICD-10 Codes (OPD)", "scalar",
+        "SELECT COUNT(*) AS code_count FROM gold.icd10_opd_search",
+        "Distinct ICD-10 codes seen across OPD visits. (This project's mock diagnosis catalog has 24 OPD "
+        "codes, far fewer than a real hospital's full ICD-10 usage -- a scale difference worth knowing, not a bug.)",
     ),
     (
-        "opd_diagnosis_frequency", "Top OPD Diagnoses", "bar",
-        "SELECT problem, total_visits FROM gold.opd_diagnosis_frequency ORDER BY `rank` LIMIT 15",
-        "Most frequent outpatient diagnoses, from the hospital's own pre-aggregated report.",
+        "opd_patient_summary", "KPI: Patients Served (Distinct HN)", "scalar",
+        "SELECT distinct_patients FROM gold.opd_patient_summary",
+        "Distinct patients with at least one OPD diagnosis recorded.",
     ),
     (
-        "monthly_opd_visits_by_diagnosis", "Monthly OPD Visits by ICD-10 Code", "area",
-        "SELECT month, icd10, visit_count FROM gold.monthly_opd_visits_by_diagnosis ORDER BY month",
-        "Monthly trend of OPD visit counts per ICD-10 code.",
+        "icd10_opd_search", "KPI: Total OPD Visits (with diagnosis)", "scalar",
+        "SELECT SUM(visit_count) AS total_visits FROM gold.icd10_opd_search",
+        "Total OPD visits with a recorded ICD-10 code.",
     ),
     (
-        "appointment_noshow_rate", "Appointment No-Show Rate by Month", "line",
-        "SELECT month, total_appointments, noshow_count, noshow_rate_pct "
-        "FROM gold.appointment_noshow_rate ORDER BY month",
-        "Share of scheduled appointments where the patient did not show up.",
+        "icd10_opd_search", "KPI: Most Frequent Diagnosis", "scalar",
+        "SELECT CONCAT('[', icd10, '] ', COALESCE(problem, '(no description available)')) AS top_diagnosis "
+        "FROM gold.icd10_opd_search ORDER BY visit_count DESC LIMIT 1",
+        "The single most frequent OPD diagnosis by visit count.",
     ),
     (
-        "ipd_daily_census", "IPD Admissions per Day", "line",
-        "SELECT admit_date, admission_count, avg_los_days FROM gold.ipd_daily_census ORDER BY admit_date",
-        "Daily inpatient admission volume and average length of stay.",
+        "icd10_opd_search", "Top 20 ICD-10 Codes (Visits vs. Patients)", "bar",
+        "SELECT CONCAT('[', icd10, '] ', COALESCE(problem, icd10)) AS diagnosis, visit_count, distinct_patients "
+        "FROM gold.icd10_opd_search ORDER BY visit_count DESC LIMIT 20",
+        "Visit count and distinct-patient count per diagnosis, most frequent first.",
     ),
     (
-        "ipd_diagnosis_frequency", "Top IPD Diagnoses", "bar",
-        "SELECT problem, total_admissions FROM gold.ipd_diagnosis_frequency ORDER BY `rank` LIMIT 10",
-        "Most frequent inpatient admission diagnoses.",
+        "icd10_opd_search", "Top 5 Diagnoses Share (vs. All Others)", "pie",
+        "SELECT COALESCE(problem, icd10) AS diagnosis, visit_count FROM gold.icd10_opd_search "
+        "ORDER BY visit_count DESC LIMIT 5 "
+        "UNION ALL "
+        "SELECT 'All other diagnoses' AS diagnosis, "
+        "  (SELECT SUM(visit_count) FROM gold.icd10_opd_search) "
+        "  - (SELECT SUM(visit_count) FROM (SELECT visit_count FROM gold.icd10_opd_search "
+        "     ORDER BY visit_count DESC LIMIT 5) top5) AS visit_count",
+        "The top 5 diagnoses by visit count, against everything else combined.",
     ),
     (
-        "ipd_payor_summary", "IPD Admissions and Charges by Payor", "bar",
-        "SELECT payor, admission_count, avg_los_days, total_charges, total_outstanding_balance "
-        "FROM gold.ipd_payor_summary ORDER BY admission_count DESC",
-        "Inpatient volume, average stay, and financials broken down by payor scheme.",
+        "icd10_opd_search", "Top 10 Diagnoses (Ranked Table)", "table",
+        "SELECT ROW_NUMBER() OVER (ORDER BY visit_count DESC) AS `rank`, icd10, "
+        "COALESCE(problem, '(no description available)') AS problem, distinct_patients, visit_count "
+        "FROM gold.icd10_opd_search ORDER BY visit_count DESC LIMIT 10",
+        "Ranked top-10 OPD diagnoses with both distinct-patient and visit counts.",
+    ),
+    # --- OPD Waiting Time ------------------------------------------------
+    (
+        "daily_opd_waiting_stages", "KPI: Avg Screening Wait (min)", "scalar",
+        "SELECT ROUND(AVG(screening_wait_min), 1) AS avg_min FROM gold.daily_opd_waiting_stages",
+        "Average wait from registration to arrival/triage, in minutes.",
     ),
     (
-        "discharge_outcome_summary", "Discharge Outcomes", "pie",
-        "SELECT medical_dc, discharge_count, pct_of_discharges FROM gold.discharge_outcome_summary "
-        "ORDER BY discharge_count DESC",
-        "Clinical outcome at discharge (recovered / improved / referred / deceased).",
+        "daily_opd_waiting_stages", "KPI: Avg History-Taking Wait (min)", "scalar",
+        "SELECT ROUND(AVG(history_taking_wait_min), 1) AS avg_min FROM gold.daily_opd_waiting_stages",
+        "Average wait from arrival to being sent to the doctor's queue, in minutes.",
     ),
     (
-        "referral_summary", "Referrals Out by Category and Month", "bar",
-        "SELECT month, refer_category, referral_count FROM gold.referral_summary ORDER BY month",
-        "Visits referred to another facility, by urgency category.",
+        "daily_opd_waiting_stages", "KPI: Avg Wait for Doctor (min)", "scalar",
+        "SELECT ROUND(AVG(doctor_wait_min), 1) AS avg_min FROM gold.daily_opd_waiting_stages",
+        "Average wait from being queued to consultation start, in minutes.",
     ),
     (
-        "revisit_summary", "Unplanned Revisits (48hr / 72hr)", "bar",
-        "SELECT month, revisit_kind, revisit_count FROM gold.revisit_summary ORDER BY month",
-        "OPD revisits within 48 or 72 hours of a prior visit -- a care-quality indicator.",
+        "daily_opd_waiting_stages", "KPI: Avg Consultation Duration (min)", "scalar",
+        "SELECT ROUND(AVG(consultation_min), 1) AS avg_min FROM gold.daily_opd_waiting_stages",
+        "Average consultation duration, in minutes.",
     ),
     (
-        "readmit_summary", "Unplanned Readmissions (24hr / 28day)", "bar",
-        "SELECT month, readmit_kind, readmit_count FROM gold.readmit_summary ORDER BY month",
-        "Inpatient readmissions within 24 hours or 28 days of a prior discharge.",
+        "daily_opd_waiting_stages", "KPI: Avg Wait for Medicine (min)", "scalar",
+        "SELECT ROUND(AVG(pharmacy_wait_min), 1) AS avg_min FROM gold.daily_opd_waiting_stages",
+        "Average wait at the pharmacy after financial discharge, in minutes.",
     ),
     (
-        "drug_dispense_summary", "Top Dispensed Drugs by Quantity", "bar",
-        "SELECT drug_name, total_quantity, total_value, total_cost FROM gold.drug_dispense_summary "
-        "ORDER BY total_quantity DESC LIMIT 15",
-        "Drug dispensing volume and value/cost -- no date or patient dimension exists in this source file.",
+        "daily_opd_waiting_stages", "KPI: Avg Wait for Billing (min)", "scalar",
+        "SELECT ROUND(AVG(billing_wait_min), 1) AS avg_min FROM gold.daily_opd_waiting_stages",
+        "Average wait between medical and financial discharge, in minutes.",
+    ),
+    (
+        "daily_opd_waiting_stages", "KPI: Avg Total Visit Duration (min)", "scalar",
+        "SELECT ROUND(AVG(total_wait_min), 1) AS avg_min FROM gold.daily_opd_waiting_stages",
+        "Average total elapsed time from registration to medicine dispense, in minutes.",
+    ),
+    (
+        "daily_opd_waiting_stages", "Daily Waiting Time Trend (All Stages)", "line",
+        "SELECT visit_date, screening_wait_min, history_taking_wait_min, doctor_wait_min, "
+        "consultation_min, billing_wait_min, pharmacy_wait_min, total_wait_min "
+        "FROM gold.daily_opd_waiting_stages ORDER BY visit_date",
+        "All six wait stages plus the total, by day, across the whole dataset.",
+    ),
+    (
+        "daily_opd_waiting_stages", "12-Month Waiting Time Summary", "table",
+        "SELECT DATE_FORMAT(visit_date, '%Y-%m') AS `month`, "
+        "ROUND(AVG(screening_wait_min), 1) AS screening, ROUND(AVG(history_taking_wait_min), 1) AS history_taking, "
+        "ROUND(AVG(doctor_wait_min), 1) AS wait_for_doctor, ROUND(AVG(consultation_min), 1) AS consultation, "
+        "ROUND(AVG(billing_wait_min), 1) AS billing, ROUND(AVG(pharmacy_wait_min), 1) AS pharmacy, "
+        "ROUND(AVG(total_wait_min), 1) AS total "
+        "FROM gold.daily_opd_waiting_stages GROUP BY DATE_FORMAT(visit_date, '%Y-%m') ORDER BY `month` DESC LIMIT 12",
+        "Monthly average of every wait stage, most recent month first.",
     ),
 ]
 
 DASHBOARDS = {
-    "OPD Overview": ["OPD Visits per Day", "OPD Average Wait Times (minutes)", "Top OPD Diagnoses",
-                      "Monthly OPD Visits by ICD-10 Code", "Appointment No-Show Rate by Month"],
-    "IPD Overview": ["IPD Admissions per Day", "Top IPD Diagnoses", "IPD Admissions and Charges by Payor",
-                      "Discharge Outcomes"],
-    "Quality Indicators": ["Referrals Out by Category and Month", "Unplanned Revisits (48hr / 72hr)",
-                             "Unplanned Readmissions (24hr / 28day)"],
-    "Pharmacy": ["Top Dispensed Drugs by Quantity"],
+    "Home Overview": [
+        "KPI: OPD Visits (Total)", "KPI: Appointments (Total)", "KPI: Appointment No-Show Rate",
+        "KPI: IPD Admissions (Total)", "KPI: IPD Average Length of Stay", "KPI: Referrals Out (Total)",
+        "OPD Visits by Hour of Day", "OPD Visits per Day (Trend)", "OPD Patient Mix by Payor",
+    ],
+    "ICD-10 Search": [
+        "KPI: Distinct ICD-10 Codes (OPD)", "KPI: Patients Served (Distinct HN)",
+        "KPI: Total OPD Visits (with diagnosis)", "KPI: Most Frequent Diagnosis",
+        "Top 20 ICD-10 Codes (Visits vs. Patients)", "Top 5 Diagnoses Share (vs. All Others)",
+        "Top 10 Diagnoses (Ranked Table)",
+    ],
+    "OPD Waiting Time": [
+        "KPI: Avg Screening Wait (min)", "KPI: Avg History-Taking Wait (min)", "KPI: Avg Wait for Doctor (min)",
+        "KPI: Avg Consultation Duration (min)", "KPI: Avg Wait for Medicine (min)", "KPI: Avg Wait for Billing (min)",
+        "KPI: Avg Total Visit Duration (min)", "Daily Waiting Time Trend (All Stages)", "12-Month Waiting Time Summary",
+    ],
 }
 
 
-def find_card_by_name(session: str, name: str) -> int | None:
-    for card in api("GET", "/api/card", session=session):
-        if card["name"] == name:
-            return card["id"]
-    return None
+# Explicit axis/dimension settings for charts whose result columns are
+# too ambiguous for Metabase to auto-detect (e.g. two numeric columns
+# like hour_of_day/visit_count) -- scalars and tables need none of this.
+VIZ_SETTINGS: dict[str, dict] = {
+    "OPD Visits by Hour of Day": {"graph.dimensions": ["hour_of_day"], "graph.metrics": ["visit_count"]},
+    "OPD Visits per Day (Trend)": {"graph.dimensions": ["visit_date"], "graph.metrics": ["visit_count"]},
+    "OPD Patient Mix by Payor": {"pie.dimension": "payor", "pie.metric": "visit_count"},
+    "Top 20 ICD-10 Codes (Visits vs. Patients)": {
+        "graph.dimensions": ["diagnosis"], "graph.metrics": ["visit_count", "distinct_patients"],
+    },
+    "Top 5 Diagnoses Share (vs. All Others)": {"pie.dimension": "diagnosis", "pie.metric": "visit_count"},
+    "Daily Waiting Time Trend (All Stages)": {
+        "graph.dimensions": ["visit_date"],
+        "graph.metrics": [
+            "screening_wait_min", "history_taking_wait_min", "doctor_wait_min",
+            "consultation_min", "billing_wait_min", "pharmacy_wait_min", "total_wait_min",
+        ],
+    },
+}
 
 
-def create_or_update_question(session: str, db_id: int, table_name: str, name: str, display: str, sql: str, description: str) -> int:
+def create_question(session: str, db_id: int, name: str, display: str, sql: str, description: str) -> int:
     payload = {
         "name": name,
         "description": description,
         "dataset_query": {"type": "native", "native": {"query": sql}, "database": db_id},
         "display": display,
-        "visualization_settings": {},
+        "visualization_settings": VIZ_SETTINGS.get(name, {}),
         "collection_id": None,
     }
-    existing_id = find_card_by_name(session, name)
-    if existing_id:
-        api("PUT", f"/api/card/{existing_id}", payload, session=session)
-        log(f"updated question: {name}")
-        return existing_id
     result = api("POST", "/api/card", payload, session=session)
     log(f"created question: {name}")
     return result["id"]
 
 
-def find_dashboard_by_name(session: str, name: str) -> int | None:
-    for dash in api("GET", "/api/dashboard", session=session):
-        if dash["name"] == name:
-            return dash["id"]
-    return None
-
-
-def create_or_replace_dashboard(session: str, name: str, card_ids: list[int]) -> int:
-    existing_id = find_dashboard_by_name(session, name)
-    if existing_id is None:
-        result = api("POST", "/api/dashboard", {"name": name}, session=session)
-        existing_id = result["id"]
-        log(f"created dashboard: {name}")
-    else:
-        log(f"updating dashboard: {name}")
+def create_dashboard(session: str, name: str, card_ids: list[int]) -> int:
+    result = api("POST", "/api/dashboard", {"name": name}, session=session)
+    dashboard_id = result["id"]
+    log(f"created dashboard: {name}")
 
     dashcards = []
     row = 0
@@ -285,8 +411,8 @@ def create_or_replace_dashboard(session: str, name: str, card_ids: list[int]) ->
             "size_x": 12,
             "size_y": 8,
         })
-    api("PUT", f"/api/dashboard/{existing_id}", {"dashcards": dashcards}, session=session)
-    return existing_id
+    api("PUT", f"/api/dashboard/{dashboard_id}", {"dashcards": dashcards}, session=session)
+    return dashboard_id
 
 
 def main() -> None:
@@ -296,21 +422,21 @@ def main() -> None:
     db_id = find_or_create_gold_database(session)
     log(f"gold database id = {db_id}")
 
-    tables = wait_for_tables(session, db_id, expected_count=12)
+    tables = wait_for_tables(session, db_id, expected_count=EXPECTED_GOLD_TABLES)
     log(f"found {len(tables)} tables in gold: {sorted(tables)}")
+
+    delete_all_existing_content(session)
 
     card_ids_by_name: dict[str, int] = {}
     for table_name, question_name, display, sql, description in QUESTIONS:
         if table_name not in tables:
             log(f"WARNING: table {table_name!r} not found, skipping question {question_name!r}")
             continue
-        card_ids_by_name[question_name] = create_or_update_question(
-            session, db_id, table_name, question_name, display, sql, description
-        )
+        card_ids_by_name[question_name] = create_question(session, db_id, question_name, display, sql, description)
 
     for dashboard_name, question_names in DASHBOARDS.items():
         card_ids = [card_ids_by_name[q] for q in question_names if q in card_ids_by_name]
-        create_or_replace_dashboard(session, dashboard_name, card_ids)
+        create_dashboard(session, dashboard_name, card_ids)
 
     log("done -- open http://localhost:3000 and sign in as the admin user to see the dashboards")
 
