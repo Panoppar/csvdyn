@@ -42,6 +42,7 @@ import os
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import uuid
 from pathlib import Path
@@ -448,6 +449,13 @@ DASHBOARDS = {
         ("กราฟแสดงระยะเวลารอคอยรายวัน (นาที) แยกแต่ละขั้นตอน", 5, 0, 24, 8),
         ("12-Month Waiting Time Summary", 13, 0, 24, 10),
     ],
+    # New dashboard built in the GUI, reusing the same two month-
+    # filterable rank cards already on "ICD-10 Search" -- its own
+    # separate shared Month filter ("เดือน") is wired in main().
+    "รายงานรายเดือน": [
+        ("ICD-10 Rank - OPD (by Month)", 0, 0, 24, 8),
+        ("ICD-10 Rank - IPD (by Month)", 8, 0, 24, 8),
+    ],
 }
 
 
@@ -628,12 +636,20 @@ ICD10_RANK_OPD_NAME = "ICD-10 Rank - OPD (by Month)"
 ICD10_RANK_IPD_NAME = "ICD-10 Rank - IPD (by Month)"
 
 
-def wire_shared_month_filter(session: str, dashboard_id: int, mappings: list[tuple[int, str]]) -> None:
+def wire_shared_month_filter(
+    session: str, dashboard_id: int, mappings: list[tuple[int, str]], filter_name: str = "Month",
+) -> None:
     """Adds ONE dashboard-level Month filter and links it to every
     (card_id, template_tag_name) pair in `mappings`, so picking a month
     once updates all of them together -- instead of each card only
     having its own separate filter widget when viewed standalone.
+    `filter_name` lets two different dashboards each have their own
+    independently-named shared filter over the same cards (e.g. "Month"
+    on one, the Thai "เดือน" on another) -- the slug is derived the same
+    way Metabase's own GUI derives it (percent-encoded UTF-8 for
+    non-ASCII names), so it matches exactly what the GUI would produce.
     """
+    filter_slug = urllib.parse.quote(filter_name.strip().lower().replace(" ", "_"))
     shared_param_id = str(uuid.uuid4())
     dashboard = api("GET", f"/api/dashboard/{dashboard_id}", session=session)
     tag_by_card = dict(mappings)
@@ -648,7 +664,7 @@ def wire_shared_month_filter(session: str, dashboard_id: int, mappings: list[tup
             entry["parameter_mappings"] = [{
                 "parameter_id": shared_param_id,
                 "card_id": dc["card_id"],
-                "target": ["dimension", ["template-tag", tag_by_card[dc["card_id"]]]],
+                "target": ["dimension", ["template-tag", tag_by_card[dc["card_id"]]], {"stage-number": 0}],
             }]
         new_dashcards.append(entry)
 
@@ -656,7 +672,10 @@ def wire_shared_month_filter(session: str, dashboard_id: int, mappings: list[tup
         "PUT", f"/api/dashboard/{dashboard_id}",
         {
             "dashcards": new_dashcards,
-            "parameters": [{"id": shared_param_id, "name": "Month", "slug": "month", "type": "date/month-year"}],
+            "parameters": [{
+                "id": shared_param_id, "name": filter_name, "slug": filter_slug, "type": "date/month-year",
+                "sectionId": "date", "temporal_units": ["month", "year"],
+            }],
         },
         session=session,
     )
@@ -708,6 +727,15 @@ def main() -> None:
                 (card_ids_by_name[ICD10_RANK_OPD_NAME], "opd_month"),
                 (card_ids_by_name[ICD10_RANK_IPD_NAME], "ipd_month"),
             ])
+        elif dashboard_name == "รายงานรายเดือน":
+            wire_shared_month_filter(
+                session, dashboard_id,
+                [
+                    (card_ids_by_name[ICD10_RANK_OPD_NAME], "opd_month"),
+                    (card_ids_by_name[ICD10_RANK_IPD_NAME], "ipd_month"),
+                ],
+                filter_name="เดือน",
+            )
 
     log("done -- open http://localhost:3000 and sign in as the admin user to see the dashboards")
 
