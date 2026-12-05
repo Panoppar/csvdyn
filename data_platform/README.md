@@ -118,11 +118,33 @@ Then:
 2. **Watch it land**: the `pipeline` container polls every 20 seconds
    (`POLL_INTERVAL_SECONDS`); `docker compose logs -f pipeline` shows
    ingestion and rebuild activity.
-3. **Set up Metabase**: open http://localhost:3000, complete its
-   first-run setup, then add a database connection: MySQL, host
-   `mysql`, port `3306`, database `gold`, user `metabase`, password
-   from `.env`'s `METABASE_DB_PASSWORD`. Build dashboards on the twelve
-   `gold.*` tables from there.
+3. **Set up Metabase**: run `metabase/setup_metabase.py` (stdlib-only,
+   no extra dependencies) -- it completes Metabase's first-run setup,
+   connects it to `gold` (as the read-only `metabase` DB user), and
+   creates one SQL question per gold table plus four dashboards (OPD
+   Overview, IPD Overview, Quality Indicators, Pharmacy):
+
+   ```powershell
+   ..\.venv\Scripts\python.exe metabase\setup_metabase.py
+   ```
+
+   It's safe to re-run (updates existing questions/dashboards by name
+   rather than duplicating them) -- rerun it any time after uploading
+   more files to refresh the question set. The admin login it creates
+   is `admin@csvdyn.local` / `CsvdynAdmin!2026` (override via
+   `METABASE_ADMIN_EMAIL` / `METABASE_ADMIN_PASSWORD` env vars) --
+   change this before using the stack for anything beyond local
+   testing. Prefer the manual route instead (Settings -> Admin ->
+   Databases -> Add) if you'd rather configure Metabase through its own
+   UI.
+
+   One MySQL connection quirk worth knowing: Metabase's MySQL driver
+   needs `allowPublicKeyRetrieval=true` in its connection's
+   "Additional JDBC connection string options" to work with MySQL 8's
+   default `caching_sha2_password` auth over a non-SSL connection --
+   the script sets this automatically; add it yourself if connecting
+   through the UI instead and you hit an "RSA public key is not
+   available" error.
 
 ## What this prototype does not solve
 
