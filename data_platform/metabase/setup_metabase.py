@@ -36,6 +36,7 @@ METABASE_URL from .env / environment):
 
 from __future__ import annotations
 
+import io
 import json
 import os
 import sys
@@ -43,6 +44,14 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+
+# Several question/dashboard names are Thai (captured from the Metabase
+# GUI -- see QUESTIONS/DASHBOARDS below). On Windows, stdout defaults to
+# the system codepage (e.g. cp1252), which can't encode them and crashes
+# mid-run with UnicodeEncodeError -- force UTF-8 so logging never breaks
+# a rebuild partway through again.
+if sys.stdout.encoding is None or sys.stdout.encoding.lower() != "utf-8":
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 
 METABASE_URL = os.environ.get("METABASE_URL", "http://localhost:3000")
 ADMIN_EMAIL = os.environ.get("METABASE_ADMIN_EMAIL", "admin@csvdyn.local")
@@ -253,6 +262,23 @@ QUESTIONS = [
         "a plain GROUP BY would silently drop hours with zero rows instead of showing them as zero.",
     ),
     (
+        # Built in the Metabase GUI (native SQL question), captured here
+        # verbatim via the API. Same hours_of_day LEFT JOIN pattern as
+        # "OPD Visits by Hour of Day" above, but keyed on `regis`
+        # (registration time) instead of `arrived`, and filtered to just
+        # today (CURDATE()) -- a rolling "today so far" view rather than
+        # the whole dataset.
+        "hours_of_day", "สถิติจำนวนผู้เข้ารับบริการ OPD รายชั่วโมงวันนี้", "line",
+        "SELECT\r\n    h.`hour_of_day`,\r\n    h.`hour_label`,\r\n    COUNT(p.`regis`) AS total_registrations\r\n"
+        "FROM hours_of_day AS h\r\nLEFT JOIN patient_waiting_time_statistics_op AS p\r\n"
+        "    ON HOUR(p.`regis`) = h.`hour_of_day`\r\n"
+        "    AND DATE(p.`visit_date`) = CURDATE()\r\n"
+        "GROUP BY\r\n    h.`hour_of_day`,\r\n    h.`hour_label`\r\nORDER BY\r\n    h.`hour_of_day`;",
+        "OPD registrations by hour, for today (CURDATE()) only -- a rolling 'today so far' view, "
+        "not placed on any dashboard yet when this was captured; added to Home Overview as a judgment call "
+        "(right after the all-time hourly chart) -- move it if that's not where it belongs.",
+    ),
+    (
         "outpatientstatistics", "OPD Visits per Day (Trend)", "line",
         "SELECT `date`, COUNT(*) AS visit_count FROM gold.outpatientstatistics GROUP BY `date` ORDER BY `date`",
         "Daily outpatient visit volume across the whole dataset.",
@@ -355,17 +381,23 @@ QUESTIONS = [
         "Average total elapsed time from registration to medicine dispense, in minutes.",
     ),
     (
-        "patient_waiting_time_statistics_op", "Daily Waiting Time Trend (All Stages)", "line",
-        "SELECT visit_date, "
-        "ROUND(AVG(screening_wait_min), 1) AS screening_wait_min, "
-        "ROUND(AVG(history_taking_wait_min), 1) AS history_taking_wait_min, "
-        "ROUND(AVG(doctor_wait_min), 1) AS doctor_wait_min, "
-        "ROUND(AVG(consultation_min), 1) AS consultation_min, "
-        "ROUND(AVG(billing_wait_min), 1) AS billing_wait_min, "
-        "ROUND(AVG(pharmacy_wait_min), 1) AS pharmacy_wait_min, "
-        "ROUND(AVG(total_wait_min), 1) AS total_wait_min "
-        "FROM gold.patient_waiting_time_statistics_op GROUP BY visit_date ORDER BY visit_date",
-        "All six wait stages plus the total, averaged per day, across the whole dataset.",
+        # Replaced in the Metabase GUI (last-7-days view instead of
+        # whole-history) -- captured here verbatim via the API so a
+        # fresh `docker compose up` + this script reproduces it exactly.
+        "patient_waiting_time_statistics_op", "กราฟแสดงระยะเวลารอคอยรายวัน (นาที) แยกแต่ละขั้นตอน", "line",
+        "SELECT\r\n    visit_date,\r\n    ROUND(AVG(screening_wait_min), 1) AS screening_wait_min,\r\n"
+        "    ROUND(AVG(history_taking_wait_min), 1) AS history_taking_wait_min,\r\n"
+        "    ROUND(AVG(doctor_wait_min), 1) AS doctor_wait_min,\r\n"
+        "    ROUND(AVG(consultation_min), 1) AS consultation_min,\r\n"
+        "    ROUND(AVG(billing_wait_min), 1) AS billing_wait_min,\r\n"
+        "    ROUND(AVG(pharmacy_wait_min), 1) AS pharmacy_wait_min,\r\n"
+        "    ROUND(AVG(total_wait_min), 1) AS total_wait_min\r\n"
+        "FROM gold.patient_waiting_time_statistics_op\r\n"
+        "WHERE DATE(visit_date) >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)\r\n"
+        "  AND DATE(visit_date) <= CURDATE()\r\n"
+        "GROUP BY\r\n    visit_date\r\nORDER BY\r\n    visit_date;",
+        "All six wait stages plus the total, averaged per day, for the last 7 days only "
+        "(CURDATE()-relative -- this is a rolling window, not a fixed historical range).",
     ),
     (
         "patient_waiting_time_statistics_op", "12-Month Waiting Time Summary", "table",
@@ -384,7 +416,8 @@ DASHBOARDS = {
     "Home Overview": [
         "KPI: OPD Visits (Total)", "KPI: Appointments (Total)", "KPI: Appointment No-Show Rate",
         "KPI: IPD Admissions (Total)", "KPI: IPD Average Length of Stay", "KPI: Referrals Out (Total)",
-        "OPD Visits by Hour of Day", "OPD Visits per Day (Trend)", "OPD Patient Mix by Payor",
+        "OPD Visits by Hour of Day", "สถิติจำนวนผู้เข้ารับบริการ OPD รายชั่วโมงวันนี้",
+        "OPD Visits per Day (Trend)", "OPD Patient Mix by Payor",
     ],
     "ICD-10 Search": [
         "KPI: Distinct ICD-10 Codes (OPD)", "KPI: Patients Served (Distinct HN)",
@@ -392,10 +425,20 @@ DASHBOARDS = {
         "Top 20 ICD-10 Codes (Visits vs. Patients)", "Top 5 Diagnoses Share (vs. All Others)",
         "Top 10 Diagnoses (Ranked Table)",
     ],
-    "OPD Waiting Time": [
-        "KPI: Avg Screening Wait (min)", "KPI: Avg History-Taking Wait (min)", "KPI: Avg Wait for Doctor (min)",
-        "KPI: Avg Consultation Duration (min)", "KPI: Avg Wait for Medicine (min)", "KPI: Avg Wait for Billing (min)",
-        "KPI: Avg Total Visit Duration (min)", "Daily Waiting Time Trend (All Stages)", "12-Month Waiting Time Summary",
+    # Renamed from "OPD Waiting Time" and rearranged in the Metabase GUI
+    # -- captured here with its exact (row, col, size_x, size_y) layout
+    # on Metabase's 24-column grid, not the auto-stacked default, so a
+    # fresh rebuild reproduces the real arrangement, not an approximation.
+    "เวลารอคอย": [
+        ("KPI: Avg Total Visit Duration (min)", 0, 0, 24, 2),
+        ("KPI: Avg Screening Wait (min)", 2, 0, 4, 3),
+        ("KPI: Avg History-Taking Wait (min)", 2, 4, 4, 3),
+        ("KPI: Avg Wait for Doctor (min)", 2, 8, 4, 3),
+        ("KPI: Avg Consultation Duration (min)", 2, 12, 4, 3),
+        ("KPI: Avg Wait for Billing (min)", 2, 16, 4, 3),
+        ("KPI: Avg Wait for Medicine (min)", 2, 20, 4, 3),
+        ("กราฟแสดงระยะเวลารอคอยรายวัน (นาที) แยกแต่ละขั้นตอน", 5, 0, 24, 8),
+        ("12-Month Waiting Time Summary", 13, 0, 24, 10),
     ],
 }
 
@@ -411,12 +454,33 @@ VIZ_SETTINGS: dict[str, dict] = {
         "graph.dimensions": ["diagnosis"], "graph.metrics": ["visit_count", "distinct_patients"],
     },
     "Top 5 Diagnoses Share (vs. All Others)": {"pie.dimension": "diagnosis", "pie.metric": "visit_count"},
-    "Daily Waiting Time Trend (All Stages)": {
+    # Captured verbatim from the GUI-built card via the API (exact
+    # settings the user ended up with, not just the minimal dimensions/
+    # metrics this script would otherwise guess).
+    "กราฟแสดงระยะเวลารอคอยรายวัน (นาที) แยกแต่ละขั้นตอน": {
         "graph.dimensions": ["visit_date"],
+        "graph.x_axis.axis_enabled": True,
+        "graph.x_axis.labels_enabled": True,
+        "graph.y_axis.labels_enabled": True,
+        "graph.y_axis.auto_range": True,
+        "graph.y_axis.auto_split": False,
         "graph.metrics": [
             "screening_wait_min", "history_taking_wait_min", "doctor_wait_min",
             "consultation_min", "billing_wait_min", "pharmacy_wait_min", "total_wait_min",
         ],
+    },
+    "สถิติจำนวนผู้เข้ารับบริการ OPD รายชั่วโมงวันนี้": {
+        "graph.show_goal": False,
+        "graph.show_values": True,
+        "graph.y_axis.scale": "linear",
+        "graph.label_value_frequency": "fit",
+        "graph.metrics": ["total_registrations"],
+        "graph.y_axis.axis_enabled": True,
+        "graph.tooltip_columns": [],
+        "graph.y_axis.unpin_from_zero": False,
+        "graph.label_value_formatting": "auto",
+        "series_settings": {"total_registrations": {"line.interpolate": "cardinal"}},
+        "graph.dimensions": ["hour_label"],
     },
 }
 
@@ -435,24 +499,37 @@ def create_question(session: str, db_id: int, name: str, display: str, sql: str,
     return result["id"]
 
 
-def create_dashboard(session: str, name: str, card_ids: list[int]) -> int:
+def create_dashboard(session: str, name: str, items: list, card_ids_by_name: dict[str, int]) -> int:
+    """Each item in `items` is either a plain question-name string (gets
+    an auto-computed two-column stacked position, the original simple
+    behavior) or a (question_name, row, col, size_x, size_y) tuple for an
+    exact captured layout -- used to faithfully reproduce a dashboard
+    that was manually rearranged in the GUI (Metabase's 24-column grid).
+    """
     result = api("POST", "/api/dashboard", {"name": name}, session=session)
     dashboard_id = result["id"]
     log(f"created dashboard: {name}")
 
     dashcards = []
-    row = 0
-    for i, card_id in enumerate(card_ids):
-        col = (i % 2) * 12
-        if i % 2 == 0 and i > 0:
-            row += 8
+    auto_row = 0
+    auto_i = 0
+    for item in items:
+        if isinstance(item, tuple):
+            question_name, row, col, size_x, size_y = item
+        else:
+            question_name = item
+            col = (auto_i % 2) * 12
+            if auto_i % 2 == 0 and auto_i > 0:
+                auto_row += 8
+            row, size_x, size_y = auto_row, 12, 8
+            auto_i += 1
         dashcards.append({
-            "id": -(i + 1),
-            "card_id": card_id,
+            "id": -(len(dashcards) + 1),
+            "card_id": card_ids_by_name[question_name],
             "row": row,
             "col": col,
-            "size_x": 12,
-            "size_y": 8,
+            "size_x": size_x,
+            "size_y": size_y,
         })
     api("PUT", f"/api/dashboard/{dashboard_id}", {"dashcards": dashcards}, session=session)
     return dashboard_id
@@ -477,9 +554,12 @@ def main() -> None:
             continue
         card_ids_by_name[question_name] = create_question(session, db_id, question_name, display, sql, description)
 
-    for dashboard_name, question_names in DASHBOARDS.items():
-        card_ids = [card_ids_by_name[q] for q in question_names if q in card_ids_by_name]
-        create_dashboard(session, dashboard_name, card_ids)
+    for dashboard_name, items in DASHBOARDS.items():
+        present_items = [
+            item for item in items
+            if (item[0] if isinstance(item, tuple) else item) in card_ids_by_name
+        ]
+        create_dashboard(session, dashboard_name, present_items, card_ids_by_name)
 
     log("done -- open http://localhost:3000 and sign in as the admin user to see the dashboards")
 
