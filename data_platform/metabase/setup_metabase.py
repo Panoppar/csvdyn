@@ -416,6 +416,72 @@ QUESTIONS = [
         "ORDER BY `month` DESC LIMIT 12",
         "Monthly average of every wait stage, most recent month first.",
     ),
+    # --- OPD POV (dedicated dashboard; some of these also appear on
+    # Home Overview / ICD-10 Search, reused there by name) --------------
+    (
+        "outpatientstatistics", "OPD: Age Distribution", "bar",
+        "SELECT age, COUNT(*) AS visit_count FROM gold.outpatientstatistics "
+        "WHERE age IS NOT NULL AND age != '' GROUP BY age ORDER BY age",
+        "OPD visit count per age band. String ordering matches chronological order here because every band "
+        "is zero-padded two digits (00-04, 05-09, ..., 60+).",
+    ),
+    (
+        "appointment_list", "OPD: Gender Distribution (Appointments)", "pie",
+        "SELECT gender, COUNT(*) AS appointment_count FROM gold.appointment_list "
+        "WHERE gender IS NOT NULL AND gender != '' GROUP BY gender",
+        "Gender mix from appointment records -- outpatientstatistics itself has no gender column "
+        "(dropped/never collected by that rule), so this is the closest OPD-adjacent signal available.",
+    ),
+    (
+        "outpatientstatistics", "OPD: Monthly Visit Trend", "line",
+        "SELECT DATE_FORMAT(`date`, '%Y-%m') AS `month`, COUNT(*) AS visit_count "
+        "FROM gold.outpatientstatistics GROUP BY `month` ORDER BY `month`",
+        "OPD visit volume by month, across the whole dataset.",
+    ),
+    (
+        "outpatientstatistics", "OPD: Visits by Payor Over Time", "area",
+        "SELECT DATE_FORMAT(`date`, '%Y-%m') AS `month`, payor, COUNT(*) AS visit_count "
+        "FROM gold.outpatientstatistics WHERE payor IS NOT NULL "
+        "GROUP BY `month`, payor ORDER BY `month`",
+        "Monthly OPD visit volume broken out by payor scheme.",
+    ),
+    (
+        "appointment_list", "OPD: Appointment Status Breakdown", "pie",
+        "SELECT status, COUNT(*) AS appointment_count FROM gold.appointment_list "
+        "WHERE status IS NOT NULL GROUP BY status ORDER BY appointment_count DESC",
+        "Share of appointments by outcome status (confirmed/completed/cancelled/no-show/pending).",
+    ),
+    (
+        "revisit_48hr", "OPD: Revisits by Month (48hr vs 72hr)", "bar",
+        "SELECT DATE_FORMAT(last_visit_date, '%Y-%m') AS `month`, '48hr' AS revisit_kind, COUNT(*) AS revisit_count "
+        "FROM gold.revisit_48hr WHERE last_visit_date IS NOT NULL GROUP BY `month` "
+        "UNION ALL "
+        "SELECT DATE_FORMAT(last_visit_date, '%Y-%m') AS `month`, '72hr' AS revisit_kind, COUNT(*) AS revisit_count "
+        "FROM gold.revisit_72hr WHERE last_visit_date IS NOT NULL GROUP BY `month` "
+        "ORDER BY `month`",
+        "Unplanned OPD revisits within 48 or 72 hours of a prior visit, by the month of that PRIOR visit "
+        "(the revisit's own date isn't available in both report shapes -- see SECURITY.md/gold notes).",
+    ),
+    (
+        "referoutstatistic", "OPD: Referral Category Breakdown", "pie",
+        "SELECT refer_category, COUNT(*) AS referral_count FROM gold.referoutstatistic "
+        "WHERE refer_category IS NOT NULL GROUP BY refer_category",
+        "Share of referrals-out by urgency category (elective/urgent/emergency).",
+    ),
+    (
+        "referoutstatistic", "OPD: Referrals by Month", "line",
+        "SELECT DATE_FORMAT(visit_date, '%Y-%m') AS `month`, COUNT(*) AS referral_count "
+        "FROM gold.referoutstatistic GROUP BY `month` ORDER BY `month`",
+        "Visits referred out to another facility, by month.",
+    ),
+    (
+        "drugdispense_by_benefits", "OPD: Top Dispensed Drugs", "bar",
+        "SELECT drug_name, SUM(quantity) AS total_quantity, SUM(value) AS total_value, SUM(cost) AS total_cost "
+        "FROM gold.drugdispense_by_benefits WHERE drug_name IS NOT NULL "
+        "GROUP BY drug_name ORDER BY total_quantity DESC LIMIT 15",
+        "Top drugs by dispensed quantity. No date, patient, or OPD/IPD distinction exists in this source "
+        "file's own schema (see config/rules.yaml) -- this is a pharmacy-wide ledger, not OPD-specific.",
+    ),
 ]
 
 DASHBOARDS = {
@@ -456,6 +522,16 @@ DASHBOARDS = {
         ("ICD-10 Rank - OPD (by Month)", 0, 0, 24, 8),
         ("ICD-10 Rank - IPD (by Month)", 8, 0, 24, 8),
     ],
+    "OPD POV": [
+        # Four KPIs reused from Home Overview (same cards, not duplicates).
+        "KPI: OPD Visits (Total)", "KPI: Appointments (Total)",
+        "KPI: Appointment No-Show Rate", "KPI: Referrals Out (Total)",
+        "OPD: Monthly Visit Trend", "OPD: Age Distribution",
+        "OPD: Gender Distribution (Appointments)", "OPD: Visits by Payor Over Time",
+        "OPD: Appointment Status Breakdown", "OPD: Revisits by Month (48hr vs 72hr)",
+        "OPD: Referral Category Breakdown", "OPD: Referrals by Month",
+        "OPD: Top Dispensed Drugs",
+    ],
 }
 
 
@@ -470,6 +546,17 @@ VIZ_SETTINGS: dict[str, dict] = {
         "graph.dimensions": ["diagnosis"], "graph.metrics": ["visit_count", "distinct_patients"],
     },
     "Top 5 Diagnoses Share (vs. All Others)": {"pie.dimension": "diagnosis", "pie.metric": "visit_count"},
+    "OPD: Age Distribution": {"graph.dimensions": ["age"], "graph.metrics": ["visit_count"]},
+    "OPD: Gender Distribution (Appointments)": {"pie.dimension": "gender", "pie.metric": "appointment_count"},
+    "OPD: Monthly Visit Trend": {"graph.dimensions": ["month"], "graph.metrics": ["visit_count"]},
+    "OPD: Visits by Payor Over Time": {"graph.dimensions": ["month", "payor"], "graph.metrics": ["visit_count"]},
+    "OPD: Appointment Status Breakdown": {"pie.dimension": "status", "pie.metric": "appointment_count"},
+    "OPD: Revisits by Month (48hr vs 72hr)": {
+        "graph.dimensions": ["month", "revisit_kind"], "graph.metrics": ["revisit_count"],
+    },
+    "OPD: Referral Category Breakdown": {"pie.dimension": "refer_category", "pie.metric": "referral_count"},
+    "OPD: Referrals by Month": {"graph.dimensions": ["month"], "graph.metrics": ["referral_count"]},
+    "OPD: Top Dispensed Drugs": {"graph.dimensions": ["drug_name"], "graph.metrics": ["total_quantity"]},
     # Captured verbatim from the GUI-built card via the API (exact
     # settings the user ended up with, not just the minimal dimensions/
     # metrics this script would otherwise guess).
