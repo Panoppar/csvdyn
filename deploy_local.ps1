@@ -215,7 +215,7 @@ Write-Host "Metabase is up."
 # ---------------------------------------------------------------------
 if ($Fresh) {
     Write-Step "Fresh data reset (-Fresh)"
-    Write-Host "This empties EVERY table in bronze, silver, and gold (all mock/test/real data uploaded so far) so the dashboards start from zero. It does NOT touch Metabase's own dashboards/questions, and does NOT remove any .env secrets or containers." -ForegroundColor Yellow
+    Write-Host "This empties EVERY table in bronze, silver, and gold, AND deletes every file already sitting in SeaweedFS's incoming/ bucket (all mock/test/real data uploaded so far), so the dashboards start from zero. It does NOT touch Metabase's own dashboards/questions, and does NOT remove any .env secrets or containers." -ForegroundColor Yellow
     $confirmation = Read-Host "Type 'yes' to continue, anything else to skip"
     if ($confirmation -ne "yes") {
         Write-Host "Skipped -- no data was cleared."
@@ -228,6 +228,34 @@ if ($Fresh) {
 
         Push-Location (Join-Path $root "data_platform")
         try {
+            # MUST run before the MySQL truncate below, not after: the
+            # pipeline's poll loop treats any file still sitting in
+            # SeaweedFS's incoming/ bucket as unseen the instant
+            # bronze.ingestion_log is cleared (that's the only place
+            # "already ingested" is tracked), and will silently
+            # re-ingest it on its next ~20s poll -- undoing the reset.
+            # Confirmed happen this way the first time this ran.
+            $clearSeaweedPy = @'
+import boto3, os
+s3 = boto3.client("s3", endpoint_url=os.environ["SEAWEEDFS_S3_ENDPOINT"],
+    aws_access_key_id=os.environ["SEAWEEDFS_PIPELINE_ACCESS_KEY"],
+    aws_secret_access_key=os.environ["SEAWEEDFS_PIPELINE_SECRET_KEY"])
+bucket = os.environ["UPLOAD_BUCKET"]
+paginator = s3.get_paginator("list_objects_v2")
+keys = []
+for page in paginator.paginate(Bucket=bucket, Prefix="incoming/"):
+    for obj in page.get("Contents", []):
+        keys.append({"Key": obj["Key"]})
+if keys:
+    for i in range(0, len(keys), 1000):
+        s3.delete_objects(Bucket=bucket, Delete={"Objects": keys[i:i + 1000]})
+print(f"deleted {len(keys)} object(s) from SeaweedFS incoming/")
+'@
+            $clearSeaweedPy | docker compose exec -T pipeline python3 -
+            if ($LASTEXITCODE -ne 0) {
+                throw "Could not clear SeaweedFS's incoming/ bucket -- check 'docker compose logs pipeline'/'docker compose logs seaweedfs'. No data was cleared."
+            }
+
             # gold.hours_of_day is a static 0-23 reference table (not
             # patient data -- see pipeline/sql/gold/00_hours_of_day.sql),
             # excluded so the hourly chart doesn't go blank until the
