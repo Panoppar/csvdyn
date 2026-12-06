@@ -1,14 +1,20 @@
 """Scripted Metabase setup: completes first-run setup (admin user + the
 gold MySQL connection), deletes every existing question and dashboard,
-then rebuilds a fresh set of three dashboards -- "Home Overview", "ICD-10
-Search", and "OPD Waiting Time" -- modeled on a reference hospital
-dashboard's layout (screenshots a person shared in conversation), wired
-to this project's own gold tables and data, not the reference's real
-numbers.
+then rebuilds this project's current dashboard set from QUESTIONS/
+DASHBOARDS below. The original three dashboards this script started
+from ("Home Overview", "ICD-10 Search", "OPD Waiting Time", modeled on
+a reference hospital dashboard's layout) have since been deleted in
+the Metabase GUI and are no longer rebuilt -- the live set as of this
+capture is "Dashboard OPD" (a tabbed dashboard; see DASHBOARDS) and
+"รายงานรายเดือน". Some questions those deleted dashboards created
+remain as orphaned-but-still-live cards (not on any dashboard) because
+the person's instruction to prune cards was scoped to ones living
+outside the "Cards" collection, not to every unused card -- see the
+"Orphaned since..." comment in QUESTIONS.
 
-A fourth dashboard shown in that reference ("Fund Transfer / claim
-data") is deliberately NOT rebuilt here: no file type or gold table in
-this project covers fund transfers/insurance claims, and reproducing it
+A fourth dashboard shown in the original reference ("Fund Transfer /
+claim data") was never built: no file type or gold table in this
+project covers fund transfers/insurance claims, and reproducing it
 would mean fabricating a whole new data domain -- skipped by the
 person's own choice when asked.
 
@@ -39,6 +45,10 @@ from __future__ import annotations
 import io
 import json
 import os
+import re
+import secrets
+import string
+import subprocess
 import sys
 import time
 import urllib.error
@@ -58,8 +68,10 @@ if sys.stdout.encoding is None or sys.stdout.encoding.lower() != "utf-8":
 METABASE_URL = os.environ.get("METABASE_URL", "http://localhost:3000")
 ADMIN_EMAIL = os.environ.get("METABASE_ADMIN_EMAIL", "admin@csvdyn.local")
 ADMIN_PASSWORD = os.environ.get("METABASE_ADMIN_PASSWORD", "CsvdynAdmin!2026")
+STAFF_EMAIL = os.environ.get("METABASE_STAFF_EMAIL", "staff@csvdyn.local")
 GOLD_DB_NAME = "gold"
 EXPECTED_GOLD_TABLES = 16
+HOMEPAGE_DASHBOARD_NAME = "Dashboard OPD"
 
 
 def _load_env_file(path: Path) -> dict:
@@ -202,6 +214,98 @@ def delete_all_existing_content(session: str) -> None:
     log(f"deleted {len(dashboards)} existing dashboard(s)")
 
 
+def _generate_password() -> str:
+    alphabet = string.ascii_letters + string.digits
+    return "Opd-" + "".join(secrets.choice(alphabet) for _ in range(14)) + "!1"
+
+
+def _recover_reset_token_from_logs(user_id: int) -> str | None:
+    """Metabase's password-reset flow is email-only: POST /api/session/
+    forgot_password always replies 204 with no body (so the API can
+    never confirm or deny an account exists), and nothing short of
+    actually receiving the email reveals the reset token -- *except*
+    that Metabase also logs the full one-time reset URL
+    (http://.../auth/reset_password/<user-id>_<token>) to its own
+    stdout/container log on every call, specifically so a self-hosted
+    instance with no SMTP configured (true for this stack -- see
+    docker-compose.yml, no MB_EMAIL_* vars set) still lets an admin who
+    can read that log set a new user's password without ever touching
+    email. This reads it back via `docker compose logs metabase`, run
+    from this file's parent directory (data_platform/, where the
+    compose project lives) -- the exact manual step documented in
+    scratch notes from the live investigation that first found this.
+    """
+    compose_dir = Path(__file__).resolve().parent.parent
+    try:
+        result = subprocess.run(
+            ["docker", "compose", "logs", "metabase"],
+            cwd=compose_dir, capture_output=True, text=True, timeout=30,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    pattern = re.compile(rf"auth/reset_password/({re.escape(str(user_id))}_[0-9a-f-]+)")
+    matches = pattern.findall(result.stdout)
+    return matches[-1] if matches else None
+
+
+def ensure_staff_user(session: str) -> str | None:
+    """Creates a non-admin 'OPD Staff' viewer account (STAFF_EMAIL, "All
+    Users" group only -- never superuser) if one doesn't already exist.
+    Returns the newly-generated plaintext password so main() can print
+    it once, or None if the account already existed (re-running this
+    script never resets an existing account's password).
+    """
+    existing = api("GET", "/api/user?query=" + urllib.parse.quote(STAFF_EMAIL), session=session)
+    for u in existing.get("data", []):
+        if u.get("email") == STAFF_EMAIL:
+            log(f"staff user {STAFF_EMAIL} already exists (id={u['id']}) -- leaving its password alone")
+            return None
+
+    created = api(
+        "POST", "/api/user",
+        {"first_name": "OPD", "last_name": "Staff", "email": STAFF_EMAIL,
+         "user_group_memberships": [{"id": 1}]},
+        session=session,
+    )
+    user_id = created["id"]
+    log(f"created staff user {STAFF_EMAIL} (id={user_id})")
+
+    # Triggers Metabase's email-reset flow (204, no body -- see
+    # _recover_reset_token_from_logs), then reads the token back out of
+    # the container's own log instead of out of an email that was never
+    # sent, and uses it to set the real password in one extra API call.
+    api("POST", "/api/session/forgot_password", {"email": STAFF_EMAIL})
+    token = None
+    for _ in range(10):
+        token = _recover_reset_token_from_logs(user_id)
+        if token:
+            break
+        time.sleep(1)
+    if not token:
+        log(f"WARNING: could not recover a password-reset token for {STAFF_EMAIL} from "
+            f"`docker compose logs metabase` -- the account exists but has no usable password. "
+            f"Set one manually: Admin > People > (user) > Reset Password.")
+        return None
+
+    password = _generate_password()
+    api("POST", "/api/session/reset_password", {"token": token, "password": password})
+    log(f"set initial password for {STAFF_EMAIL}")
+    return password
+
+
+def set_instance_homepage(session: str, dashboard_id: int) -> None:
+    """Points this Metabase instance's landing page at `dashboard_id`.
+    Metabase (OSS, v0.52) has NO per-user default landing page -- only
+    one instance-wide "custom homepage" setting (Admin > Settings >
+    General), which is what this sets. Every user who can see that
+    dashboard (including admins) lands there after login; there is no
+    narrower "just this one user" equivalent to fall back to.
+    """
+    api("PUT", "/api/setting/custom-homepage-dashboard", {"value": dashboard_id}, session=session)
+    api("PUT", "/api/setting/custom-homepage", {"value": True}, session=session)
+    log(f"set instance homepage -> dashboard {dashboard_id} ({HOMEPAGE_DASHBOARD_NAME})")
+
+
 # ---------------------------------------------------------------------------
 # Question definitions
 #
@@ -221,175 +325,26 @@ def delete_all_existing_content(session: str) -> None:
 #
 # (table_name, question_name, display_type, sql, description)
 QUESTIONS = [
-    # --- Home Overview ------------------------------------------------
     (
-        "outpatientstatistics", "KPI: OPD Visits (Total)", "scalar",
-        "SELECT COUNT(*) AS opd_visits FROM gold.outpatientstatistics",
-        "Total outpatient visits across the whole dataset.",
+        # Originally built filterable (ปีงบประมาณ/กรองระหว่างวัน) in
+        # build_opd_filterable_questions(), then explicitly reverted to
+        # a fixed CURDATE()-relative window: a single-day filter value
+        # (the shared filter's own default) made this trend chart
+        # degenerate to one point, not useful for a "trend". No longer
+        # needs a field-id lookup, so it moved back to this static list.
+        "outpatientstatistics", "แนวโน้มผู้ป่วยนอกรายวัน", "line",
+        "SELECT `date`, COUNT(*) AS visit_count FROM gold.outpatientstatistics "
+        "WHERE `date` >= DATE_SUB(CURDATE(), INTERVAL 6 DAY) AND `date` <= CURDATE() "
+        "GROUP BY `date` ORDER BY `date`",
+        "Daily OPD visit volume for the last 7 days only (CURDATE()-relative -- a rolling window, not "
+        "filterable by ปีงบประมาณ/กรองระหว่างวัน by explicit request).",
     ),
     (
-        "appointment_list", "KPI: Appointments (Total)", "scalar",
-        "SELECT COUNT(*) AS appointments FROM gold.appointment_list",
-        "Total scheduled appointments across the whole dataset.",
-    ),
-    (
-        "appointment_list", "KPI: Appointment No-Show Rate", "scalar",
-        "SELECT ROUND(100.0 * SUM(CASE WHEN status = 'no-show' THEN 1 ELSE 0 END) / COUNT(*), 1) AS noshow_rate_pct "
-        "FROM gold.appointment_list",
-        "Share of scheduled appointments where the patient did not show up, overall.",
-    ),
-    (
-        "patient_on_wards", "KPI: IPD Admissions (Total)", "scalar",
-        "SELECT COUNT(*) AS ipd_admissions FROM gold.patient_on_wards",
-        "Total inpatient admissions across the whole dataset.",
-    ),
-    (
-        "patient_on_wards", "KPI: IPD Average Length of Stay", "scalar",
-        "SELECT ROUND(AVG(los), 1) AS avg_los_days FROM gold.patient_on_wards",
-        "Average length of stay across all admissions, in days.",
-    ),
-    (
-        "referoutstatistic", "KPI: Referrals Out (Total)", "scalar",
-        "SELECT COUNT(*) AS referrals_out FROM gold.referoutstatistic",
-        "Total visits referred out to another facility.",
-    ),
-    (
-        "hours_of_day", "OPD Visits by Hour of Day", "bar",
-        "SELECT h.hour_label AS hour_of_day, COUNT(p.`no`) AS visit_count "
-        "FROM gold.hours_of_day h "
-        "LEFT JOIN gold.patient_waiting_time_statistics_op p ON HOUR(p.`arrived`) = h.hour_of_day "
-        "GROUP BY h.hour_of_day, h.hour_label ORDER BY h.hour_of_day",
-        "Intraday OPD arrival pattern -- only OPD is available; this project has no ER or IPD hourly data. "
-        "LEFT JOINs against gold.hours_of_day so every hour shows (as zero), even ones with no visits at all -- "
-        "a plain GROUP BY would silently drop hours with zero rows instead of showing them as zero.",
-    ),
-    (
-        # Built in the Metabase GUI (native SQL question), captured here
-        # verbatim via the API. Same hours_of_day LEFT JOIN pattern as
-        # "OPD Visits by Hour of Day" above, but keyed on `regis`
-        # (registration time) instead of `arrived`, and filtered to just
-        # today (CURDATE()) -- a rolling "today so far" view rather than
-        # the whole dataset.
-        "hours_of_day", "สถิติจำนวนผู้เข้ารับบริการ OPD รายชั่วโมงวันนี้", "line",
-        "SELECT\r\n    h.`hour_of_day`,\r\n    h.`hour_label`,\r\n    COUNT(p.`regis`) AS total_registrations\r\n"
-        "FROM hours_of_day AS h\r\nLEFT JOIN patient_waiting_time_statistics_op AS p\r\n"
-        "    ON HOUR(p.`regis`) = h.`hour_of_day`\r\n"
-        "    AND DATE(p.`visit_date`) = CURDATE()\r\n"
-        "GROUP BY\r\n    h.`hour_of_day`,\r\n    h.`hour_label`\r\nORDER BY\r\n    h.`hour_of_day`;",
-        "OPD registrations by hour, for today (CURDATE()) only -- a rolling 'today so far' view, "
-        "not placed on any dashboard yet when this was captured; added to Home Overview as a judgment call "
-        "(right after the all-time hourly chart) -- move it if that's not where it belongs.",
-    ),
-    (
-        "outpatientstatistics", "OPD Visits per Day (Trend)", "line",
-        "SELECT `date`, COUNT(*) AS visit_count FROM gold.outpatientstatistics GROUP BY `date` ORDER BY `date`",
-        "Daily outpatient visit volume across the whole dataset.",
-    ),
-    (
-        "outpatientstatistics", "OPD Patient Mix by Payor", "pie",
-        "SELECT payor, COUNT(*) AS visit_count FROM gold.outpatientstatistics "
-        "WHERE payor IS NOT NULL GROUP BY payor ORDER BY visit_count DESC",
-        "OPD visit share by payor scheme, across the whole dataset (not just 'today').",
-    ),
-    # --- ICD-10 Search --------------------------------------------------
-    (
-        "outpatientstatistics", "KPI: Distinct ICD-10 Codes (OPD)", "scalar",
-        "SELECT COUNT(DISTINCT icd10) AS code_count FROM gold.outpatientstatistics WHERE icd10 IS NOT NULL",
-        "Distinct ICD-10 codes seen across OPD visits. (This project's mock diagnosis catalog has 24 OPD "
-        "codes, far fewer than a real hospital's full ICD-10 usage -- a scale difference worth knowing, not a bug.)",
-    ),
-    (
-        "outpatientstatistics", "KPI: Patients Served (Distinct HN)", "scalar",
-        "SELECT COUNT(DISTINCT hn) AS distinct_patients FROM gold.outpatientstatistics WHERE icd10 IS NOT NULL",
-        "Distinct patients with at least one OPD diagnosis recorded.",
-    ),
-    (
-        "outpatientstatistics", "KPI: Total OPD Visits (with diagnosis)", "scalar",
-        "SELECT COUNT(*) AS total_visits FROM gold.outpatientstatistics WHERE icd10 IS NOT NULL",
-        "Total OPD visits with a recorded ICD-10 code.",
-    ),
-    (
-        "outpatientstatistics", "KPI: Most Frequent Diagnosis", "scalar",
-        "SELECT CONCAT('[', icd10, '] ', COALESCE(problem, icd10)) AS top_diagnosis "
-        "FROM gold.outpatientstatistics WHERE icd10 IS NOT NULL "
-        "GROUP BY icd10, problem ORDER BY COUNT(*) DESC LIMIT 1",
-        "The single most frequent OPD diagnosis by visit count.",
-    ),
-    (
-        "outpatientstatistics", "Top 20 ICD-10 Codes (Visits vs. Patients)", "bar",
-        "SELECT CONCAT('[', icd10, '] ', COALESCE(problem, icd10)) AS diagnosis, "
-        "COUNT(*) AS visit_count, COUNT(DISTINCT hn) AS distinct_patients "
-        "FROM gold.outpatientstatistics WHERE icd10 IS NOT NULL "
-        "GROUP BY icd10, problem ORDER BY visit_count DESC LIMIT 20",
-        "Visit count and distinct-patient count per diagnosis, most frequent first.",
-    ),
-    (
-        # MySQL rejects a bare "... ORDER BY ... LIMIT ... UNION ALL ..."
-        # -- the first branch's ORDER BY/LIMIT must be parenthesized, or
-        # it's a syntax error (caught by actually running this card in
-        # the browser: "There was a problem displaying this chart").
-        "outpatientstatistics", "Top 5 Diagnoses Share (vs. All Others)", "pie",
-        "(SELECT COALESCE(problem, icd10) AS diagnosis, COUNT(*) AS visit_count "
-        "FROM gold.outpatientstatistics WHERE icd10 IS NOT NULL "
-        "GROUP BY icd10, problem ORDER BY visit_count DESC LIMIT 5) "
-        "UNION ALL "
-        "SELECT 'All other diagnoses' AS diagnosis, "
-        "  (SELECT COUNT(*) FROM gold.outpatientstatistics WHERE icd10 IS NOT NULL) "
-        "  - (SELECT SUM(visit_count) FROM ("
-        "       SELECT COUNT(*) AS visit_count FROM gold.outpatientstatistics WHERE icd10 IS NOT NULL "
-        "       GROUP BY icd10 ORDER BY visit_count DESC LIMIT 5"
-        "     ) top5) AS visit_count",
-        "The top 5 diagnoses by visit count, against everything else combined.",
-    ),
-    (
-        "outpatientstatistics", "Top 10 Diagnoses (Ranked Table)", "table",
-        "SELECT ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC) AS `rank`, icd10, "
-        "COALESCE(problem, '(no description available)') AS problem, "
-        "COUNT(DISTINCT hn) AS distinct_patients, COUNT(*) AS visit_count "
-        "FROM gold.outpatientstatistics WHERE icd10 IS NOT NULL "
-        "GROUP BY icd10, problem ORDER BY visit_count DESC LIMIT 10",
-        "Ranked top-10 OPD diagnoses with both distinct-patient and visit counts.",
-    ),
-    # --- OPD Waiting Time ------------------------------------------------
-    (
-        "patient_waiting_time_statistics_op", "KPI: Avg Screening Wait (min)", "scalar",
-        "SELECT ROUND(AVG(screening_wait_min), 1) AS avg_min FROM gold.patient_waiting_time_statistics_op",
-        "Average wait from registration to arrival/triage, in minutes.",
-    ),
-    (
-        "patient_waiting_time_statistics_op", "KPI: Avg History-Taking Wait (min)", "scalar",
-        "SELECT ROUND(AVG(history_taking_wait_min), 1) AS avg_min FROM gold.patient_waiting_time_statistics_op",
-        "Average wait from arrival to being sent to the doctor's queue, in minutes.",
-    ),
-    (
-        "patient_waiting_time_statistics_op", "KPI: Avg Wait for Doctor (min)", "scalar",
-        "SELECT ROUND(AVG(doctor_wait_min), 1) AS avg_min FROM gold.patient_waiting_time_statistics_op",
-        "Average wait from being queued to consultation start, in minutes.",
-    ),
-    (
-        "patient_waiting_time_statistics_op", "KPI: Avg Consultation Duration (min)", "scalar",
-        "SELECT ROUND(AVG(consultation_min), 1) AS avg_min FROM gold.patient_waiting_time_statistics_op",
-        "Average consultation duration, in minutes.",
-    ),
-    (
-        "patient_waiting_time_statistics_op", "KPI: Avg Wait for Medicine (min)", "scalar",
-        "SELECT ROUND(AVG(pharmacy_wait_min), 1) AS avg_min FROM gold.patient_waiting_time_statistics_op",
-        "Average wait at the pharmacy after financial discharge, in minutes.",
-    ),
-    (
-        "patient_waiting_time_statistics_op", "KPI: Avg Wait for Billing (min)", "scalar",
-        "SELECT ROUND(AVG(billing_wait_min), 1) AS avg_min FROM gold.patient_waiting_time_statistics_op",
-        "Average wait between medical and financial discharge, in minutes.",
-    ),
-    (
-        "patient_waiting_time_statistics_op", "KPI: Avg Total Visit Duration (min)", "scalar",
-        "SELECT ROUND(AVG(total_wait_min), 1) AS avg_min FROM gold.patient_waiting_time_statistics_op",
-        "Average total elapsed time from registration to medicine dispense, in minutes.",
-    ),
-    (
-        # Replaced in the Metabase GUI (last-7-days view instead of
-        # whole-history) -- captured here verbatim via the API so a
-        # fresh `docker compose up` + this script reproduces it exactly.
+        # Same story as "แนวโน้มผู้ป่วยนอกรายวัน" just above: built
+        # filterable in build_opd_filterable_questions(), then
+        # explicitly reverted to a fixed CURDATE()-relative window for
+        # the same reason -- a single-day filter default made this
+        # trend chart degenerate to one point.
         "patient_waiting_time_statistics_op", "กราฟแสดงระยะเวลารอคอยรายวัน (นาที) แยกแต่ละขั้นตอน", "line",
         "SELECT\r\n    visit_date,\r\n    ROUND(AVG(screening_wait_min), 1) AS screening_wait_min,\r\n"
         "    ROUND(AVG(history_taking_wait_min), 1) AS history_taking_wait_min,\r\n"
@@ -401,23 +356,13 @@ QUESTIONS = [
         "FROM gold.patient_waiting_time_statistics_op\r\n"
         "WHERE DATE(visit_date) >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)\r\n"
         "  AND DATE(visit_date) <= CURDATE()\r\n"
-        "GROUP BY\r\n    visit_date\r\nORDER BY\r\n    visit_date;",
+        "GROUP BY\r\n    visit_date\r\nORDER BY\r\n    visit_date",
         "All six wait stages plus the total, averaged per day, for the last 7 days only "
-        "(CURDATE()-relative -- this is a rolling window, not a fixed historical range).",
+        "(CURDATE()-relative -- a rolling window, not filterable by ปีงบประมาณ/กรองระหว่างวัน by explicit "
+        "request).",
     ),
-    (
-        "patient_waiting_time_statistics_op", "12-Month Waiting Time Summary", "table",
-        "SELECT DATE_FORMAT(visit_date, '%Y-%m') AS `month`, "
-        "ROUND(AVG(screening_wait_min), 1) AS screening, ROUND(AVG(history_taking_wait_min), 1) AS history_taking, "
-        "ROUND(AVG(doctor_wait_min), 1) AS wait_for_doctor, ROUND(AVG(consultation_min), 1) AS consultation, "
-        "ROUND(AVG(billing_wait_min), 1) AS billing, ROUND(AVG(pharmacy_wait_min), 1) AS pharmacy, "
-        "ROUND(AVG(total_wait_min), 1) AS total "
-        "FROM gold.patient_waiting_time_statistics_op GROUP BY DATE_FORMAT(visit_date, '%Y-%m') "
-        "ORDER BY `month` DESC LIMIT 12",
-        "Monthly average of every wait stage, most recent month first.",
-    ),
-    # --- OPD POV (dedicated dashboard; some of these also appear on
-    # Home Overview / ICD-10 Search, reused there by name) --------------
+    # --- Orphaned since "OPD POV" was deleted (not archived in Metabase
+    # itself -- it just isn't on any dashboard right now) ----------------
     (
         "outpatientstatistics", "OPD: Age Distribution", "bar",
         "SELECT age, COUNT(*) AS visit_count FROM gold.outpatientstatistics "
@@ -425,116 +370,115 @@ QUESTIONS = [
         "OPD visit count per age band. String ordering matches chronological order here because every band "
         "is zero-padded two digits (00-04, 05-09, ..., 60+).",
     ),
-    (
-        "appointment_list", "OPD: Gender Distribution (Appointments)", "pie",
-        "SELECT gender, COUNT(*) AS appointment_count FROM gold.appointment_list "
-        "WHERE gender IS NOT NULL AND gender != '' GROUP BY gender",
-        "Gender mix from appointment records -- outpatientstatistics itself has no gender column "
-        "(dropped/never collected by that rule), so this is the closest OPD-adjacent signal available.",
-    ),
-    (
-        "outpatientstatistics", "OPD: Monthly Visit Trend", "line",
-        "SELECT DATE_FORMAT(`date`, '%Y-%m') AS `month`, COUNT(*) AS visit_count "
-        "FROM gold.outpatientstatistics GROUP BY `month` ORDER BY `month`",
-        "OPD visit volume by month, across the whole dataset.",
-    ),
-    (
-        "outpatientstatistics", "OPD: Visits by Payor Over Time", "area",
-        "SELECT DATE_FORMAT(`date`, '%Y-%m') AS `month`, payor, COUNT(*) AS visit_count "
-        "FROM gold.outpatientstatistics WHERE payor IS NOT NULL "
-        "GROUP BY `month`, payor ORDER BY `month`",
-        "Monthly OPD visit volume broken out by payor scheme.",
-    ),
-    (
-        "appointment_list", "OPD: Appointment Status Breakdown", "pie",
-        "SELECT status, COUNT(*) AS appointment_count FROM gold.appointment_list "
-        "WHERE status IS NOT NULL GROUP BY status ORDER BY appointment_count DESC",
-        "Share of appointments by outcome status (confirmed/completed/cancelled/no-show/pending).",
-    ),
-    (
-        "revisit_48hr", "OPD: Revisits by Month (48hr vs 72hr)", "bar",
-        "SELECT DATE_FORMAT(last_visit_date, '%Y-%m') AS `month`, '48hr' AS revisit_kind, COUNT(*) AS revisit_count "
-        "FROM gold.revisit_48hr WHERE last_visit_date IS NOT NULL GROUP BY `month` "
-        "UNION ALL "
-        "SELECT DATE_FORMAT(last_visit_date, '%Y-%m') AS `month`, '72hr' AS revisit_kind, COUNT(*) AS revisit_count "
-        "FROM gold.revisit_72hr WHERE last_visit_date IS NOT NULL GROUP BY `month` "
-        "ORDER BY `month`",
-        "Unplanned OPD revisits within 48 or 72 hours of a prior visit, by the month of that PRIOR visit "
-        "(the revisit's own date isn't available in both report shapes -- see SECURITY.md/gold notes).",
-    ),
-    (
-        "referoutstatistic", "OPD: Referral Category Breakdown", "pie",
-        "SELECT refer_category, COUNT(*) AS referral_count FROM gold.referoutstatistic "
-        "WHERE refer_category IS NOT NULL GROUP BY refer_category",
-        "Share of referrals-out by urgency category (elective/urgent/emergency).",
-    ),
-    (
-        "referoutstatistic", "OPD: Referrals by Month", "line",
-        "SELECT DATE_FORMAT(visit_date, '%Y-%m') AS `month`, COUNT(*) AS referral_count "
-        "FROM gold.referoutstatistic GROUP BY `month` ORDER BY `month`",
-        "Visits referred out to another facility, by month.",
-    ),
-    (
-        "drugdispense_by_benefits", "OPD: Top Dispensed Drugs", "bar",
-        "SELECT drug_name, SUM(quantity) AS total_quantity, SUM(value) AS total_value, SUM(cost) AS total_cost "
-        "FROM gold.drugdispense_by_benefits WHERE drug_name IS NOT NULL "
-        "GROUP BY drug_name ORDER BY total_quantity DESC LIMIT 15",
-        "Top drugs by dispensed quantity. No date, patient, or OPD/IPD distinction exists in this source "
-        "file's own schema (see config/rules.yaml) -- this is a pharmacy-wide ledger, not OPD-specific.",
-    ),
 ]
 
 DASHBOARDS = {
-    "Home Overview": [
-        "KPI: OPD Visits (Total)", "KPI: Appointments (Total)", "KPI: Appointment No-Show Rate",
-        "KPI: IPD Admissions (Total)", "KPI: IPD Average Length of Stay", "KPI: Referrals Out (Total)",
-        "OPD Visits by Hour of Day", "สถิติจำนวนผู้เข้ารับบริการ OPD รายชั่วโมงวันนี้",
-        "OPD Visits per Day (Trend)", "OPD Patient Mix by Payor",
-    ],
-    "ICD-10 Search": [
-        "KPI: Distinct ICD-10 Codes (OPD)", "KPI: Patients Served (Distinct HN)",
-        "KPI: Total OPD Visits (with diagnosis)", "KPI: Most Frequent Diagnosis",
-        "Top 20 ICD-10 Codes (Visits vs. Patients)", "Top 5 Diagnoses Share (vs. All Others)",
-        "Top 10 Diagnoses (Ranked Table)",
-        # Both share one dashboard-level Month filter, wired in main()
-        # via wire_shared_month_filter() -- picking a month updates both.
-        "ICD-10 Rank - OPD (by Month)", "ICD-10 Rank - IPD (by Month)",
-        # Fixed rolling window (no filter needed) -- always the last 3
-        # full calendar months, computed from CURDATE() on every run.
-        "ICD-10 Rank - OPD (Last 3 Full Months)", "ICD-10 Rank - IPD (Last 3 Full Months)",
-    ],
-    # Renamed from "OPD Waiting Time" and rearranged in the Metabase GUI
-    # -- captured here with its exact (row, col, size_x, size_y) layout
-    # on Metabase's 24-column grid, not the auto-stacked default, so a
-    # fresh rebuild reproduces the real arrangement, not an approximation.
-    "เวลารอคอย": [
-        ("KPI: Avg Total Visit Duration (min)", 0, 0, 24, 2),
-        ("KPI: Avg Screening Wait (min)", 2, 0, 4, 3),
-        ("KPI: Avg History-Taking Wait (min)", 2, 4, 4, 3),
-        ("KPI: Avg Wait for Doctor (min)", 2, 8, 4, 3),
-        ("KPI: Avg Consultation Duration (min)", 2, 12, 4, 3),
-        ("KPI: Avg Wait for Billing (min)", 2, 16, 4, 3),
-        ("KPI: Avg Wait for Medicine (min)", 2, 20, 4, 3),
-        ("กราฟแสดงระยะเวลารอคอยรายวัน (นาที) แยกแต่ละขั้นตอน", 5, 0, 24, 8),
-        ("12-Month Waiting Time Summary", 13, 0, 24, 10),
-    ],
     # New dashboard built in the GUI, reusing the same two month-
-    # filterable rank cards already on "ICD-10 Search" -- its own
-    # separate shared Month filter ("เดือน") is wired in main().
+    # filterable rank cards that used to also live on the now-deleted
+    # "ICD-10 Search" dashboard -- its own shared Month filter ("เดือน")
+    # is wired in main(). Rebuilt into a near-replica of a real reference
+    # hospital's monthly PDF report (see build_monthly_report_questions()
+    # for exactly what is and isn't buildable, and why), then rearranged
+    # again in the GUI into this 2-column layout: the 4 ICD-10 cards
+    # renamed to Thai (see ICD10_RANK_*_NAME below) and reordered into
+    # by-month/last-3-months pairs per OPD/IPD, the payor summary pair,
+    # then 2 cards reused from "Dashboard OPD" (same card ids, now also
+    # placed here). The student-visits and referral-rate pairs from
+    # build_monthly_report_questions() were removed from this layout
+    # (not deleted -- they're still live, just orphaned, same as other
+    # unplaced cards elsewhere in this file). Both เดือน and ปีงบประมาณ
+    # are wired in main() via wire_shared_month_filter() and
+    # wire_monthly_report_filters().
     "รายงานรายเดือน": [
-        ("ICD-10 Rank - OPD (by Month)", 0, 0, 24, 8),
-        ("ICD-10 Rank - IPD (by Month)", 8, 0, 24, 8),
+        ("10 อันดับโรคผู้ป่วยนอกรายเดือน", 0, 0, 12, 7),
+        ("10 อันดับโรคผู้ป่วยนอกย้อนหลัง 3 เดือน", 0, 12, 12, 7),
+        ("10 อันดับโรคผู้ป่วยในรายเดือน", 7, 0, 12, 7),
+        ("10 อันดับโรคผู้ป่วยในย้อนหลัง 3 เดือน", 7, 12, 12, 7),
+        ("สรุปการให้บริการแยกตามสิทธิการรักษา (รายเดือน)", 14, 0, 12, 10),
+        ("สรุปการให้บริการแยกตามสิทธิการรักษา (ย้อนหลัง 3 เดือน)", 14, 12, 12, 10),
+        ("กราฟแสดงระยะเวลารอคอยรายวัน (นาที) แยกแต่ละขั้นตอน", 24, 0, 12, 6),
+        ("สถิติจำนวนผู้เข้ารับบริการ OPD รายชั่วโมง (ลงทะเบียน)", 24, 12, 12, 6),
     ],
-    "OPD POV": [
-        # Four KPIs reused from Home Overview (same cards, not duplicates).
-        "KPI: OPD Visits (Total)", "KPI: Appointments (Total)",
-        "KPI: Appointment No-Show Rate", "KPI: Referrals Out (Total)",
-        "OPD: Monthly Visit Trend", "OPD: Age Distribution",
-        "OPD: Gender Distribution (Appointments)", "OPD: Visits by Payor Over Time",
-        "OPD: Appointment Status Breakdown", "OPD: Revisits by Month (48hr vs 72hr)",
-        "OPD: Referral Category Breakdown", "OPD: Referrals by Month",
-        "OPD: Top Dispensed Drugs",
-    ],
+    # Built in the GUI with Metabase's dashboard-tabs feature, 4 tabs.
+    # A dict value here (tab name -> item list, each list using the
+    # same two item shapes as a flat dashboard) signals a tabbed
+    # dashboard to create_dashboard() -- see there. OPD-only by explicit
+    # requirement -- nothing here reads patient_on_wards or
+    # discharged_patient_list (both IPD-side).
+    #
+    # Every card in every tab except "เวลารอคอย" (and two named
+    # exceptions within it) is wired to the two shared filters
+    # ปีงบประมาณ/กรองระหว่างวัน -- see wire_opd_filters(), called from
+    # main() right after this dashboard is built. Those cards are
+    # created dynamically in build_opd_filterable_questions() (not in
+    # the static QUESTIONS list above) because each needs a live
+    # field-id lookup for its Field Filter tag, same reason the
+    # ICD10_RANK_* questions aren't in QUESTIONS either.
+    "Dashboard OPD": {
+        # Rearranged in the GUI after the initial build: all 6 KPI
+        # scalars compacted into one row, pie and daily trend now
+        # full-width below -- captured here with the exact layout.
+        "ภาพรวม": [
+            ("ผู้ป่วยนอกรวม (เคส)", 0, 0, 4, 2),
+            ("ผู้ป่วยที่ได้รับบริการ (ไม่ซ้ำ)", 0, 4, 4, 2),
+            ("ผู้ป่วยนัดหมายทั้งหมด", 0, 8, 4, 2),
+            ("อัตราการขาดนัด %", 0, 12, 4, 2),
+            ("การส่งต่อผู้ป่วยรวม (ครั้ง)", 0, 16, 4, 2),
+            ("เวลารอคอยเฉลี่ย (นาที)", 0, 20, 4, 2),
+            ("สัดส่วนผู้ป่วยนอกตามสิทธิการรักษา", 2, 0, 24, 7),
+            ("แนวโน้มผู้ป่วยนอกรายวัน", 9, 0, 24, 8),
+            # Briefly held "ICD-10 Rank - OPD (by Month)" (the same card
+            # also shown on "รายงานรายเดือน", left unwired here) -- the
+            # person replaced it in the GUI with this dedicated card,
+            # which does respond to both shared filters.
+            ("10 อันดับโรคผู้ป่วยนอก", 17, 0, 24, 9),
+        ],
+        # The old standalone "เวลารอคอย" dashboard's content, moved
+        # here verbatim with its exact captured layout --
+        # "เวลารอคอยเฉลี่ย (นาที)" is the same card id also shown on
+        # "ภาพรวม" above, not a copy. The daily chart went through a
+        # full cycle: fixed window -> both filters -> fixed window
+        # again (see its QUESTIONS entry above) -- a single-day filter
+        # default made it a degenerate one-point "trend", same reason
+        # แนวโน้มผู้ป่วยนอกรายวัน on "ภาพรวม" was reverted. 12-month
+        # summary is ปีงบประมาณ-only now too -- every monthly/daily
+        # trend card on this whole dashboard ended up either fixed-
+        # window or fiscal-year-only; only scalars and categorical
+        # breakdowns (pies/bars) still use both shared filters.
+        "เวลารอคอย": [
+            ("เวลารอคอยเฉลี่ย (นาที)", 0, 0, 24, 2),
+            ("KPI: Avg Screening Wait (min)", 2, 0, 4, 3),
+            ("KPI: Avg History-Taking Wait (min)", 2, 4, 4, 3),
+            ("KPI: Avg Wait for Doctor (min)", 2, 8, 4, 3),
+            ("KPI: Avg Consultation Duration (min)", 2, 12, 4, 3),
+            ("KPI: Avg Wait for Billing (min)", 2, 16, 4, 3),
+            ("KPI: Avg Wait for Medicine (min)", 2, 20, 4, 3),
+            ("กราฟแสดงระยะเวลารอคอยรายวัน (นาที) แยกแต่ละขั้นตอน", 5, 0, 24, 8),
+            ("12-Month Waiting Time Summary", 13, 0, 24, 10),
+        ],
+        # New tab -- OPD patient-flow cards (appointment funnel, hourly
+        # arrival pattern, referral destinations, monthly visit trend).
+        "การไหลของผู้ป่วย": [
+            ("สัดส่วนสถานะการนัดหมาย", 0, 0, 12, 8),
+            ("อัตราการขาดนัดรายเดือน", 0, 12, 12, 8),
+            ("สถิติจำนวนผู้เข้ารับบริการ OPD รายชั่วโมง (ลงทะเบียน)", 8, 0, 24, 8),
+            ("สถานที่ที่ถูกส่งต่อบ่อยที่สุด", 16, 0, 12, 8),
+            ("แนวโน้มผู้ป่วยนอกรายเดือน", 16, 12, 12, 8),
+        ],
+        # New tab -- OPD treatment-quality signals: revisit/readmit
+        # counts and trend, referral urgency mix, referral cause mix,
+        # emergency-referral rate trend. No IPD discharge-outcome/
+        # mortality cards here -- this dashboard is OPD-only by
+        # explicit requirement, and that data only exists for IPD.
+        "คุณภาพการรักษา": [
+            ("จำนวนผู้ป่วยกลับมารักษาซ้ำภายใน 48 ชม.", 0, 0, 12, 8),
+            ("จำนวนผู้ป่วยกลับมารักษาซ้ำภายใน 72 ชม.", 0, 12, 12, 8),
+            ("แนวโน้มผู้ป่วยกลับมารักษาซ้ำรายเดือน", 8, 0, 24, 8),
+            ("สัดส่วนประเภทการส่งต่อ", 16, 0, 12, 8),
+            ("สาเหตุการส่งต่อผู้ป่วย", 16, 12, 12, 8),
+            ("แนวโน้มอัตราการส่งต่อฉุกเฉินรายเดือน", 24, 0, 24, 8),
+        ],
+    },
 }
 
 
@@ -542,24 +486,19 @@ DASHBOARDS = {
 # too ambiguous for Metabase to auto-detect (e.g. two numeric columns
 # like hour_of_day/visit_count) -- scalars and tables need none of this.
 VIZ_SETTINGS: dict[str, dict] = {
-    "OPD Visits by Hour of Day": {"graph.dimensions": ["hour_of_day"], "graph.metrics": ["visit_count"]},
-    "OPD Visits per Day (Trend)": {"graph.dimensions": ["visit_date"], "graph.metrics": ["visit_count"]},
-    "OPD Patient Mix by Payor": {"pie.dimension": "payor", "pie.metric": "visit_count"},
-    "Top 20 ICD-10 Codes (Visits vs. Patients)": {
-        "graph.dimensions": ["diagnosis"], "graph.metrics": ["visit_count", "distinct_patients"],
-    },
-    "Top 5 Diagnoses Share (vs. All Others)": {"pie.dimension": "diagnosis", "pie.metric": "visit_count"},
+    "สัดส่วนผู้ป่วยนอกตามสิทธิการรักษา": {"pie.dimension": "payor", "pie.metric": "visit_count"},
     "OPD: Age Distribution": {"graph.dimensions": ["age"], "graph.metrics": ["visit_count"]},
-    "OPD: Gender Distribution (Appointments)": {"pie.dimension": "gender", "pie.metric": "appointment_count"},
-    "OPD: Monthly Visit Trend": {"graph.dimensions": ["month"], "graph.metrics": ["visit_count"]},
-    "OPD: Visits by Payor Over Time": {"graph.dimensions": ["month", "payor"], "graph.metrics": ["visit_count"]},
-    "OPD: Appointment Status Breakdown": {"pie.dimension": "status", "pie.metric": "appointment_count"},
-    "OPD: Revisits by Month (48hr vs 72hr)": {
+    "แนวโน้มผู้ป่วยนอกรายวัน": {"graph.dimensions": ["date"], "graph.metrics": ["visit_count"]},
+    "สัดส่วนสถานะการนัดหมาย": {"pie.dimension": "status", "pie.metric": "appointment_count"},
+    "อัตราการขาดนัดรายเดือน": {"graph.dimensions": ["month"], "graph.metrics": ["noshow_rate_pct"]},
+    "สถานที่ที่ถูกส่งต่อบ่อยที่สุด": {"graph.dimensions": ["refer_to"], "graph.metrics": ["referral_count"]},
+    "แนวโน้มผู้ป่วยนอกรายเดือน": {"graph.dimensions": ["month"], "graph.metrics": ["visit_count"]},
+    "แนวโน้มผู้ป่วยกลับมารักษาซ้ำรายเดือน": {
         "graph.dimensions": ["month", "revisit_kind"], "graph.metrics": ["revisit_count"],
     },
-    "OPD: Referral Category Breakdown": {"pie.dimension": "refer_category", "pie.metric": "referral_count"},
-    "OPD: Referrals by Month": {"graph.dimensions": ["month"], "graph.metrics": ["referral_count"]},
-    "OPD: Top Dispensed Drugs": {"graph.dimensions": ["drug_name"], "graph.metrics": ["total_quantity"]},
+    "สัดส่วนประเภทการส่งต่อ": {"pie.dimension": "refer_category", "pie.metric": "referral_count"},
+    "สาเหตุการส่งต่อผู้ป่วย": {"pie.dimension": "cause", "pie.metric": "referral_count"},
+    "แนวโน้มอัตราการส่งต่อฉุกเฉินรายเดือน": {"graph.dimensions": ["month"], "graph.metrics": ["emergency_rate_pct"]},
     # Captured verbatim from the GUI-built card via the API (exact
     # settings the user ended up with, not just the minimal dimensions/
     # metrics this script would otherwise guess).
@@ -575,7 +514,7 @@ VIZ_SETTINGS: dict[str, dict] = {
             "consultation_min", "billing_wait_min", "pharmacy_wait_min", "total_wait_min",
         ],
     },
-    "สถิติจำนวนผู้เข้ารับบริการ OPD รายชั่วโมงวันนี้": {
+    "สถิติจำนวนผู้เข้ารับบริการ OPD รายชั่วโมง (ลงทะเบียน)": {
         "graph.show_goal": False,
         "graph.show_values": True,
         "graph.y_axis.scale": "linear",
@@ -662,18 +601,14 @@ def build_month_filter(tag_name: str, field_id: int) -> tuple[dict, list]:
     return template_tags, parameters
 
 
-def create_dashboard(session: str, name: str, items: list, card_ids_by_name: dict[str, int]) -> int:
-    """Each item in `items` is either a plain question-name string (gets
-    an auto-computed two-column stacked position, the original simple
-    behavior) or a (question_name, row, col, size_x, size_y) tuple for an
-    exact captured layout -- used to faithfully reproduce a dashboard
-    that was manually rearranged in the GUI (Metabase's 24-column grid).
+def _append_dashcards(
+    dashcards: list, items: list, card_ids_by_name: dict[str, int], dashboard_tab_id: int | None = None
+) -> None:
+    """Appends dashcards for one tab's worth of `items` (or a whole
+    flat/untabbed dashboard's, when `dashboard_tab_id` is None) onto the
+    shared `dashcards` list -- shared so negative placeholder ids stay
+    unique across every tab of one dashboard, not just within a tab.
     """
-    result = api("POST", "/api/dashboard", {"name": name}, session=session)
-    dashboard_id = result["id"]
-    log(f"created dashboard: {name}")
-
-    dashcards = []
     auto_row = 0
     auto_i = 0
     for item in items:
@@ -686,15 +621,52 @@ def create_dashboard(session: str, name: str, items: list, card_ids_by_name: dic
                 auto_row += 8
             row, size_x, size_y = auto_row, 12, 8
             auto_i += 1
-        dashcards.append({
+        dc = {
             "id": -(len(dashcards) + 1),
             "card_id": card_ids_by_name[question_name],
             "row": row,
             "col": col,
             "size_x": size_x,
             "size_y": size_y,
-        })
-    api("PUT", f"/api/dashboard/{dashboard_id}", {"dashcards": dashcards}, session=session)
+        }
+        if dashboard_tab_id is not None:
+            dc["dashboard_tab_id"] = dashboard_tab_id
+        dashcards.append(dc)
+
+
+def create_dashboard(
+    session: str, name: str, items: list | dict, card_ids_by_name: dict[str, int]
+) -> int:
+    """Each item in a flat `items` list is either a plain question-name
+    string (gets an auto-computed two-column stacked position, the
+    original simple behavior) or a (question_name, row, col, size_x,
+    size_y) tuple for an exact captured layout -- used to faithfully
+    reproduce a dashboard that was manually rearranged in the GUI
+    (Metabase's 24-column grid).
+
+    `items` can instead be a dict of {tab_name: item_list} to reproduce
+    a dashboard built with Metabase's dashboard-tabs feature -- each
+    tab's item_list uses the same two item shapes as the flat case.
+    Metabase's dashboard-update API replaces a dashboard's ENTIRE tab
+    set and dashcard set on every PUT, so tabs must be sent in the same
+    call as their dashcards (new tabs use negative placeholder ids, the
+    same convention as new dashcards).
+    """
+    result = api("POST", "/api/dashboard", {"name": name}, session=session)
+    dashboard_id = result["id"]
+    log(f"created dashboard: {name}")
+
+    dashcards: list = []
+    if isinstance(items, dict):
+        tabs = []
+        for tab_i, (tab_name, tab_items) in enumerate(items.items()):
+            tab_id = -(tab_i + 1)
+            tabs.append({"id": tab_id, "name": tab_name, "dashboard_id": dashboard_id})
+            _append_dashcards(dashcards, tab_items, card_ids_by_name, dashboard_tab_id=tab_id)
+        api("PUT", f"/api/dashboard/{dashboard_id}", {"dashcards": dashcards, "tabs": tabs}, session=session)
+    else:
+        _append_dashcards(dashcards, items, card_ids_by_name)
+        api("PUT", f"/api/dashboard/{dashboard_id}", {"dashcards": dashcards}, session=session)
     return dashboard_id
 
 
@@ -703,14 +675,22 @@ def create_dashboard(session: str, name: str, items: list, card_ids_by_name: dic
 # reports, which have no date column at all). The Month filter is
 # optional ([[AND ...]]) -- leave it blank to see the all-time ranking,
 # same as the existing Top 20/Top 10 questions, or pick a month to see
-# that month's ranking only.
+# that month's ranking only. ปีงบประมาณ is also optional, added later
+# (see wire_monthly_report_filters()) to narrow further by fiscal year
+# without disturbing the เดือน wiring these already had -- it uses
+# outpatientstatistics/patient_on_wards' own `fiscal_year` column
+# directly (equality), same as every other card sourced from those two
+# tables. LIMIT 10 on the OPD one (not 20, unlike the other three) --
+# captured as the person set it in the GUI, matching the real hospital
+# report's own "10 อันดับ" framing (the IPD one and both 3-month
+# variants were never changed from their original LIMIT 20).
 ICD10_RANK_OPD_SQL = (
     "SELECT ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC) AS `rank`, icd10, "
     "COALESCE(problem, '(no description available)') AS problem, "
     "COUNT(DISTINCT hn) AS distinct_patients, COUNT(*) AS visit_count "
     "FROM gold.outpatientstatistics "
-    "WHERE icd10 IS NOT NULL [[AND {{opd_month}}]] "
-    "GROUP BY icd10, problem ORDER BY visit_count DESC LIMIT 20"
+    "WHERE icd10 IS NOT NULL [[AND {{opd_month}}]] [[AND fiscal_year = {{fiscal_year}}]] "
+    "GROUP BY icd10, problem ORDER BY visit_count DESC LIMIT 10"
 )
 
 ICD10_RANK_IPD_SQL = (
@@ -718,18 +698,18 @@ ICD10_RANK_IPD_SQL = (
     "COALESCE(problem, '(no description available)') AS problem, "
     "COUNT(DISTINCT hn) AS distinct_patients, COUNT(*) AS admission_count "
     "FROM gold.patient_on_wards "
-    "WHERE icd10 IS NOT NULL [[AND {{ipd_month}}]] "
+    "WHERE icd10 IS NOT NULL [[AND {{ipd_month}}]] [[AND fiscal_year = {{fiscal_year}}]] "
     "GROUP BY icd10, problem ORDER BY admission_count DESC LIMIT 20"
 )
 
-ICD10_RANK_OPD_NAME = "ICD-10 Rank - OPD (by Month)"
-ICD10_RANK_IPD_NAME = "ICD-10 Rank - IPD (by Month)"
+ICD10_RANK_OPD_NAME = "10 อันดับโรคผู้ป่วยนอกรายเดือน"  # renamed in the GUI from "ICD-10 Rank - OPD (by Month)"
+ICD10_RANK_IPD_NAME = "10 อันดับโรคผู้ป่วยในรายเดือน"  # renamed in the GUI from "ICD-10 Rank - IPD (by Month)"
 
 # Same ranking, but a fixed rolling window instead of a user-picked
 # month: the last 3 FULL calendar months, always excluding the current
 # (partial) month. The window is computed from CURDATE() every time the
-# question runs, so it rolls forward automatically -- no filter widget,
-# nothing to pick.
+# question runs, so it rolls forward automatically -- no เดือน filter
+# widget on these two, but ปีงบประมาณ was added the same way as above.
 #   window start (inclusive): first day of 3 months ago
 #   window end   (exclusive): first day of the current month
 ICD10_RANK_OPD_3MO_SQL = (
@@ -740,6 +720,7 @@ ICD10_RANK_OPD_3MO_SQL = (
     "WHERE icd10 IS NOT NULL "
     "AND `date` >= DATE_SUB(DATE_FORMAT(CURDATE(), '%Y-%m-01'), INTERVAL 3 MONTH) "
     "AND `date` < DATE_FORMAT(CURDATE(), '%Y-%m-01') "
+    "[[AND fiscal_year = {{fiscal_year}}]] "
     "GROUP BY icd10, problem ORDER BY visit_count DESC LIMIT 20"
 )
 
@@ -751,11 +732,12 @@ ICD10_RANK_IPD_3MO_SQL = (
     "WHERE icd10 IS NOT NULL "
     "AND `date` >= DATE_SUB(DATE_FORMAT(CURDATE(), '%Y-%m-01'), INTERVAL 3 MONTH) "
     "AND `date` < DATE_FORMAT(CURDATE(), '%Y-%m-01') "
+    "[[AND fiscal_year = {{fiscal_year}}]] "
     "GROUP BY icd10, problem ORDER BY admission_count DESC LIMIT 20"
 )
 
-ICD10_RANK_OPD_3MO_NAME = "ICD-10 Rank - OPD (Last 3 Full Months)"
-ICD10_RANK_IPD_3MO_NAME = "ICD-10 Rank - IPD (Last 3 Full Months)"
+ICD10_RANK_OPD_3MO_NAME = "10 อันดับโรคผู้ป่วยนอกย้อนหลัง 3 เดือน"  # renamed from "ICD-10 Rank - OPD (Last 3 Full Months)"
+ICD10_RANK_IPD_3MO_NAME = "10 อันดับโรคผู้ป่วยในย้อนหลัง 3 เดือน"  # renamed from "ICD-10 Rank - IPD (Last 3 Full Months)"
 
 
 def wire_shared_month_filter(
@@ -764,7 +746,11 @@ def wire_shared_month_filter(
     """Adds ONE dashboard-level Month filter and links it to every
     (card_id, template_tag_name) pair in `mappings`, so picking a month
     once updates all of them together -- instead of each card only
-    having its own separate filter widget when viewed standalone.
+    having its own separate filter widget when viewed standalone. A
+    card_id can appear more than once (e.g. a card with both an
+    `opd_month` and an `ipd_month` tag that both need the same shared
+    filter) -- every (card_id, tag_name) pair gets its own mapping
+    entry, grouped by card_id, not collapsed to one per card.
     `filter_name` lets two different dashboards each have their own
     independently-named shared filter over the same cards (e.g. "Month"
     on one, the Thai "เดือน" on another) -- the slug is derived the same
@@ -774,7 +760,9 @@ def wire_shared_month_filter(
     filter_slug = urllib.parse.quote(filter_name.strip().lower().replace(" ", "_"))
     shared_param_id = str(uuid.uuid4())
     dashboard = api("GET", f"/api/dashboard/{dashboard_id}", session=session)
-    tag_by_card = dict(mappings)
+    tags_by_card: dict[int, list[str]] = {}
+    for card_id, tag_name in mappings:
+        tags_by_card.setdefault(card_id, []).append(tag_name)
 
     new_dashcards = []
     for dc in dashboard["dashcards"]:
@@ -782,12 +770,15 @@ def wire_shared_month_filter(
             "id": dc["id"], "card_id": dc["card_id"], "row": dc["row"], "col": dc["col"],
             "size_x": dc["size_x"], "size_y": dc["size_y"],
         }
-        if dc["card_id"] in tag_by_card:
-            entry["parameter_mappings"] = [{
-                "parameter_id": shared_param_id,
-                "card_id": dc["card_id"],
-                "target": ["dimension", ["template-tag", tag_by_card[dc["card_id"]]], {"stage-number": 0}],
-            }]
+        if dc["card_id"] in tags_by_card:
+            entry["parameter_mappings"] = [
+                {
+                    "parameter_id": shared_param_id,
+                    "card_id": dc["card_id"],
+                    "target": ["dimension", ["template-tag", tag_name], {"stage-number": 0}],
+                }
+                for tag_name in tags_by_card[dc["card_id"]]
+            ]
         new_dashcards.append(entry)
 
     api(
@@ -801,7 +792,568 @@ def wire_shared_month_filter(
         },
         session=session,
     )
-    log(f"wired shared Month filter on dashboard {dashboard_id} to {len(tag_by_card)} card(s)")
+    log(f"wired shared Month filter on dashboard {dashboard_id} to {len(tags_by_card)} card(s)")
+
+
+# ---------------------------------------------------------------------------
+# Dashboard OPD -- two shared dashboard-level filters, ปีงบประมาณ (Thai
+# fiscal year) and กรองระหว่างวัน (date range, defaults to today), reused
+# across nearly every card in it. ปีงบประมาณ can't be a Field Filter --
+# a Buddhist fiscal year doesn't map onto a single column value, so each
+# card computes its own Gregorian boundary inline from the picked year
+# via _fy_clause() below (except outpatientstatistics/patient_on_wards
+# cards elsewhere in this file, which already have a real `fiscal_year`
+# column and don't need this). กรองระหว่างวัน IS a real Field Filter
+# (date/all-options) bound to each card's own date column.
+#
+# Every one of these cards needs a live field-id lookup, so (like the
+# ICD10_RANK_* questions above) they're built here, not in the static
+# QUESTIONS list.
+# ---------------------------------------------------------------------------
+OPD_FISCAL_YEARS = ["2568", "2569", "2570", "2571"]
+
+
+def _fy_tag(tag_name: str = "fiscal_year") -> dict:
+    return {"id": str(uuid.uuid4()), "name": tag_name, "display-name": tag_name, "type": "text", "default": None}
+
+
+def _dr_tag(tag_name: str, field_id: int) -> dict:
+    return {
+        "id": str(uuid.uuid4()), "name": tag_name, "display-name": tag_name, "type": "dimension",
+        "dimension": ["field", field_id, None], "widget-type": "date/all-options", "default": None,
+    }
+
+
+def _fy_clause(col: str, tag: str = "fiscal_year") -> str:
+    """Optional [[AND ...]] block computing a Thai fiscal year's
+    Gregorian boundary from a plain text parameter -- same Buddhist-year
+    convention as gold.outpatientstatistics.fiscal_year's own comment
+    (Oct-Dec rolls into the NEXT Buddhist year)."""
+    return (
+        "[[AND " + col + " >= STR_TO_DATE(CONCAT(CAST({{" + tag + "}} AS SIGNED) - 544, '-10-01'), '%Y-%m-%d')"
+        " AND " + col + " < STR_TO_DATE(CONCAT(CAST({{" + tag + "}} AS SIGNED) - 543, '-10-01'), '%Y-%m-%d')]]"
+    )
+
+
+def build_opd_filterable_questions(session: str, db_id: int, card_ids_by_name: dict[str, int]) -> None:
+    """Creates/overwrites every OPD-only card on "Dashboard OPD" that
+    responds to the ปีงบประมาณ/กรองระหว่างวัน filters: edits of 13
+    pre-existing cards (moved out of QUESTIONS because they need a live
+    field-id lookup) plus 13 brand-new ones. Mutates `card_ids_by_name`
+    in place, same contract as the QUESTIONS loop in main().
+    """
+    op_date = get_field_id(session, db_id, "outpatientstatistics", "date")
+    ap_date = get_field_id(session, db_id, "appointment_list", "date")
+    wt_date = get_field_id(session, db_id, "patient_waiting_time_statistics_op", "visit_date")
+    ro_date = get_field_id(session, db_id, "referoutstatistic", "visit_date")
+    r48_date = get_field_id(session, db_id, "revisit_48hr", "last_visit_date")
+    r72_date = get_field_id(session, db_id, "revisit_72hr", "revisit_date")
+    pow_date = get_field_id(session, db_id, "patient_on_wards", "date")
+
+    def make(name, display, sql, tags, description):
+        card_ids_by_name[name] = create_question(session, db_id, name, display, sql, description, template_tags=tags)
+
+    # --- edited cards (both filters, unless noted) ---
+    make("ผู้ป่วยนอกรวม (เคส)", "scalar",
+         "SELECT COUNT(*) AS opd_visits\nFROM gold.outpatientstatistics\nWHERE 1=1\n"
+         "[[AND fiscal_year = {{fiscal_year}}]]\n[[AND {{date_range}}]]",
+         {"fiscal_year": _fy_tag(), "date_range": _dr_tag("date_range", op_date)},
+         "Total OPD visits in the selected fiscal year / date range (defaults to today).")
+
+    make("ผู้ป่วยนัดหมายทั้งหมด", "scalar",
+         "SELECT COUNT(*) AS appointments\nFROM gold.appointment_list\nWHERE 1=1\n"
+         + _fy_clause("`date`") + "\n[[AND {{date_range}}]]",
+         {"fiscal_year": _fy_tag(), "date_range": _dr_tag("date_range", ap_date)},
+         "Total scheduled OPD appointments in the selected fiscal year / date range (defaults to today).")
+
+    make("อัตราการขาดนัด %", "scalar",
+         # COALESCE(...,0): an empty-today (or any empty-filter) period
+         # has COUNT(*)=0, so the raw division is NULL -- Metabase's
+         # scalar display renders that as the literal text "null"
+         # instead of blank/zero, confusing-looking and caught by
+         # actually opening the dashboard with the default "today"
+         # filter, not just checking the query result shape.
+         "SELECT COALESCE(ROUND(100.0 * SUM(CASE WHEN status = 'no-show' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 1), 0) AS noshow_rate_pct\n"
+         "FROM gold.appointment_list\nWHERE 1=1\n" + _fy_clause("`date`") + "\n[[AND {{date_range}}]]",
+         {"fiscal_year": _fy_tag(), "date_range": _dr_tag("date_range", ap_date)},
+         "Share of scheduled appointments where the patient did not show up, in the selected period.")
+
+    make("เวลารอคอยเฉลี่ย (นาที)", "scalar",
+         # COALESCE(...,0) -- see อัตราการขาดนัด % above for why.
+         "SELECT COALESCE(ROUND(AVG(total_wait_min), 1), 0) AS avg_min\nFROM gold.patient_waiting_time_statistics_op\nWHERE 1=1\n"
+         + _fy_clause("visit_date") + "\n[[AND {{date_range}}]]",
+         {"fiscal_year": _fy_tag(), "date_range": _dr_tag("date_range", wt_date)},
+         "Average total elapsed time from registration to medicine dispense, in the selected period.")
+
+    make("สัดส่วนผู้ป่วยนอกตามสิทธิการรักษา", "pie",
+         "SELECT payor, COUNT(*) AS visit_count\nFROM gold.outpatientstatistics\nWHERE payor IS NOT NULL\n"
+         "[[AND fiscal_year = {{fiscal_year}}]]\n[[AND {{date_range}}]]\nGROUP BY payor ORDER BY visit_count DESC",
+         {"fiscal_year": _fy_tag(), "date_range": _dr_tag("date_range", op_date)},
+         "OPD visit share by payor scheme, in the selected fiscal year / date range.")
+
+    stage_cols = {
+        "KPI: Avg Screening Wait (min)": ("screening_wait_min", "Average wait from registration to arrival/triage, in the selected period."),
+        "KPI: Avg History-Taking Wait (min)": ("history_taking_wait_min", "Average wait from arrival to being sent to the doctor's queue, in the selected period."),
+        "KPI: Avg Wait for Doctor (min)": ("doctor_wait_min", "Average wait from being queued to consultation start, in the selected period."),
+        "KPI: Avg Consultation Duration (min)": ("consultation_min", "Average consultation duration, in the selected period."),
+        "KPI: Avg Wait for Billing (min)": ("billing_wait_min", "Average wait between medical and financial discharge, in the selected period."),
+        "KPI: Avg Wait for Medicine (min)": ("pharmacy_wait_min", "Average wait at the pharmacy after financial discharge, in the selected period."),
+    }
+    for name, (col, description) in stage_cols.items():
+        make(name, "scalar",
+             # COALESCE(...,0) -- see อัตราการขาดนัด % above for why.
+             "SELECT COALESCE(ROUND(AVG(" + col + "), 1), 0) AS avg_min\nFROM gold.patient_waiting_time_statistics_op\nWHERE 1=1\n"
+             + _fy_clause("visit_date") + "\n[[AND {{date_range}}]]",
+             {"fiscal_year": _fy_tag(), "date_range": _dr_tag("date_range", wt_date)}, description)
+
+    # 12-Month Waiting Time Summary -- went ปีงบประมาณ-only -> both
+    # filters -> back to ปีงบประมาณ-only, the date_range tag dropped
+    # entirely each time this flipped (not just left unwired). Same
+    # reasoning as every other monthly trend card on this dashboard:
+    # a single-day date_range value degenerates a month-over-month view.
+    make("12-Month Waiting Time Summary", "table",
+         "SELECT DATE_FORMAT(visit_date, '%Y-%m') AS `month`, "
+         "ROUND(AVG(screening_wait_min), 1) AS screening, ROUND(AVG(history_taking_wait_min), 1) AS history_taking, "
+         "ROUND(AVG(doctor_wait_min), 1) AS wait_for_doctor, ROUND(AVG(consultation_min), 1) AS consultation, "
+         "ROUND(AVG(billing_wait_min), 1) AS billing, ROUND(AVG(pharmacy_wait_min), 1) AS pharmacy, "
+         "ROUND(AVG(total_wait_min), 1) AS total\nFROM gold.patient_waiting_time_statistics_op\nWHERE 1=1\n"
+         + _fy_clause("visit_date") + "\n"
+         "GROUP BY DATE_FORMAT(visit_date, '%Y-%m') ORDER BY `month` DESC LIMIT 12",
+         {"fiscal_year": _fy_tag()},
+         "Monthly average of every wait stage, most recent month first, in the selected fiscal year only -- "
+         "not filterable by กรองระหว่างวัน, by explicit request.")
+
+    # Originally a GUI-built, hardcoded "today only" card keyed on
+    # `regis` (registration time). "OPD Visits by Hour of Day" (keyed on
+    # `arrived` instead) was renamed to "ผู้ป่วยนอกแยกตามช่วงเวลา" and
+    # filter-wired first, then deleted outright in favor of this one --
+    # the person judged the two near-duplicate hourly charts (arrived
+    # vs. regis) weren't worth keeping both, and preferred the live
+    # registration-time view. Renamed (dropped "วันนี้" since it's no
+    # longer always today) when this one was filter-wired.
+    make("สถิติจำนวนผู้เข้ารับบริการ OPD รายชั่วโมง (ลงทะเบียน)", "line",
+         "SELECT h.hour_label AS hour_of_day, COUNT(patient_waiting_time_statistics_op.`regis`) AS total_registrations\n"
+         "FROM gold.hours_of_day h\nLEFT JOIN gold.patient_waiting_time_statistics_op\n"
+         "    ON HOUR(patient_waiting_time_statistics_op.`regis`) = h.hour_of_day\n"
+         "    " + _fy_clause("patient_waiting_time_statistics_op.visit_date") + "\n"
+         "    [[AND {{date_range}}]]\nGROUP BY h.hour_of_day, h.hour_label\nORDER BY h.hour_of_day",
+         {"fiscal_year": _fy_tag(), "date_range": _dr_tag("date_range", wt_date)},
+         "OPD registrations by hour, keyed on regis (registration time). Responds to the shared "
+         "ปีงบประมาณ/กรองระหว่างวัน filters when placed on a dashboard, and has its own filter widgets "
+         "when viewed standalone (defaults to today, same as every other OPD card).")
+
+    # --- brand-new cards ---
+    make("การส่งต่อผู้ป่วยรวม (ครั้ง)", "scalar",
+         "SELECT COUNT(*) AS referrals_out\nFROM gold.referoutstatistic\nWHERE 1=1\n"
+         + _fy_clause("visit_date") + "\n[[AND {{date_range}}]]",
+         {"fiscal_year": _fy_tag(), "date_range": _dr_tag("date_range", ro_date)},
+         "Total OPD visits referred out to another facility, in the selected period.")
+
+    make("ผู้ป่วยที่ได้รับบริการ (ไม่ซ้ำ)", "scalar",
+         "SELECT COUNT(DISTINCT hn) AS distinct_patients\nFROM gold.outpatientstatistics\nWHERE 1=1\n"
+         "[[AND fiscal_year = {{fiscal_year}}]]\n[[AND {{date_range}}]]",
+         {"fiscal_year": _fy_tag(), "date_range": _dr_tag("date_range", op_date)},
+         "Distinct OPD patients (by hashed HN) served in the selected fiscal year / date range.")
+
+    make("สัดส่วนสถานะการนัดหมาย", "pie",
+         "SELECT status, COUNT(*) AS appointment_count\nFROM gold.appointment_list\nWHERE status IS NOT NULL\n"
+         + _fy_clause("`date`") + "\n[[AND {{date_range}}]]\nGROUP BY status ORDER BY appointment_count DESC",
+         {"fiscal_year": _fy_tag(), "date_range": _dr_tag("date_range", ap_date)},
+         "Share of appointments by outcome status, in the selected period.")
+
+    # Started with both filters, later restricted to ปีงบประมาณ only by
+    # explicit request -- the date_range tag was dropped entirely, not
+    # just left unwired (same treatment as the two monthly trend cards
+    # on "คุณภาพการรักษา").
+    make("อัตราการขาดนัดรายเดือน", "line",
+         "SELECT DATE_FORMAT(`date`, '%Y-%m') AS `month`, "
+         "ROUND(100.0 * SUM(CASE WHEN status = 'no-show' THEN 1 ELSE 0 END) / COUNT(*), 1) AS noshow_rate_pct\n"
+         "FROM gold.appointment_list\nWHERE 1=1\n" + _fy_clause("`date`") + "\n"
+         "GROUP BY `month` ORDER BY `month`",
+         {"fiscal_year": _fy_tag()},
+         "Monthly no-show rate trend, in the selected fiscal year only -- not filterable by กรองระหว่างวัน, "
+         "by explicit request.")
+
+    make("สถานที่ที่ถูกส่งต่อบ่อยที่สุด", "bar",
+         "SELECT refer_to, COUNT(*) AS referral_count\nFROM gold.referoutstatistic\nWHERE refer_to IS NOT NULL\n"
+         + _fy_clause("visit_date") + "\n[[AND {{date_range}}]]\nGROUP BY refer_to ORDER BY referral_count DESC",
+         {"fiscal_year": _fy_tag(), "date_range": _dr_tag("date_range", ro_date)},
+         "Most common referral-out destinations, in the selected period.")
+
+    # Same ปีงบประมาณ-only treatment as อัตราการขาดนัดรายเดือน above.
+    make("แนวโน้มผู้ป่วยนอกรายเดือน", "line",
+         "SELECT DATE_FORMAT(`date`, '%Y-%m') AS `month`, COUNT(*) AS visit_count\n"
+         "FROM gold.outpatientstatistics\nWHERE 1=1\n[[AND fiscal_year = {{fiscal_year}}]]\n"
+         "GROUP BY `month` ORDER BY `month`",
+         {"fiscal_year": _fy_tag()},
+         "Monthly OPD visit volume trend, in the selected fiscal year only -- not filterable by "
+         "กรองระหว่างวัน, by explicit request.")
+
+    make("จำนวนผู้ป่วยกลับมารักษาซ้ำภายใน 48 ชม.", "scalar",
+         "SELECT COUNT(*) AS revisit_48hr_count\nFROM gold.revisit_48hr\nWHERE 1=1\n"
+         + _fy_clause("last_visit_date") + "\n[[AND {{date_range}}]]",
+         {"fiscal_year": _fy_tag(), "date_range": _dr_tag("date_range", r48_date)},
+         "Count of unplanned OPD revisits within 48 hours. Filtered by the PRIOR visit's date -- this "
+         "report shape has no column for the revisit's own date.")
+
+    make("จำนวนผู้ป่วยกลับมารักษาซ้ำภายใน 72 ชม.", "scalar",
+         "SELECT COUNT(*) AS revisit_72hr_count\nFROM gold.revisit_72hr\nWHERE 1=1\n"
+         + _fy_clause("revisit_date") + "\n[[AND {{date_range}}]]",
+         {"fiscal_year": _fy_tag(), "date_range": _dr_tag("date_range", r72_date)},
+         "Count of unplanned OPD revisits within 72 hours, filtered by the revisit's own date.")
+
+    # Started with both filters on each UNION branch (fiscal_year_48 +
+    # fiscal_year_72 + date_range_48 + date_range_72, four tags total),
+    # then restricted to ปีงบประมาณ only (fiscal_year_48/72, two tags).
+    # Discovered from the live dashboard that mapping ONE shared
+    # parameter to TWO DIFFERENT template tags on the SAME card is
+    # unreliable in Metabase -- only one of the two tags actually
+    # receives the value when the dashboard resolves its own stored
+    # parameter_mappings (confirmed by querying through the real
+    # dashcard-query endpoint, not just /api/card/:id/query with an
+    # explicitly-constructed parameters list, which masks the bug since
+    # it bypasses that resolution step). Fixed by merging the two
+    # fiscal-year tags into ONE "fiscal_year" tag referenced in both
+    # UNION branches -- same value, substituted twice, one mapping.
+    make("แนวโน้มผู้ป่วยกลับมารักษาซ้ำรายเดือน", "bar",
+         "SELECT DATE_FORMAT(last_visit_date, '%Y-%m') AS `month`, '48hr' AS revisit_kind, COUNT(*) AS revisit_count\n"
+         "FROM gold.revisit_48hr\nWHERE last_visit_date IS NOT NULL\n"
+         + _fy_clause("last_visit_date") + "\nGROUP BY `month`\n"
+         "UNION ALL\n"
+         "SELECT DATE_FORMAT(revisit_date, '%Y-%m') AS `month`, '72hr' AS revisit_kind, COUNT(*) AS revisit_count\n"
+         "FROM gold.revisit_72hr\nWHERE revisit_date IS NOT NULL\n"
+         + _fy_clause("revisit_date") + "\nGROUP BY `month`\n"
+         "ORDER BY `month`",
+         {"fiscal_year": _fy_tag()},
+         "Unplanned OPD revisits within 48 or 72 hours, by month, in the selected fiscal year only -- not "
+         "filterable by กรองระหว่างวัน, by explicit request. The 48hr branch is filtered by the prior "
+         "visit's date (no revisit-own-date column exists for that report shape); the 72hr branch is "
+         "filtered by the revisit's own date.")
+
+    make("สัดส่วนประเภทการส่งต่อ", "pie",
+         "SELECT refer_category, COUNT(*) AS referral_count\nFROM gold.referoutstatistic\n"
+         "WHERE refer_category IS NOT NULL\n" + _fy_clause("visit_date") + "\n[[AND {{date_range}}]]\n"
+         "GROUP BY refer_category",
+         {"fiscal_year": _fy_tag(), "date_range": _dr_tag("date_range", ro_date)},
+         "Share of referrals-out by urgency category, in the selected period.")
+
+    make("สาเหตุการส่งต่อผู้ป่วย", "pie",
+         "SELECT cause, COUNT(*) AS referral_count\nFROM gold.referoutstatistic\nWHERE cause IS NOT NULL\n"
+         + _fy_clause("visit_date") + "\n[[AND {{date_range}}]]\nGROUP BY cause ORDER BY referral_count DESC",
+         {"fiscal_year": _fy_tag(), "date_range": _dr_tag("date_range", ro_date)},
+         "Share of referrals-out by stated cause (specialist need, equipment, bed capacity, patient "
+         "preference, etc.), in the selected period.")
+
+    # Started with both filters, later restricted to ปีงบประมาณ only by
+    # explicit request (same as แนวโน้มผู้ป่วยกลับมารักษาซ้ำรายเดือน) --
+    # the date_range tag was dropped entirely, not just left unwired.
+    make("แนวโน้มอัตราการส่งต่อฉุกเฉินรายเดือน", "line",
+         "SELECT DATE_FORMAT(visit_date, '%Y-%m') AS `month`, "
+         "ROUND(100.0 * SUM(CASE WHEN refer_category = 'emergency' THEN 1 ELSE 0 END) / COUNT(*), 1) AS emergency_rate_pct\n"
+         "FROM gold.referoutstatistic\nWHERE 1=1\n" + _fy_clause("visit_date") + "\n"
+         "GROUP BY `month` ORDER BY `month`",
+         {"fiscal_year": _fy_tag()},
+         "Monthly trend of the share of referrals-out categorized as emergency, in the selected fiscal year "
+         "only -- not filterable by กรองระหว่างวัน, by explicit request.")
+
+    # Created with no placement request ("just create the cards, no
+    # placement"). The OPD one was later placed on Dashboard OPD's
+    # "ภาพรวม" (see DASHBOARDS above) and wired to both shared filters;
+    # the IPD one is still unplaced -- putting it here would break this
+    # dashboard's OPD-only scope. Both still use outpatientstatistics/
+    # patient_on_wards' own `fiscal_year` column directly (equality,
+    # like the other cards sourced from those two tables), same reason
+    # as everywhere else those tables are used in this file.
+    make("10 อันดับโรคผู้ป่วยนอก", "table",
+         "SELECT ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC) AS `rank`, icd10, "
+         "COALESCE(problem, '(no description available)') AS problem, "
+         "COUNT(DISTINCT hn) AS distinct_patients, COUNT(*) AS visit_count\n"
+         "FROM gold.outpatientstatistics\nWHERE icd10 IS NOT NULL\n"
+         "[[AND fiscal_year = {{fiscal_year}}]]\n[[AND {{date_range}}]]\n"
+         "GROUP BY icd10, problem ORDER BY visit_count DESC LIMIT 10",
+         {"fiscal_year": _fy_tag(), "date_range": _dr_tag("date_range", op_date)},
+         "Top 10 OPD diagnoses by visit count, in the selected fiscal year / date range (defaults to today).")
+
+    make("10 อันดับโรคผู้ป่วยใน", "table",
+         "SELECT ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC) AS `rank`, icd10, "
+         "COALESCE(problem, '(no description available)') AS problem, "
+         "COUNT(DISTINCT hn) AS distinct_patients, COUNT(*) AS admission_count\n"
+         "FROM gold.patient_on_wards\nWHERE icd10 IS NOT NULL\n"
+         "[[AND fiscal_year = {{fiscal_year}}]]\n[[AND {{date_range}}]]\n"
+         "GROUP BY icd10, problem ORDER BY admission_count DESC LIMIT 10",
+         {"fiscal_year": _fy_tag(), "date_range": _dr_tag("date_range", pow_date)},
+         "Top 10 IPD diagnoses by admission count, in the selected fiscal year / date range (defaults to today).")
+
+
+# ---------------------------------------------------------------------------
+# รายงานรายเดือน -- built to replace a real reference hospital's monthly PDF
+# report (screenshots/pages a person shared in conversation), as far as this
+# project's gold data actually supports. Each buildable section gets a
+# single-month card (filterable by this dashboard's existing "เดือน" picker)
+# and a fixed-window "last 3 calendar months including the current one"
+# trend card (CURDATE()-relative, matching the PDF's own "สถิติย้อนหลัง 3
+# เดือน" framing -- not filterable by เดือน, same reasoning as every other
+# fixed-window card elsewhere in this file).
+#
+# Deliberately NOT built here, because no gold table/column covers them:
+#   - visit counts by service type (specialty clinic / digital-medicine /
+#     psychology counseling) -- this project's gold only distinguishes
+#     OPD vs IPD, no finer service-type dimension exists anywhere.
+#   - insurance billed/paid amounts by company, and OP-referral
+#     fund-deduction costs by responsible unit -- no financial/claims
+#     table exists in gold at all (the same "Fund Transfer / claim data"
+#     gap flagged as out-of-scope since this project's README was written).
+#   - student wound-dressing-specific visit counts -- approximated instead
+#     with ALL student-payor OPD visits (see the card's own description),
+#     since no wound-dressing ICD-10/procedure code exists in this
+#     project's mock diagnosis catalog (confirmed against the real PDF's
+#     own top-10, which shows "Attention to surgical dressings and
+#     sutures" at #3 -- a genuine catalog gap, not an oversight).
+# ---------------------------------------------------------------------------
+def build_monthly_report_questions(session: str, db_id: int, card_ids_by_name: dict[str, int]) -> None:
+    op_date = get_field_id(session, db_id, "outpatientstatistics", "date")
+
+    def month_tag(name, field_id):
+        return {
+            "id": str(uuid.uuid4()), "name": name, "display-name": name, "type": "dimension",
+            "dimension": ["field", field_id, None], "widget-type": "date/month-year", "default": None,
+        }
+
+    def text_month_tag(name):
+        # Plain text tag (format "YYYY-MM"), referenced multiple times via manual date
+        # arithmetic -- never map one shared dashboard parameter to two different
+        # template tags on the same card (see wire_opd_filters() docstring for why).
+        return {
+            "id": str(uuid.uuid4()), "name": name, "display-name": name, "type": "text", "default": None,
+        }
+
+    def make(name, display, sql, tags, description, viz=None):
+        if viz:
+            VIZ_SETTINGS[name] = viz
+        card_ids_by_name[name] = create_question(session, db_id, name, display, sql, description, template_tags=tags)
+
+    make("สรุปการให้บริการแยกตามสิทธิการรักษา (รายเดือน)", "table",
+         "SELECT payor,\n"
+         "    SUM(CASE WHEN source = 'OPD' THEN 1 ELSE 0 END) AS opd_count,\n"
+         "    SUM(CASE WHEN source = 'IPD' THEN 1 ELSE 0 END) AS ipd_count,\n"
+         "    COUNT(*) AS total_count\n"
+         "FROM (\n"
+         "    SELECT payor, 'OPD' AS source FROM gold.outpatientstatistics\n"
+         "    WHERE payor IS NOT NULL\n"
+         "    [[AND `date` >= STR_TO_DATE(CONCAT({{month}}, '-01'), '%Y-%m-%d')\n"
+         "      AND `date` < DATE_ADD(STR_TO_DATE(CONCAT({{month}}, '-01'), '%Y-%m-%d'), INTERVAL 1 MONTH)]]\n"
+         "    UNION ALL\n"
+         "    SELECT payor, 'IPD' AS source FROM gold.patient_on_wards\n"
+         "    WHERE payor IS NOT NULL\n"
+         "    [[AND `date` >= STR_TO_DATE(CONCAT({{month}}, '-01'), '%Y-%m-%d')\n"
+         "      AND `date` < DATE_ADD(STR_TO_DATE(CONCAT({{month}}, '-01'), '%Y-%m-%d'), INTERVAL 1 MONTH)]]\n"
+         ") combined\nGROUP BY payor ORDER BY total_count DESC",
+         {"month": text_month_tag("month")},
+         "OPD+IPD visit/admission counts by payor scheme, for the selected month (เดือน filter). Replicates "
+         "the PDF report's single-month payor breakdown. Uses one shared plain-text month tag referenced "
+         "in both branches instead of two Field Filter tags, since mapping one dashboard parameter to two "
+         "tags on the same card silently filters only one of them on the real dashboard query path.")
+
+    make("สรุปการให้บริการแยกตามสิทธิการรักษา (ย้อนหลัง 3 เดือน)", "pivot",
+         "SELECT payor, DATE_FORMAT(`date`, '%Y-%m') AS month, COUNT(*) AS total_count\n"
+         "FROM (\n"
+         "    SELECT `date`, payor FROM gold.outpatientstatistics\n"
+         "    WHERE payor IS NOT NULL AND `date` >= DATE_SUB(CURDATE(), INTERVAL 2 MONTH)\n"
+         "    UNION ALL\n"
+         "    SELECT `date`, payor FROM gold.patient_on_wards\n"
+         "    WHERE payor IS NOT NULL AND `date` >= DATE_SUB(CURDATE(), INTERVAL 2 MONTH)\n"
+         ") combined\nGROUP BY payor, month\nORDER BY payor, month",
+         {},
+         "OPD+IPD visit/admission total counts by payor scheme, for the trailing 3 calendar months including "
+         "the current (partial) month -- CURDATE()-relative, a fixed rolling window like the PDF's own "
+         "'สถิติย้อนหลัง 3 เดือน' section, not filterable by เดือน. Pivoted: payor as rows, month as columns, "
+         "total_count as the value.",
+         viz={"pivot_table.column_split": {"rows": ["payor"], "columns": ["month"], "values": ["total_count"]}})
+
+    make("จำนวนนักศึกษาที่เข้ารับบริการ (รายเดือน)", "table",
+         "SELECT COUNT(DISTINCT hn) AS student_count, COUNT(*) AS visit_count\n"
+         "FROM gold.outpatientstatistics\nWHERE payor LIKE 'นักศึกษา%'\n[[AND {{month}}]]",
+         {"month": month_tag("month", op_date)},
+         "Distinct student patients and visit count (payor = นักศึกษา*), for the selected month. Approximates "
+         "the PDF's 'จำนวนนักศึกษาที่เข้ารับการล้างแผล' -- counts ALL student OPD visits, not wound-dressing "
+         "visits specifically, since no such ICD-10/procedure code exists in this project's mock diagnosis "
+         "catalog (a real, confirmed data gap, not an oversight).")
+
+    make("จำนวนนักศึกษาที่เข้ารับบริการ (ย้อนหลัง 3 เดือน)", "line",
+         "SELECT DATE_FORMAT(`date`, '%Y-%m') AS month, COUNT(DISTINCT hn) AS student_count, COUNT(*) AS visit_count\n"
+         "FROM gold.outpatientstatistics\n"
+         "WHERE payor LIKE 'นักศึกษา%' AND `date` >= DATE_SUB(CURDATE(), INTERVAL 2 MONTH)\nGROUP BY month ORDER BY month",
+         {},
+         "Same as above, trailing 3 calendar months including the current (partial) month -- CURDATE()-"
+         "relative, not filterable by เดือน.",
+         viz={"graph.dimensions": ["month"], "graph.metrics": ["visit_count", "student_count"]})
+
+    make("อัตราการส่งต่อผู้ป่วย (รายเดือน)", "table",
+         "SELECT\n"
+         "    (SELECT COUNT(*) FROM gold.referoutstatistic WHERE 1=1\n"
+         "     [[AND visit_date >= STR_TO_DATE(CONCAT({{month}}, '-01'), '%Y-%m-%d')\n"
+         "       AND visit_date < DATE_ADD(STR_TO_DATE(CONCAT({{month}}, '-01'), '%Y-%m-%d'), INTERVAL 1 MONTH)]]\n"
+         "    ) AS refer_count,\n"
+         "    (SELECT COUNT(*) FROM gold.outpatientstatistics WHERE 1=1\n"
+         "     [[AND `date` >= STR_TO_DATE(CONCAT({{month}}, '-01'), '%Y-%m-%d')\n"
+         "       AND `date` < DATE_ADD(STR_TO_DATE(CONCAT({{month}}, '-01'), '%Y-%m-%d'), INTERVAL 1 MONTH)]]\n"
+         "    ) AS opd_count,\n"
+         "    ROUND(100.0 * (SELECT COUNT(*) FROM gold.referoutstatistic WHERE 1=1\n"
+         "     [[AND visit_date >= STR_TO_DATE(CONCAT({{month}}, '-01'), '%Y-%m-%d')\n"
+         "       AND visit_date < DATE_ADD(STR_TO_DATE(CONCAT({{month}}, '-01'), '%Y-%m-%d'), INTERVAL 1 MONTH)]]\n"
+         "    )\n"
+         "        / NULLIF((SELECT COUNT(*) FROM gold.outpatientstatistics WHERE 1=1\n"
+         "     [[AND `date` >= STR_TO_DATE(CONCAT({{month}}, '-01'), '%Y-%m-%d')\n"
+         "       AND `date` < DATE_ADD(STR_TO_DATE(CONCAT({{month}}, '-01'), '%Y-%m-%d'), INTERVAL 1 MONTH)]]\n"
+         "    ), 0), 1\n"
+         "    ) AS refer_rate_pct",
+         {"month": text_month_tag("month")},
+         "OPD referral-out rate (referrals / total OPD visits), for the selected month. Replicates the PDF's "
+         "referral percentage split -- the fund-deduction cost table on the same PDF page isn't buildable, "
+         "no financial/fund columns exist in gold.referoutstatistic. Uses one shared plain-text month tag "
+         "instead of two Field Filter tags, for the same reason as the payor-summary card above.")
+
+    make("อัตราการส่งต่อผู้ป่วย (ย้อนหลัง 3 เดือน)", "line",
+         "SELECT r.month,\n"
+         "    ROUND(100.0 * r.refer_count / NULLIF(o.opd_count, 0), 1) AS refer_rate_pct\n"
+         "FROM (\n"
+         "    SELECT DATE_FORMAT(visit_date, '%Y-%m') AS month, COUNT(*) AS refer_count\n"
+         "    FROM gold.referoutstatistic WHERE visit_date >= DATE_SUB(CURDATE(), INTERVAL 2 MONTH) GROUP BY month\n"
+         ") r\nJOIN (\n"
+         "    SELECT DATE_FORMAT(`date`, '%Y-%m') AS month, COUNT(*) AS opd_count\n"
+         "    FROM gold.outpatientstatistics WHERE `date` >= DATE_SUB(CURDATE(), INTERVAL 2 MONTH) GROUP BY month\n"
+         ") o ON o.month = r.month\nORDER BY r.month",
+         {},
+         "Same as above, trailing 3 calendar months including the current (partial) month -- CURDATE()-"
+         "relative, not filterable by เดือน.",
+         viz={"graph.dimensions": ["month"], "graph.metrics": ["refer_rate_pct"]})
+
+
+def wire_opd_filters(session: str, dashboard_id: int, card_ids_by_name: dict[str, int]) -> None:
+    """Adds the two shared ปีงบประมาณ/กรองระหว่างวัน dashboard parameters
+    and maps them to every card (across every tab) that has a matching
+    'fiscal_year'/'date_range' tag. Unlike wire_shared_month_filter()
+    (which predates dashboard tabs), this preserves each dashcard's
+    `dashboard_tab_id` -- dropping it would silently delete every tab's
+    cards from the wrong tab (Metabase's dashboard-update API replaces
+    the ENTIRE dashcard/tab set on every PUT, not just the parts you
+    mention).
+
+    IMPORTANT constraint discovered the hard way: a card must have AT
+    MOST ONE tag of each kind ('fiscal_year', 'date_range'). Mapping
+    the SAME dashboard parameter to TWO DIFFERENT tags on one card
+    (e.g. an older version of the combined revisit card had both
+    'fiscal_year_48' and 'fiscal_year_72') looks fine in the stored
+    parameter_mappings and even works when queried directly via
+    /api/card/:id/query with an explicitly-constructed parameters list
+    -- but Metabase's real dashboard-resolution path (the
+    /api/dashboard/:id/dashcard/:id/card/:id/query endpoint the actual
+    UI uses) only applies the value to ONE of the two tags, silently
+    leaving the other unfiltered. The fix is always to merge such pairs
+    into a single shared tag referenced multiple times in the SQL (see
+    the combined revisit card and the รายงานรายเดือน payor-summary/
+    referral-rate cards), never to map one parameter to two tags.
+    """
+    fy_param_id = str(uuid.uuid4())
+    dr_param_id = str(uuid.uuid4())
+    fy_name, dr_name = "ปีงบประมาณ", "กรองระหว่างวัน"
+
+    dashboard = api("GET", f"/api/dashboard/{dashboard_id}", session=session)
+    card_id_to_name = {v: k for k, v in card_ids_by_name.items()}
+
+    new_dashcards = []
+    for dc in dashboard["dashcards"]:
+        entry = {
+            "id": dc["id"], "card_id": dc["card_id"], "dashboard_tab_id": dc.get("dashboard_tab_id"),
+            "row": dc["row"], "col": dc["col"], "size_x": dc["size_x"], "size_y": dc["size_y"],
+        }
+        card = api("GET", f"/api/card/{dc['card_id']}", session=session)
+        tags = (card.get("dataset_query", {}).get("native", {}) or {}).get("template-tags", {}) or {}
+        mappings = []
+        if "fiscal_year" in tags:
+            mappings.append({
+                "parameter_id": fy_param_id, "card_id": dc["card_id"],
+                "target": ["variable", ["template-tag", "fiscal_year"]],
+            })
+        if "date_range" in tags:
+            mappings.append({
+                "parameter_id": dr_param_id, "card_id": dc["card_id"],
+                "target": ["dimension", ["template-tag", "date_range"], {"stage-number": 0}],
+            })
+        if mappings:
+            entry["parameter_mappings"] = mappings
+        new_dashcards.append(entry)
+
+    api(
+        "PUT", f"/api/dashboard/{dashboard_id}",
+        {
+            "dashcards": new_dashcards,
+            "tabs": [{"id": t["id"], "name": t["name"], "dashboard_id": dashboard_id} for t in dashboard["tabs"]],
+            "parameters": [
+                {
+                    "id": fy_param_id, "name": fy_name, "slug": urllib.parse.quote(fy_name.strip().lower()),
+                    "type": "string/=", "sectionId": "string",
+                    "values_source_type": "static-list",
+                    "values_source_config": {"values": OPD_FISCAL_YEARS},
+                },
+                {
+                    "id": dr_param_id, "name": dr_name, "slug": urllib.parse.quote(dr_name.strip().lower()),
+                    "type": "date/all-options", "sectionId": "date", "default": "today",
+                },
+            ],
+        },
+        session=session,
+    )
+    log(f"wired OPD filters on dashboard {dashboard_id}")
+
+
+def wire_monthly_report_filters(session: str, dashboard_id: int) -> None:
+    """Adds ปีงบประมาณ as a dashboard parameter and maps it to every
+    card's 'fiscal_year' tag, if it has one. Deliberately does NOT touch
+    เดือน mappings at all -- those are set up by extending the existing
+    wire_shared_month_filter() call in main() with every new เดือน-
+    tagged card instead, so the two filters' wiring never overwrites
+    each other across two separate PUTs. Reads the dashboard fresh so
+    it builds on whatever wire_shared_month_filter() already set up.
+    """
+    fy_param_id = str(uuid.uuid4())
+    fy_name = "ปีงบประมาณ"
+
+    dashboard = api("GET", f"/api/dashboard/{dashboard_id}", session=session)
+
+    new_dashcards = []
+    for dc in dashboard["dashcards"]:
+        entry = {
+            "id": dc["id"], "card_id": dc["card_id"], "row": dc["row"], "col": dc["col"],
+            "size_x": dc["size_x"], "size_y": dc["size_y"],
+        }
+        existing_pm = dc.get("parameter_mappings") or []
+        card = api("GET", f"/api/card/{dc['card_id']}", session=session)
+        tags = (card.get("dataset_query", {}).get("native", {}) or {}).get("template-tags", {}) or {}
+        mappings = list(existing_pm)
+        if "fiscal_year" in tags:
+            mappings.append({
+                "parameter_id": fy_param_id, "card_id": dc["card_id"],
+                "target": ["variable", ["template-tag", "fiscal_year"]],
+            })
+        if mappings:
+            entry["parameter_mappings"] = mappings
+        new_dashcards.append(entry)
+
+    api(
+        "PUT", f"/api/dashboard/{dashboard_id}",
+        {
+            "dashcards": new_dashcards,
+            "parameters": dashboard["parameters"] + [{
+                "id": fy_param_id, "name": fy_name, "slug": urllib.parse.quote(fy_name.strip().lower()),
+                "type": "string/=", "sectionId": "string",
+                "values_source_type": "static-list",
+                "values_source_config": {"values": OPD_FISCAL_YEARS},
+            }],
+        },
+        session=session,
+    )
+    log(f"wired ปีงบประมาณ on dashboard {dashboard_id}")
 
 
 def main() -> None:
@@ -825,49 +1377,76 @@ def main() -> None:
 
     opd_tags, opd_params = build_month_filter("opd_month", get_field_id(session, db_id, "outpatientstatistics", "date"))
     ipd_tags, ipd_params = build_month_filter("ipd_month", get_field_id(session, db_id, "patient_on_wards", "date"))
+    opd_tags["fiscal_year"] = _fy_tag()
+    ipd_tags["fiscal_year"] = _fy_tag()
     card_ids_by_name[ICD10_RANK_OPD_NAME] = create_question(
         session, db_id, ICD10_RANK_OPD_NAME, "table", ICD10_RANK_OPD_SQL,
         "Ranked OPD diagnoses by visit count. Leave the Month filter blank for all-time; "
-        "pick a month to rank that month only.",
+        "pick a month to rank that month only. ปีงบประมาณ narrows further by fiscal year.",
         template_tags=opd_tags, parameters=opd_params,
     )
     card_ids_by_name[ICD10_RANK_IPD_NAME] = create_question(
         session, db_id, ICD10_RANK_IPD_NAME, "table", ICD10_RANK_IPD_SQL,
         "Ranked IPD (admission) diagnoses by admission count. Leave the Month filter blank for all-time; "
-        "pick a month to rank that month only.",
+        "pick a month to rank that month only. ปีงบประมาณ narrows further by fiscal year.",
         template_tags=ipd_tags, parameters=ipd_params,
     )
     card_ids_by_name[ICD10_RANK_OPD_3MO_NAME] = create_question(
         session, db_id, ICD10_RANK_OPD_3MO_NAME, "table", ICD10_RANK_OPD_3MO_SQL,
         "Ranked OPD diagnoses over the last 3 full calendar months (excludes the current, still-partial "
-        "month). The window is computed from CURDATE() every time this runs, so it rolls forward on its own.",
+        "month). The window is computed from CURDATE() every time this runs, so it rolls forward on its own. "
+        "ปีงบประมาณ narrows further by fiscal year.",
+        template_tags={"fiscal_year": _fy_tag()},
     )
     card_ids_by_name[ICD10_RANK_IPD_3MO_NAME] = create_question(
         session, db_id, ICD10_RANK_IPD_3MO_NAME, "table", ICD10_RANK_IPD_3MO_SQL,
         "Ranked IPD (admission) diagnoses over the last 3 full calendar months (excludes the current, "
-        "still-partial month). The window is computed from CURDATE() every time this runs.",
+        "still-partial month). The window is computed from CURDATE() every time this runs. ปีงบประมาณ "
+        "narrows further by fiscal year.",
+        template_tags={"fiscal_year": _fy_tag()},
     )
 
-    for dashboard_name, items in DASHBOARDS.items():
-        present_items = [
-            item for item in items
+    build_opd_filterable_questions(session, db_id, card_ids_by_name)
+    build_monthly_report_questions(session, db_id, card_ids_by_name)
+
+    def _filter_present(item_list: list) -> list:
+        return [
+            item for item in item_list
             if (item[0] if isinstance(item, tuple) else item) in card_ids_by_name
         ]
+
+    homepage_dashboard_id = None
+    for dashboard_name, items in DASHBOARDS.items():
+        if isinstance(items, dict):
+            present_items = {tab_name: _filter_present(tab_items) for tab_name, tab_items in items.items()}
+        else:
+            present_items = _filter_present(items)
         dashboard_id = create_dashboard(session, dashboard_name, present_items, card_ids_by_name)
-        if dashboard_name == "ICD-10 Search":
-            wire_shared_month_filter(session, dashboard_id, [
-                (card_ids_by_name[ICD10_RANK_OPD_NAME], "opd_month"),
-                (card_ids_by_name[ICD10_RANK_IPD_NAME], "ipd_month"),
-            ])
-        elif dashboard_name == "รายงานรายเดือน":
+        if dashboard_name == "รายงานรายเดือน":
             wire_shared_month_filter(
                 session, dashboard_id,
                 [
                     (card_ids_by_name[ICD10_RANK_OPD_NAME], "opd_month"),
                     (card_ids_by_name[ICD10_RANK_IPD_NAME], "ipd_month"),
+                    (card_ids_by_name["สรุปการให้บริการแยกตามสิทธิการรักษา (รายเดือน)"], "month"),
+                    (card_ids_by_name["จำนวนนักศึกษาที่เข้ารับบริการ (รายเดือน)"], "month"),
+                    (card_ids_by_name["อัตราการส่งต่อผู้ป่วย (รายเดือน)"], "month"),
                 ],
                 filter_name="เดือน",
             )
+            wire_monthly_report_filters(session, dashboard_id)
+        elif dashboard_name == "Dashboard OPD":
+            wire_opd_filters(session, dashboard_id, card_ids_by_name)
+        if dashboard_name == HOMEPAGE_DASHBOARD_NAME:
+            homepage_dashboard_id = dashboard_id
+
+    if homepage_dashboard_id is not None:
+        set_instance_homepage(session, homepage_dashboard_id)
+
+    staff_password = ensure_staff_user(session)
+    if staff_password:
+        log(f"staff account ready -- email={STAFF_EMAIL} password={staff_password} "
+            f"(shown once; it is not stored anywhere by this script -- save it now)")
 
     log("done -- open http://localhost:3000 and sign in as the admin user to see the dashboards")
 

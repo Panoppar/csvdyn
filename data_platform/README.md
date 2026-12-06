@@ -168,6 +168,16 @@ Then:
    Databases -> Add) if you'd rather configure Metabase through its own
    UI.
 
+   The script also creates a non-admin viewer account (`staff@csvdyn.local`,
+   override via `METABASE_STAFF_EMAIL`) for day-to-day dashboard viewing --
+   its password is generated fresh on first creation and printed once to
+   the console (not stored anywhere); re-running the script leaves an
+   already-existing staff account's password untouched. It then points
+   the instance's login landing page at **Dashboard OPD**. This is an
+   instance-wide setting, not per-user -- Metabase OSS has no per-user
+   default dashboard, so every account (including the admin) lands on
+   Dashboard OPD after signing in.
+
    One MySQL connection quirk worth knowing: Metabase's MySQL driver
    needs `allowPublicKeyRetrieval=true` in its connection's
    "Additional JDBC connection string options" to work with MySQL 8's

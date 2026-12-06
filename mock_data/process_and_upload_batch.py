@@ -21,7 +21,8 @@ from csvdyn.controller import process_file  # noqa: E402
 
 FILES = [
     "outpatientstatistics.csv",
-    "patientwaitingtimestatisticsop.csv",
+    "patientonwards.csv",
+    "drugdispense_by_benefits.csv",
 ]
 
 TOKEN = "devsecrettoken"

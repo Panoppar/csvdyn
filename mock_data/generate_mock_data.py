@@ -43,7 +43,7 @@ random.seed(20260701)  # reproducible -- same output every run
 OUT_DIR = Path(__file__).resolve().parent
 
 START_DATE = date(2025, 7, 1)
-END_DATE = date(2026, 12, 5)
+END_DATE = date(2026, 12, 6)
 
 # ---------------------------------------------------------------------------
 # Catalogs
@@ -86,8 +86,25 @@ SERVICE_POINT_FOR_DEPT = {
 
 WARDS = ["Medical Ward A", "Medical Ward B", "Surgical Ward", "Pediatric Ward", "ICU", "OB-GYN Ward", "Private Ward 1", "Private Ward 2"]
 
-PAYORS = ["UC", "SSS", "CSMBS", "Self-Pay", "Private Insurance"]
-PAYOR_W = [0.45, 0.20, 0.15, 0.10, 0.10]
+PAYORS = [
+    "ประชาชน (สปสช.)",
+    "ชำระเงินเอง",
+    "สิทธิข้าราชการ",
+    "ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",
+    "สิทธิข้าราชการ กทม.",
+    "นักศึกษา (สปสช.)",
+    "บุคลากร (สปสช.)",
+    "นักศึกษา (สวัสดิการ สจล.)",
+    "บุคลากร (สวัสดิการ สจล.)",
+    "พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ",
+    "PP (บริการสร้างเสริมสุขภาพและป้องกันโรค)",
+    "บุคคลผู้พิการ",
+    "สิทธิสังคมสงเคราะห์",
+    "VIP/ผู้มีอุปการะคุณ",
+    "ต้นสังกัด",
+    "ค่าใช้จ่ายของแผนก",
+]
+PAYOR_W = [0.25, 0.15, 0.10, 0.08, 0.05, 0.05, 0.05, 0.04, 0.04, 0.04, 0.03, 0.03, 0.03, 0.02, 0.02, 0.02]
 AGREEMENT_PLANS = ["UC-Standard", "SSS-Standard", "CSMBS-Standard", "Cash", "Private-A", "Private-B"]
 AGREEMENT_PLAN_W = [0.45, 0.20, 0.15, 0.08, 0.07, 0.05]
 
