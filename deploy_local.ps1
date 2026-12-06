@@ -16,12 +16,27 @@
       - metabase\setup_metabase.py resets Metabase's own dashboards/
         questions only, never touches MySQL bronze/silver/gold data,
         and never resets an existing staff account's password.
+    The one exception is -Fresh, which is explicitly destructive by
+    design -- see .PARAMETER Fresh.
 
 .PARAMETER BuildExe
     Also package the offline transformer as a one-folder Windows exe
     via build_windows.ps1 (slower -- installs PyInstaller + runs the
     test suite). Without this switch, the transformer instead runs
     straight from the venv this script creates: `python -m csvdyn.gui`.
+
+.PARAMETER Fresh
+    DESTRUCTIVE. Empties every table in the bronze/silver/gold MySQL
+    databases (plus bronze.ingestion_log, so previously-uploaded files
+    can be re-uploaded) before bringing the stack up -- use this when
+    you want the dashboards to reflect ONLY real data you're about to
+    upload, not mixed in with whatever mock/test data is already there.
+    Bronze is append-only by design (see data_platform/README.md), so
+    without this, uploading real files adds to existing data rather
+    than replacing it. Prompts for an explicit "yes" before doing
+    anything. Metabase's own dashboards/questions are a separate
+    database and are never touched by this -- they'll just show empty
+    results until new data is uploaded.
 
 .NOTES
     Installing Docker Desktop (when missing) needs admin rights and,
@@ -31,7 +46,8 @@
 #>
 
 param(
-    [switch]$BuildExe
+    [switch]$BuildExe,
+    [switch]$Fresh
 )
 
 $ErrorActionPreference = "Stop"
@@ -192,6 +208,52 @@ if (-not $metabaseUp) {
     throw "Metabase did not become healthy within 3 minutes -- check 'docker compose logs metabase' from data_platform\."
 }
 Write-Host "Metabase is up."
+
+# ---------------------------------------------------------------------
+# 4b. -Fresh: empty bronze/silver/gold so only newly-uploaded (real)
+#     data shows up -- see .PARAMETER Fresh above for why this exists.
+# ---------------------------------------------------------------------
+if ($Fresh) {
+    Write-Step "Fresh data reset (-Fresh)"
+    Write-Host "This empties EVERY table in bronze, silver, and gold (all mock/test/real data uploaded so far) so the dashboards start from zero. It does NOT touch Metabase's own dashboards/questions, and does NOT remove any .env secrets or containers." -ForegroundColor Yellow
+    $confirmation = Read-Host "Type 'yes' to continue, anything else to skip"
+    if ($confirmation -ne "yes") {
+        Write-Host "Skipped -- no data was cleared."
+    } else {
+        $rootPwLine = (Get-Content $envPath | Where-Object { $_ -match '^MYSQL_ROOT_PASSWORD=' })
+        if (-not $rootPwLine) {
+            throw "Could not find MYSQL_ROOT_PASSWORD in data_platform\.env -- aborting -Fresh without touching any data."
+        }
+        $rootPw = $rootPwLine -replace '^MYSQL_ROOT_PASSWORD=', ''
+
+        Push-Location (Join-Path $root "data_platform")
+        try {
+            # gold.hours_of_day is a static 0-23 reference table (not
+            # patient data -- see pipeline/sql/gold/00_hours_of_day.sql),
+            # excluded so the hourly chart doesn't go blank until the
+            # next full pipeline rebuild repopulates it.
+            $listSql = "SELECT CONCAT('TRUNCATE TABLE ', table_schema, '.', table_name, ';') FROM information_schema.tables WHERE table_schema IN ('bronze','silver','gold') AND NOT (table_schema='gold' AND table_name='hours_of_day');"
+            $truncateStatements = docker compose exec -T mysql mysql -uroot "-p$rootPw" -N -e $listSql
+            if ($LASTEXITCODE -ne 0) {
+                throw "Could not list bronze/silver/gold tables -- check 'docker compose logs mysql'. No data was cleared."
+            }
+            if (-not $truncateStatements) {
+                Write-Host "No bronze/silver/gold tables exist yet -- nothing to clear."
+            } else {
+                $tableCount = ($truncateStatements | Measure-Object).Count
+                $combinedSql = ($truncateStatements -join "`n")
+                $combinedSql | docker compose exec -T mysql mysql -uroot "-p$rootPw"
+                if ($LASTEXITCODE -ne 0) {
+                    throw "Truncation failed partway through -- check 'docker compose logs mysql' for which tables were affected."
+                }
+                Write-Host "Cleared $tableCount table(s) across bronze/silver/gold (hours_of_day left intact)."
+                Write-Host "Dashboards will show empty/zero until you upload new (real) data through http://localhost:8080."
+            }
+        } finally {
+            Pop-Location
+        }
+    }
+}
 
 # ---------------------------------------------------------------------
 # 5. Offline transformer (csvdyn) -- local venv, runtime deps only
