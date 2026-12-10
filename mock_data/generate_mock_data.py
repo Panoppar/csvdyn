@@ -5,7 +5,9 @@ hospital data. Deliberately separate from sample_data/, which holds the
 small fixed fixtures the test suite asserts against; regenerating this
 mock data must never touch those.
 
-Date range: 2025-07-01 to 2026-12-05 (Gregorian). This was requested as
+Date range: 2025-07-01 to 2026-12-10 (Gregorian), extended from the
+original 2026-12-05 end date to keep the dataset current through
+"today" as the project went on. This was originally requested as
 01/07/2568 - 05/12/2569 in Thai Buddhist Era years; BE year - 543 = CE
 year (2568 -> 2025, 2569 -> 2026). Gregorian was chosen for the actual
 date VALUES written into these files because (a) csvdyn's own
@@ -43,7 +45,7 @@ random.seed(20260701)  # reproducible -- same output every run
 OUT_DIR = Path(__file__).resolve().parent
 
 START_DATE = date(2025, 7, 1)
-END_DATE = date(2026, 12, 6)
+END_DATE = date(2026, 12, 10)
 
 # ---------------------------------------------------------------------------
 # Catalogs
