@@ -1449,6 +1449,15 @@ def build_disease_surveillance_questions(session: str, db_id: int, card_ids_by_n
             "widget-type": "string/=", "default": None,
         }
     }
+    # Without this, create_question() falls back to VIZ_SETTINGS.get(name,
+    # {}) i.e. no explicit graph.dimensions/graph.metrics -- unlike a card
+    # built in the GUI (which infers them from the result), a line chart
+    # created via the API with empty visualization_settings renders blank
+    # (confirmed live: real, correctly-varying weekly data came back from
+    # the query API, but the dashboard chart showed nothing).
+    VIZ_SETTINGS["แนวโน้มรายสัปดาห์แยกตามรหัส 506"] = {
+        "graph.dimensions": ["epi_week_label"], "graph.metrics": ["case_count"],
+    }
     card_ids_by_name["แนวโน้มรายสัปดาห์แยกตามรหัส 506"] = create_question(
         session, db_id, "แนวโน้มรายสัปดาห์แยกตามรหัส 506", "line",
         "WITH RECURSIVE fy_days AS (\n"
