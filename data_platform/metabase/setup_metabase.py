@@ -352,7 +352,87 @@ def set_instance_homepage(session: str, dashboard_id: int) -> None:
 # Gold is row-level (as-is, no GROUP BY anywhere in pipeline/sql/gold/)
 # -- every aggregation below happens in the question's own SQL, reading
 # straight from gold's per-visit/per-admission rows.
-#
+
+
+def _median_scalar_sql(column: str, table: str, filter_lines: str) -> str:
+    """A single overall median (not MySQL-native -- there's no MEDIAN()/
+    PERCENTILE_CONT() aggregate in MySQL 8.4) of one column, honoring
+    the same optional [[AND ...]] filter tags every other scalar card
+    here uses. Standard manual-median technique: number the filtered
+    rows in value order, then average the middle row (odd count) or the
+    middle two (even count) -- COALESCE(...,0) for the same
+    all-filtered-out-is-0-not-null reason as every other scalar card."""
+    return (
+        "WITH ranked AS (\n"
+        f"    SELECT {column} AS val,\n"
+        f"        ROW_NUMBER() OVER (ORDER BY {column}) AS rn,\n"
+        "        COUNT(*) OVER () AS cnt\n"
+        f"    FROM {table}\n"
+        f"    WHERE {column} IS NOT NULL\n"
+        f"    {filter_lines}\n"
+        ")\n"
+        "SELECT COALESCE(ROUND(AVG(val), 1), 0) AS median_min\n"
+        "FROM ranked\n"
+        "WHERE rn IN (FLOOR((cnt + 1) / 2), CEIL((cnt + 1) / 2))"
+    )
+
+
+def _median_grouped_sql(
+    group_expr: str, group_alias: str, columns: list[tuple[str, str]],
+    where_lines: str, order_by: str | None = None, limit: str | None = None,
+) -> str:
+    """Per-group median (not avg) of several columns at once, one row
+    per distinct `group_expr` value -- same manual-median technique as
+    _median_scalar_sql, just windowed PARTITION BY the group instead of
+    over the whole result. Each column gets its own ROW_NUMBER/COUNT
+    window (ranked independently, since a row's rank for one column's
+    median is unrelated to its rank for another's), so this scales to
+    any number of columns in one pass over the table. PARTITION BY
+    repeats the raw `group_expr`, not the `grp` alias defined in the
+    same SELECT list -- MySQL rejects a window clause referencing a
+    same-level SELECT alias ("Unknown column ... in 'window partition
+    by'"), confirmed against a live MySQL 8.4 before this was fixed."""
+    window_cols = ",\n".join(
+        f"        {col},\n"
+        f"        ROW_NUMBER() OVER (PARTITION BY {group_expr} ORDER BY {col}) AS rn_{alias},\n"
+        f"        COUNT({col}) OVER (PARTITION BY {group_expr}) AS cnt_{alias}"
+        for col, alias in columns
+    )
+    agg_cols = ",\n".join(
+        f"    ROUND(AVG(CASE WHEN rn_{alias} IN (FLOOR((cnt_{alias} + 1) / 2), CEIL((cnt_{alias} + 1) / 2)) "
+        f"THEN {col} END), 1) AS {alias}"
+        for col, alias in columns
+    )
+    sql = (
+        "WITH ranked AS (\n"
+        f"    SELECT {group_expr} AS grp,\n"
+        f"{window_cols}\n"
+        "    FROM gold.patient_waiting_time_statistics_op\n"
+        "    WHERE 1=1\n"
+        f"    {where_lines}\n"
+        ")\n"
+        f"SELECT grp AS `{group_alias}`,\n"
+        f"{agg_cols}\n"
+        "FROM ranked\n"
+        "GROUP BY grp"
+    )
+    if order_by:
+        sql += f"\nORDER BY {order_by}"
+    if limit:
+        sql += f"\nLIMIT {limit}"
+    return sql
+
+
+WAIT_STAGE_COLUMNS = [
+    ("screening_wait_min", "screening_wait_min"),
+    ("history_taking_wait_min", "history_taking_wait_min"),
+    ("doctor_wait_min", "doctor_wait_min"),
+    ("consultation_min", "consultation_min"),
+    ("billing_wait_min", "billing_wait_min"),
+    ("pharmacy_wait_min", "pharmacy_wait_min"),
+    ("total_wait_min", "total_wait_min"),
+]
+
 # (table_name, question_name, display_type, sql, description)
 QUESTIONS = [
     (
@@ -376,20 +456,15 @@ QUESTIONS = [
         # the same reason -- a single-day filter default made this
         # trend chart degenerate to one point.
         "patient_waiting_time_statistics_op", "กราฟแสดงระยะเวลารอคอยรายวัน (นาที) แยกแต่ละขั้นตอน", "line",
-        "SELECT\r\n    visit_date,\r\n    ROUND(AVG(screening_wait_min), 1) AS screening_wait_min,\r\n"
-        "    ROUND(AVG(history_taking_wait_min), 1) AS history_taking_wait_min,\r\n"
-        "    ROUND(AVG(doctor_wait_min), 1) AS doctor_wait_min,\r\n"
-        "    ROUND(AVG(consultation_min), 1) AS consultation_min,\r\n"
-        "    ROUND(AVG(billing_wait_min), 1) AS billing_wait_min,\r\n"
-        "    ROUND(AVG(pharmacy_wait_min), 1) AS pharmacy_wait_min,\r\n"
-        "    ROUND(AVG(total_wait_min), 1) AS total_wait_min\r\n"
-        "FROM gold.patient_waiting_time_statistics_op\r\n"
-        "WHERE DATE(visit_date) >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)\r\n"
-        "  AND DATE(visit_date) <= CURDATE()\r\n"
-        "GROUP BY\r\n    visit_date\r\nORDER BY\r\n    visit_date",
-        "All six wait stages plus the total, averaged per day, for the last 7 days only "
-        "(CURDATE()-relative -- a rolling window, not filterable by ปีงบประมาณ/กรองระหว่างวัน by explicit "
-        "request).",
+        _median_grouped_sql(
+            "visit_date", "visit_date", WAIT_STAGE_COLUMNS,
+            "AND DATE(visit_date) >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)\n    AND DATE(visit_date) <= CURDATE()",
+            order_by="visit_date",
+        ),
+        "All six wait stages plus the total, median per day (not average -- MySQL has no MEDIAN()/"
+        "PERCENTILE_CONT(), so this ranks and picks the middle value(s) per day instead), for the last 7 "
+        "days only (CURDATE()-relative -- a rolling window, not filterable by ปีงบประมาณ/กรองระหว่างวัน by "
+        "explicit request).",
     ),
     # --- Orphaned since "OPD POV" was deleted (not archived in Metabase
     # itself -- it just isn't on any dashboard right now) ----------------
@@ -454,7 +529,7 @@ DASHBOARDS = {
             ("ผู้ป่วยนัดหมายทั้งหมด", 0, 8, 4, 2),
             ("อัตราการขาดนัด %", 0, 12, 4, 2),
             ("การส่งต่อผู้ป่วยรวม (ครั้ง)", 0, 16, 4, 2),
-            ("เวลารอคอยเฉลี่ย (นาที)", 0, 20, 4, 2),
+            ("เวลารอคอยมัธยฐาน (นาที)", 0, 20, 4, 2),
             ("สัดส่วนผู้ป่วยนอกตามสิทธิการรักษา", 2, 0, 24, 7),
             ("แนวโน้มผู้ป่วยนอกรายวัน", 9, 0, 24, 8),
             # Briefly held "ICD-10 Rank - OPD (by Month)" (the same card
@@ -465,7 +540,7 @@ DASHBOARDS = {
         ],
         # The old standalone "เวลารอคอย" dashboard's content, moved
         # here verbatim with its exact captured layout --
-        # "เวลารอคอยเฉลี่ย (นาที)" is the same card id also shown on
+        # "เวลารอคอยมัธยฐาน (นาที)" is the same card id also shown on
         # "ภาพรวม" above, not a copy. The daily chart went through a
         # full cycle: fixed window -> both filters -> fixed window
         # again (see its QUESTIONS entry above) -- a single-day filter
@@ -476,13 +551,13 @@ DASHBOARDS = {
         # window or fiscal-year-only; only scalars and categorical
         # breakdowns (pies/bars) still use both shared filters.
         "เวลารอคอย": [
-            ("เวลารอคอยเฉลี่ย (นาที)", 0, 0, 24, 2),
-            ("KPI: Avg Screening Wait (min)", 2, 0, 4, 3),
-            ("KPI: Avg History-Taking Wait (min)", 2, 4, 4, 3),
-            ("KPI: Avg Wait for Doctor (min)", 2, 8, 4, 3),
-            ("KPI: Avg Consultation Duration (min)", 2, 12, 4, 3),
-            ("KPI: Avg Wait for Billing (min)", 2, 16, 4, 3),
-            ("KPI: Avg Wait for Medicine (min)", 2, 20, 4, 3),
+            ("เวลารอคอยมัธยฐาน (นาที)", 0, 0, 24, 2),
+            ("KPI: Median Screening Wait (min)", 2, 0, 4, 3),
+            ("KPI: Median History-Taking Wait (min)", 2, 4, 4, 3),
+            ("KPI: Median Wait for Doctor (min)", 2, 8, 4, 3),
+            ("KPI: Median Consultation Duration (min)", 2, 12, 4, 3),
+            ("KPI: Median Wait for Billing (min)", 2, 16, 4, 3),
+            ("KPI: Median Wait for Medicine (min)", 2, 20, 4, 3),
             ("กราฟแสดงระยะเวลารอคอยรายวัน (นาที) แยกแต่ละขั้นตอน", 5, 0, 24, 8),
             ("12-Month Waiting Time Summary", 13, 0, 24, 10),
         ],
@@ -908,12 +983,14 @@ def build_opd_filterable_questions(session: str, db_id: int, card_ids_by_name: d
          {"fiscal_year": _fy_tag(), "date_range": _dr_tag("date_range", ap_date)},
          "Share of scheduled appointments where the patient did not show up, in the selected period.")
 
-    make("เวลารอคอยเฉลี่ย (นาที)", "scalar",
-         # COALESCE(...,0) -- see อัตราการขาดนัด % above for why.
-         "SELECT COALESCE(ROUND(AVG(total_wait_min), 1), 0) AS avg_min\nFROM gold.patient_waiting_time_statistics_op\nWHERE 1=1\n"
-         + _fy_clause("visit_date") + "\n[[AND {{date_range}}]]",
+    make("เวลารอคอยมัธยฐาน (นาที)", "scalar",
+         _median_scalar_sql(
+             "total_wait_min", "gold.patient_waiting_time_statistics_op",
+             _fy_clause("visit_date") + "\n    [[AND {{date_range}}]]",
+         ),
          {"fiscal_year": _fy_tag(), "date_range": _dr_tag("date_range", wt_date)},
-         "Average total elapsed time from registration to medicine dispense, in the selected period.")
+         "Median (not average) total elapsed time from registration to medicine dispense, in the selected "
+         "period.")
 
     make("สัดส่วนผู้ป่วยนอกตามสิทธิการรักษา", "pie",
          "SELECT payor, COUNT(*) AS visit_count\nFROM gold.outpatientstatistics\nWHERE payor IS NOT NULL\n"
@@ -922,18 +999,19 @@ def build_opd_filterable_questions(session: str, db_id: int, card_ids_by_name: d
          "OPD visit share by payor scheme, in the selected fiscal year / date range.")
 
     stage_cols = {
-        "KPI: Avg Screening Wait (min)": ("screening_wait_min", "Average wait from registration to arrival/triage, in the selected period."),
-        "KPI: Avg History-Taking Wait (min)": ("history_taking_wait_min", "Average wait from arrival to being sent to the doctor's queue, in the selected period."),
-        "KPI: Avg Wait for Doctor (min)": ("doctor_wait_min", "Average wait from being queued to consultation start, in the selected period."),
-        "KPI: Avg Consultation Duration (min)": ("consultation_min", "Average consultation duration, in the selected period."),
-        "KPI: Avg Wait for Billing (min)": ("billing_wait_min", "Average wait between medical and financial discharge, in the selected period."),
-        "KPI: Avg Wait for Medicine (min)": ("pharmacy_wait_min", "Average wait at the pharmacy after financial discharge, in the selected period."),
+        "KPI: Median Screening Wait (min)": ("screening_wait_min", "Median (not average) wait from registration to arrival/triage, in the selected period."),
+        "KPI: Median History-Taking Wait (min)": ("history_taking_wait_min", "Median (not average) wait from arrival to being sent to the doctor's queue, in the selected period."),
+        "KPI: Median Wait for Doctor (min)": ("doctor_wait_min", "Median (not average) wait from being queued to consultation start, in the selected period."),
+        "KPI: Median Consultation Duration (min)": ("consultation_min", "Median (not average) consultation duration, in the selected period."),
+        "KPI: Median Wait for Billing (min)": ("billing_wait_min", "Median (not average) wait between medical and financial discharge, in the selected period."),
+        "KPI: Median Wait for Medicine (min)": ("pharmacy_wait_min", "Median (not average) wait at the pharmacy after financial discharge, in the selected period."),
     }
     for name, (col, description) in stage_cols.items():
         make(name, "scalar",
-             # COALESCE(...,0) -- see อัตราการขาดนัด % above for why.
-             "SELECT COALESCE(ROUND(AVG(" + col + "), 1), 0) AS avg_min\nFROM gold.patient_waiting_time_statistics_op\nWHERE 1=1\n"
-             + _fy_clause("visit_date") + "\n[[AND {{date_range}}]]",
+             _median_scalar_sql(
+                 col, "gold.patient_waiting_time_statistics_op",
+                 _fy_clause("visit_date") + "\n    [[AND {{date_range}}]]",
+             ),
              {"fiscal_year": _fy_tag(), "date_range": _dr_tag("date_range", wt_date)}, description)
 
     # 12-Month Waiting Time Summary -- went ปีงบประมาณ-only -> both
@@ -942,16 +1020,19 @@ def build_opd_filterable_questions(session: str, db_id: int, card_ids_by_name: d
     # reasoning as every other monthly trend card on this dashboard:
     # a single-day date_range value degenerates a month-over-month view.
     make("12-Month Waiting Time Summary", "table",
-         "SELECT DATE_FORMAT(visit_date, '%Y-%m') AS `month`, "
-         "ROUND(AVG(screening_wait_min), 1) AS screening, ROUND(AVG(history_taking_wait_min), 1) AS history_taking, "
-         "ROUND(AVG(doctor_wait_min), 1) AS wait_for_doctor, ROUND(AVG(consultation_min), 1) AS consultation, "
-         "ROUND(AVG(billing_wait_min), 1) AS billing, ROUND(AVG(pharmacy_wait_min), 1) AS pharmacy, "
-         "ROUND(AVG(total_wait_min), 1) AS total\nFROM gold.patient_waiting_time_statistics_op\nWHERE 1=1\n"
-         + _fy_clause("visit_date") + "\n"
-         "GROUP BY DATE_FORMAT(visit_date, '%Y-%m') ORDER BY `month` DESC LIMIT 12",
+         _median_grouped_sql(
+             "DATE_FORMAT(visit_date, '%Y-%m')", "month",
+             [
+                 ("screening_wait_min", "screening"), ("history_taking_wait_min", "history_taking"),
+                 ("doctor_wait_min", "wait_for_doctor"), ("consultation_min", "consultation"),
+                 ("billing_wait_min", "billing"), ("pharmacy_wait_min", "pharmacy"),
+                 ("total_wait_min", "total"),
+             ],
+             _fy_clause("visit_date"), order_by="`month` DESC", limit="12",
+         ),
          {"fiscal_year": _fy_tag()},
-         "Monthly average of every wait stage, most recent month first, in the selected fiscal year only -- "
-         "not filterable by กรองระหว่างวัน, by explicit request.")
+         "Monthly median (not average) of every wait stage, most recent month first, in the selected fiscal "
+         "year only -- not filterable by กรองระหว่างวัน, by explicit request.")
 
     # Originally a GUI-built, hardcoded "today only" card keyed on
     # `regis` (registration time). "OPD Visits by Hour of Day" (keyed on
