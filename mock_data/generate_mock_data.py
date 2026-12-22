@@ -138,6 +138,25 @@ OPD_ICD10 = [
     ("Z00.00", "Encounter for general adult medical exam w/o abnormal findings", 3),
     ("F32.9", "Major depressive disorder, single episode, unspecified", 1),
     ("G43.9", "Migraine, unspecified", 2),
+    # One representative ICD-10 code per dangerous communicable disease
+    # (Communicable Disease Act B.E. 2558, see data_platform/pipeline/sql/
+    # gold/17_dangerous_disease_13_map.sql) that actually has a code
+    # assigned in Thailand's coding system -- 3 of the 13 (Nipah, Hendra,
+    # XDR-TB) genuinely have none, so they're correctly left out here too
+    # and will always read 0 on the dashboard's 13-disease trend tab.
+    # Weight 0.1 (vs. common cold's 14) keeps these rare -- expected
+    # ~10 cases/disease/year over this generator's visit volume -- while
+    # surviving a regen/re-upload, unlike a hand-patched demo row.
+    ("A20.1", "Plague", 0.1),
+    ("B03", "Smallpox", 0.1),
+    ("A98.0", "Crimean-Congo haemorrhagic fever", 0.1),
+    ("A92.3", "West Nile fever", 0.1),
+    ("A95.0", "Yellow fever", 0.1),
+    ("A96.2", "Lassa fever", 0.1),
+    ("A98.3", "Marburg virus disease", 0.1),
+    ("A98.4", "Ebola virus disease", 0.1),
+    ("U04.9", "Severe acute respiratory syndrome, unspecified", 0.1),
+    ("B97.2", "Middle East respiratory syndrome coronavirus", 0.1),
 ]
 
 # (code, description, weight) -- admission-worthy diagnoses

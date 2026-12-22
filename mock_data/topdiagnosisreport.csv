@@ -1,25 +1,35 @@
 No.,Code,Problem,Total
-1,J00,Acute nasopharyngitis [common cold],1384
-2,I10,Essential (primary) hypertension,1261
-3,J06.9,"Acute upper respiratory infection, unspecified",1064
-4,E11.9,Type 2 diabetes mellitus without complications,990
-5,J02.9,"Acute pharyngitis, unspecified",904
-6,K29.70,"Gastritis, unspecified, without bleeding",713
-7,A09,"Infectious gastroenteritis and colitis, unspecified",656
-8,M54.5,Low back pain,622
-9,E78.5,"Hyperlipidaemia, unspecified",580
-10,N39.0,"Urinary tract infection, site not specified",504
-11,R51,Headache,494
-12,R50.9,"Fever, unspecified",489
-13,J45.9,"Asthma, unspecified",408
-14,M25.50,Pain in unspecified joint,401
-15,L30.9,"Dermatitis, unspecified",398
-16,Z00.00,Encounter for general adult medical exam w/o abnormal findings,339
-17,K59.00,"Constipation, unspecified",298
-18,J18.9,"Pneumonia, unspecified organism",298
-19,H10.9,Unspecified conjunctivitis,280
-20,S60.9,Unspecified injury of wrist and hand,202
-21,G43.9,"Migraine, unspecified",182
-22,O80,Encounter for full-term uncomplicated delivery,113
-23,F32.9,"Major depressive disorder, single episode, unspecified",109
-24,S01.00,Open wound of scalp,101
+1,J00,Acute nasopharyngitis [common cold],1376
+2,I10,Essential (primary) hypertension,1251
+3,J06.9,"Acute upper respiratory infection, unspecified",1072
+4,E11.9,Type 2 diabetes mellitus without complications,977
+5,J02.9,"Acute pharyngitis, unspecified",883
+6,K29.70,"Gastritis, unspecified, without bleeding",711
+7,A09,"Infectious gastroenteritis and colitis, unspecified",624
+8,M54.5,Low back pain,609
+9,E78.5,"Hyperlipidaemia, unspecified",589
+10,N39.0,"Urinary tract infection, site not specified",521
+11,R51,Headache,490
+12,R50.9,"Fever, unspecified",482
+13,J45.9,"Asthma, unspecified",416
+14,M25.50,Pain in unspecified joint,404
+15,L30.9,"Dermatitis, unspecified",390
+16,Z00.00,Encounter for general adult medical exam w/o abnormal findings,336
+17,K59.00,"Constipation, unspecified",293
+18,J18.9,"Pneumonia, unspecified organism",282
+19,H10.9,Unspecified conjunctivitis,281
+20,G43.9,"Migraine, unspecified",205
+21,S60.9,Unspecified injury of wrist and hand,189
+22,F32.9,"Major depressive disorder, single episode, unspecified",112
+23,O80,Encounter for full-term uncomplicated delivery,108
+24,S01.00,Open wound of scalp,106
+25,U04.9,"Severe acute respiratory syndrome, unspecified",12
+26,B97.2,Middle East respiratory syndrome coronavirus,11
+27,A20.1,Plague,11
+28,A98.4,Ebola virus disease,10
+29,B03,Smallpox,10
+30,A98.0,Crimean-Congo haemorrhagic fever,7
+31,A92.3,West Nile fever,6
+32,A98.3,Marburg virus disease,6
+33,A95.0,Yellow fever,5
+34,A96.2,Lassa fever,5

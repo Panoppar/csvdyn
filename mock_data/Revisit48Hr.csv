@@ -1,25 +1,25 @@
 No.,LastVisitDate,LastDichargeDate,HN,VN,PatientName,Age,CurrentDiag,LastDiag
-1,05/07/2025,05/07/2025,HN003655,6807070023,เพ็ญศรี เพชรรัตน์,21,"Migraine, unspecified",Open wound of scalp
-2,05/07/2025,05/07/2025,HN000001,6807070024,ปราณี พิมพ์ทอง,17,Unspecified injury of wrist and hand,"Acute upper respiratory infection, unspecified"
+1,05/07/2025,05/07/2025,HN003655,6807070023,เพ็ญศรี เพชรรัตน์,21,"Migraine, unspecified",Unspecified injury of wrist and hand
+2,05/07/2025,05/07/2025,HN000001,6807070024,ปราณี พิมพ์ทอง,17,Encounter for full-term uncomplicated delivery,"Acute upper respiratory infection, unspecified"
 3,08/07/2025,08/07/2025,HN002960,6807090033,ปัทมา ศรีวิไล,87,"Dermatitis, unspecified",Essential (primary) hypertension
-4,08/07/2025,08/07/2025,HN000052,6807100034,อรุณี มีสุข,10,Low back pain,Type 2 diabetes mellitus without complications
+4,08/07/2025,08/07/2025,HN000052,6807100034,อรุณี มีสุข,10,Low back pain,"Hyperlipidaemia, unspecified"
 5,08/07/2025,09/07/2025,HN003033,6807100035,สมหมาย ทิพยาวงศ์,86,"Fever, unspecified","Dermatitis, unspecified"
 6,13/07/2025,13/07/2025,HN002966,6807150029,วรรณา ศรีประไพ,13,"Gastritis, unspecified, without bleeding",Pain in unspecified joint
 7,18/07/2025,18/07/2025,HN000404,6807190012,จักรพันธ์ แก้วมณี,54,Type 2 diabetes mellitus without complications,"Acute pharyngitis, unspecified"
 8,21/07/2025,21/07/2025,HN001788,6807230034,วิภาวรรณ พิมพ์ทอง,65,"Acute upper respiratory infection, unspecified",Low back pain
 9,25/07/2025,25/07/2025,HN000027,6807270015,ปิยะ บุญรอด,63,Pain in unspecified joint,"Infectious gastroenteritis and colitis, unspecified"
 10,31/07/2025,31/07/2025,HN000268,6808010030,กัญญา วงศ์ษา,42,"Acute upper respiratory infection, unspecified","Gastritis, unspecified, without bleeding"
-11,31/07/2025,31/07/2025,HN001105,6808020010,วรรณา เรืองศรี,32,Acute nasopharyngitis [common cold],"Major depressive disorder, single episode, unspecified"
+11,31/07/2025,31/07/2025,HN001105,6808020010,วรรณา เรืองศรี,32,Acute nasopharyngitis [common cold],"Migraine, unspecified"
 12,04/08/2025,04/08/2025,HN000302,6808050036,พิมพ์ใจ สวัสดิ์วงศ์,7,Low back pain,Essential (primary) hypertension
 13,05/08/2025,05/08/2025,HN003752,6808060024,ศิริพร ไพศาล,87,"Asthma, unspecified","Acute pharyngitis, unspecified"
-14,05/08/2025,05/08/2025,HN002889,6808060023,ศิริพร ทิพยาวงศ์,19,Headache,Headache
+14,05/08/2025,05/08/2025,HN002889,6808060023,ศิริพร ทิพยาวงศ์,19,Headache,"Fever, unspecified"
 15,05/08/2025,05/08/2025,HN000603,6808060025,เอกชัย ดวงดี,68,"Acute upper respiratory infection, unspecified",Acute nasopharyngitis [common cold]
-16,05/08/2025,05/08/2025,HN000501,6808060022,สมหมาย มีสุข,16,Open wound of scalp,Unspecified injury of wrist and hand
+16,05/08/2025,05/08/2025,HN000501,6808060022,สมหมาย มีสุข,16,Unspecified injury of wrist and hand,Unspecified injury of wrist and hand
 17,29/08/2025,29/08/2025,HN001345,6808310014,พงศ์พัฒน์ อ่อนนุช,0,Pain in unspecified joint,"Acute upper respiratory infection, unspecified"
-18,31/08/2025,31/08/2025,HN003216,6809020025,สายสุนีย์ แก้วใส,43,"Constipation, unspecified","Constipation, unspecified"
+18,31/08/2025,31/08/2025,HN003216,6809020025,สายสุนีย์ แก้วใส,43,"Infectious gastroenteritis and colitis, unspecified","Infectious gastroenteritis and colitis, unspecified"
 19,01/09/2025,01/09/2025,HN003309,6809020026,ธนากร บุญมา,89,"Acute upper respiratory infection, unspecified",Acute nasopharyngitis [common cold]
 20,02/09/2025,02/09/2025,HN000527,6809030034,ปิยะ แสงทอง,2,"Dermatitis, unspecified",Acute nasopharyngitis [common cold]
-21,03/09/2025,03/09/2025,HN000459,6809040023,จิราพร เพชรรัตน์,93,Low back pain,"Asthma, unspecified"
+21,03/09/2025,03/09/2025,HN000459,6809040023,จิราพร เพชรรัตน์,93,Low back pain,Essential (primary) hypertension
 22,03/09/2025,03/09/2025,HN001013,6809050030,ไพโรจน์ พิมพ์ทอง,76,Type 2 diabetes mellitus without complications,"Acute upper respiratory infection, unspecified"
 23,03/09/2025,03/09/2025,HN001516,6809050029,นงลักษณ์ ชัยสิทธิ์,70,Acute nasopharyngitis [common cold],Pain in unspecified joint
 24,05/09/2025,05/09/2025,HN000536,6809070012,กัญญา คงเจริญ,77,"Acute pharyngitis, unspecified","Dermatitis, unspecified"
@@ -27,8 +27,8 @@ No.,LastVisitDate,LastDichargeDate,HN,VN,PatientName,Age,CurrentDiag,LastDiag
 26,09/09/2025,09/09/2025,HN001266,6809100030,พงศ์พัฒน์ เพชรรัตน์,30,"Infectious gastroenteritis and colitis, unspecified","Acute upper respiratory infection, unspecified"
 27,11/09/2025,11/09/2025,HN000385,6809120030,อรทัย ธนบดี,12,Essential (primary) hypertension,Acute nasopharyngitis [common cold]
 28,12/09/2025,12/09/2025,HN000277,6809130010,สมหญิง มั่งมี,0,Pain in unspecified joint,Headache
-29,11/09/2025,11/09/2025,HN000075,6809130011,บุญชัย บุญรอด,85,"Acute pharyngitis, unspecified","Fever, unspecified"
-30,12/09/2025,12/09/2025,HN001601,6809130012,อดิศักดิ์ ดวงดี,70,"Dermatitis, unspecified",Type 2 diabetes mellitus without complications
+29,11/09/2025,11/09/2025,HN000075,6809130011,บุญชัย บุญรอด,85,"Acute upper respiratory infection, unspecified","Fever, unspecified"
+30,12/09/2025,12/09/2025,HN001601,6809130012,อดิศักดิ์ ดวงดี,70,Open wound of scalp,Type 2 diabetes mellitus without complications
 31,15/09/2025,15/09/2025,HN003068,6809160029,ธนากร ศรีวิไล,74,"Hyperlipidaemia, unspecified","Constipation, unspecified"
 32,19/09/2025,19/09/2025,HN000481,6809210019,พิมพ์ใจ สวัสดิ์วงศ์,19,"Gastritis, unspecified, without bleeding",Acute nasopharyngitis [common cold]
 33,20/09/2025,20/09/2025,HN000636,6809210018,เอกชัย ทองดี,61,"Acute pharyngitis, unspecified","Acute upper respiratory infection, unspecified"
@@ -36,7 +36,7 @@ No.,LastVisitDate,LastDichargeDate,HN,VN,PatientName,Age,CurrentDiag,LastDiag
 35,24/09/2025,24/09/2025,HN000026,6809260021,สมศักดิ์ มั่งมี,23,Pain in unspecified joint,Type 2 diabetes mellitus without complications
 36,01/10/2025,01/10/2025,HN003451,6810030033,ประเสริฐ มั่งมี,51,"Gastritis, unspecified, without bleeding",Low back pain
 37,06/10/2025,06/10/2025,HN000252,6810080032,ธีรพงษ์ สวัสดิ์วงศ์,49,Acute nasopharyngitis [common cold],"Dermatitis, unspecified"
-38,08/10/2025,09/10/2025,HN000678,6810090025,วิไล ไพศาล,2,Encounter for full-term uncomplicated delivery,"Dermatitis, unspecified"
+38,08/10/2025,09/10/2025,HN000678,6810090025,วิไล ไพศาล,2,Encounter for general adult medical exam w/o abnormal findings,"Dermatitis, unspecified"
 39,14/10/2025,14/10/2025,HN000227,6810150026,วีระ ธนบดี,37,Type 2 diabetes mellitus without complications,"Infectious gastroenteritis and colitis, unspecified"
 40,16/10/2025,16/10/2025,HN002477,6810180012,สมศักดิ์ รุ่งเรือง,37,Low back pain,Type 2 diabetes mellitus without complications
 41,18/10/2025,18/10/2025,HN001438,6810200031,สมชาย ชัยสิทธิ์,2,"Acute pharyngitis, unspecified",Type 2 diabetes mellitus without complications
@@ -46,13 +46,13 @@ No.,LastVisitDate,LastDichargeDate,HN,VN,PatientName,Age,CurrentDiag,LastDiag
 45,24/10/2025,24/10/2025,HN000560,6810260011,ประพันธ์ คงเจริญ,77,Acute nasopharyngitis [common cold],Essential (primary) hypertension
 46,25/10/2025,25/10/2025,HN001923,6810270029,ศิริพร พูลสวัสดิ์,63,Type 2 diabetes mellitus without complications,"Gastritis, unspecified, without bleeding"
 47,28/10/2025,29/10/2025,HN000425,6810300026,ปราณี แก้วใส,85,"Hyperlipidaemia, unspecified","Acute upper respiratory infection, unspecified"
-48,29/10/2025,29/10/2025,HN003986,6810300027,กัญญา วงศ์ษา,19,Pain in unspecified joint,"Acute upper respiratory infection, unspecified"
-49,03/11/2025,03/11/2025,HN000071,6811050035,วิชัย บุญรอด,44,Unspecified conjunctivitis,Type 2 diabetes mellitus without complications
-50,06/11/2025,06/11/2025,HN000463,6811070028,ยุทธนา รุ่งเรือง,16,Low back pain,Headache
+48,29/10/2025,29/10/2025,HN003986,6810300027,กัญญา วงศ์ษา,19,Headache,"Acute upper respiratory infection, unspecified"
+49,03/11/2025,03/11/2025,HN000071,6811050035,วิชัย บุญรอด,44,"Dermatitis, unspecified",Type 2 diabetes mellitus without complications
+50,06/11/2025,06/11/2025,HN000463,6811070028,ยุทธนา รุ่งเรือง,16,Pain in unspecified joint,Headache
 51,08/11/2025,08/11/2025,HN000088,6811090015,มาลี สายทอง,39,Headache,"Gastritis, unspecified, without bleeding"
-52,12/11/2025,12/11/2025,HN000223,6811140025,กิตติ ทิพยาวงศ์,3,Unspecified injury of wrist and hand,Low back pain
+52,12/11/2025,12/11/2025,HN000223,6811140025,กิตติ ทิพยาวงศ์,3,Encounter for full-term uncomplicated delivery,Low back pain
 53,13/11/2025,13/11/2025,HN002455,6811140024,ประพันธ์ คงเจริญ,58,Essential (primary) hypertension,Low back pain
-54,13/11/2025,13/11/2025,HN003573,6811150015,ลัดดา แก้วมณี,38,"Gastritis, unspecified, without bleeding","Infectious gastroenteritis and colitis, unspecified"
+54,13/11/2025,13/11/2025,HN003573,6811150015,ลัดดา แก้วมณี,38,"Gastritis, unspecified, without bleeding","Urinary tract infection, site not specified"
 55,17/11/2025,17/11/2025,HN000260,6811180035,ประเสริฐ เพชรรัตน์,59,"Acute pharyngitis, unspecified",Essential (primary) hypertension
 56,18/11/2025,18/11/2025,HN000055,6811200028,ประเสริฐ ทิพยาวงศ์,60,Acute nasopharyngitis [common cold],"Gastritis, unspecified, without bleeding"
 57,20/11/2025,20/11/2025,HN003977,6811210021,วีระ ศรีประไพ,77,Essential (primary) hypertension,Low back pain
@@ -66,7 +66,7 @@ No.,LastVisitDate,LastDichargeDate,HN,VN,PatientName,Age,CurrentDiag,LastDiag
 65,17/12/2025,17/12/2025,HN000507,6812180023,จักรพันธ์ พิมพ์ทอง,29,"Urinary tract infection, site not specified","Infectious gastroenteritis and colitis, unspecified"
 66,24/12/2025,24/12/2025,HN000398,6812260021,บุญชัย บุญรอด,60,"Asthma, unspecified","Dermatitis, unspecified"
 67,26/12/2025,26/12/2025,HN001748,6812280016,เยาวลักษณ์ วงศ์ษา,6,"Acute upper respiratory infection, unspecified",Type 2 diabetes mellitus without complications
-68,29/12/2025,29/12/2025,HN002403,6812310023,อรทัย สายทอง,87,"Acute upper respiratory infection, unspecified",Unspecified injury of wrist and hand
+68,29/12/2025,29/12/2025,HN002403,6812310023,อรทัย สายทอง,87,"Acute upper respiratory infection, unspecified",Encounter for full-term uncomplicated delivery
 69,31/12/2025,31/12/2025,HN003843,6901020032,สมหมาย เพชรรัตน์,39,Type 2 diabetes mellitus without complications,"Gastritis, unspecified, without bleeding"
 70,05/01/2026,05/01/2026,HN000293,6901060035,ธีรพงษ์ มั่งมี,42,"Acute upper respiratory infection, unspecified","Dermatitis, unspecified"
 71,05/01/2026,05/01/2026,HN000365,6901060034,รัตนา ศรีประไพ,76,"Constipation, unspecified","Gastritis, unspecified, without bleeding"
@@ -78,7 +78,7 @@ No.,LastVisitDate,LastDichargeDate,HN,VN,PatientName,Age,CurrentDiag,LastDiag
 77,15/01/2026,15/01/2026,HN000371,6901170010,อัมพร ทองดี,96,"Acute upper respiratory infection, unspecified",Type 2 diabetes mellitus without complications
 78,26/01/2026,26/01/2026,HN000240,6901270022,สุภาพร สวัสดิ์วงศ์,26,"Gastritis, unspecified, without bleeding","Acute pharyngitis, unspecified"
 79,30/01/2026,30/01/2026,HN002926,6902010018,วรวุฒิ ธนบดี,88,"Urinary tract infection, site not specified","Acute pharyngitis, unspecified"
-80,04/02/2026,04/02/2026,HN000660,6902060035,กัญญา มั่งมี,75,"Major depressive disorder, single episode, unspecified","Fever, unspecified"
+80,04/02/2026,04/02/2026,HN000660,6902060035,กัญญา มั่งมี,75,"Migraine, unspecified","Fever, unspecified"
 81,09/02/2026,09/02/2026,HN000487,6902110027,สมศักดิ์ บุญรอด,6,Encounter for general adult medical exam w/o abnormal findings,"Gastritis, unspecified, without bleeding"
 82,12/02/2026,12/02/2026,HN001864,6902130022,ธิดา วัฒนกุล,32,"Asthma, unspecified",Encounter for general adult medical exam w/o abnormal findings
 83,11/02/2026,11/02/2026,HN000352,6902130021,สมบัติ ชัยสิทธิ์,78,Essential (primary) hypertension,Headache
@@ -87,55 +87,55 @@ No.,LastVisitDate,LastDichargeDate,HN,VN,PatientName,Age,CurrentDiag,LastDiag
 86,03/03/2026,03/03/2026,HN003765,6903050022,สุดา แก้วมณี,1,"Gastritis, unspecified, without bleeding","Acute upper respiratory infection, unspecified"
 87,06/03/2026,06/03/2026,HN001786,6903080017,วรรณา ดวงดี,44,Unspecified conjunctivitis,"Hyperlipidaemia, unspecified"
 88,08/03/2026,08/03/2026,HN000158,6903100031,สมหมาย คงเจริญ,58,Unspecified conjunctivitis,"Gastritis, unspecified, without bleeding"
-89,11/03/2026,11/03/2026,HN000561,6903130027,สมบัติ แสงทอง,45,"Fever, unspecified","Asthma, unspecified"
+89,11/03/2026,11/03/2026,HN000561,6903130027,สมบัติ แสงทอง,45,Unspecified conjunctivitis,"Asthma, unspecified"
 90,16/03/2026,16/03/2026,HN000321,6903180030,นิภา วัฒนกุล,72,Acute nasopharyngitis [common cold],"Urinary tract infection, site not specified"
 91,18/03/2026,18/03/2026,HN001952,6903200022,อรุณี เจริญสุข,25,Essential (primary) hypertension,Acute nasopharyngitis [common cold]
 92,19/03/2026,19/03/2026,HN000073,6903210014,ไพโรจน์ ศรีสุข,17,Acute nasopharyngitis [common cold],Acute nasopharyngitis [common cold]
 93,22/03/2026,22/03/2026,HN001307,6903240032,วรรณา ศรีวิไล,17,"Gastritis, unspecified, without bleeding","Pneumonia, unspecified organism"
-94,26/03/2026,26/03/2026,HN000256,6903270025,ปิยะ เพชรรัตน์,57,"Acute upper respiratory infection, unspecified","Migraine, unspecified"
-95,26/03/2026,26/03/2026,HN001546,6903280010,พรทิพย์ ทองดี,17,"Acute pharyngitis, unspecified","Major depressive disorder, single episode, unspecified"
+94,26/03/2026,26/03/2026,HN000256,6903270025,ปิยะ เพชรรัตน์,57,"Acute upper respiratory infection, unspecified",Ebola virus disease
+95,26/03/2026,26/03/2026,HN001546,6903280010,พรทิพย์ ทองดี,17,"Acute pharyngitis, unspecified","Migraine, unspecified"
 96,01/04/2026,01/04/2026,HN000464,6904020026,ชุติมา วัฒนกุล,57,Essential (primary) hypertension,"Acute pharyngitis, unspecified"
 97,02/04/2026,02/04/2026,HN000464,6904040016,ชุติมา วัฒนกุล,57,Encounter for general adult medical exam w/o abnormal findings,Essential (primary) hypertension
 98,06/04/2026,06/04/2026,HN000058,6904070031,เยาวลักษณ์ ดวงดี,20,Low back pain,"Gastritis, unspecified, without bleeding"
 99,14/04/2026,14/04/2026,HN001575,6904160021,อนุชา สวัสดิ์วงศ์,92,Headache,Essential (primary) hypertension
 100,17/04/2026,17/04/2026,HN000552,6904190010,เอกชัย ใจดี,84,"Infectious gastroenteritis and colitis, unspecified","Infectious gastroenteritis and colitis, unspecified"
 101,20/04/2026,20/04/2026,HN001708,6904220022,ธีรพงษ์ แก้วใส,58,Type 2 diabetes mellitus without complications,Acute nasopharyngitis [common cold]
-102,22/04/2026,22/04/2026,HN000362,6904230025,สมศักดิ์ ศรีสุข,86,Essential (primary) hypertension,Encounter for full-term uncomplicated delivery
+102,22/04/2026,22/04/2026,HN000362,6904230025,สมศักดิ์ ศรีสุข,86,Essential (primary) hypertension,Encounter for general adult medical exam w/o abnormal findings
 103,23/04/2026,23/04/2026,HN000086,6904240025,กิตติ ใจดี,72,"Infectious gastroenteritis and colitis, unspecified","Acute pharyngitis, unspecified"
 104,23/04/2026,23/04/2026,HN002080,6904250014,ขวัญใจ มีสุข,40,Essential (primary) hypertension,Encounter for general adult medical exam w/o abnormal findings
 105,27/04/2026,28/04/2026,HN000032,6904290023,พงศ์พัฒน์ ชัยสิทธิ์,2,"Infectious gastroenteritis and colitis, unspecified",Unspecified conjunctivitis
-106,27/04/2026,27/04/2026,HN003446,6904290022,ณัฐพล เรืองศรี,51,"Infectious gastroenteritis and colitis, unspecified",Unspecified injury of wrist and hand
-107,01/05/2026,01/05/2026,HN003704,6905030011,ชุติมา วงศ์ษา,51,"Constipation, unspecified",Headache
-108,09/05/2026,09/05/2026,HN003556,6905110035,สมบัติ รุ่งเรือง,56,Low back pain,"Infectious gastroenteritis and colitis, unspecified"
+106,27/04/2026,27/04/2026,HN003446,6904290022,ณัฐพล เรืองศรี,51,"Infectious gastroenteritis and colitis, unspecified",Encounter for full-term uncomplicated delivery
+107,01/05/2026,01/05/2026,HN003704,6905030011,ชุติมา วงศ์ษา,51,"Infectious gastroenteritis and colitis, unspecified",Headache
+108,09/05/2026,09/05/2026,HN003556,6905110035,สมบัติ รุ่งเรือง,56,Pain in unspecified joint,"Infectious gastroenteritis and colitis, unspecified"
 109,19/05/2026,19/05/2026,HN000748,6905200034,นิภา สุขใส,38,Essential (primary) hypertension,Type 2 diabetes mellitus without complications
 110,20/05/2026,20/05/2026,HN000472,6905220032,ประเสริฐ ไพศาล,78,Essential (primary) hypertension,Acute nasopharyngitis [common cold]
 111,22/05/2026,22/05/2026,HN000444,6905230012,สุเมธ เรืองศรี,33,"Hyperlipidaemia, unspecified","Infectious gastroenteritis and colitis, unspecified"
 112,27/05/2026,27/05/2026,HN000190,6905290036,สุภาพร เรืองศรี,69,"Fever, unspecified","Urinary tract infection, site not specified"
 113,01/06/2026,01/06/2026,HN003656,6906030027,เพ็ญศรี เพชรรัตน์,81,"Acute pharyngitis, unspecified",Pain in unspecified joint
-114,02/06/2026,02/06/2026,HN000146,6906040031,ชัยวัฒน์ แก้วมณี,1,"Infectious gastroenteritis and colitis, unspecified","Dermatitis, unspecified"
+114,02/06/2026,02/06/2026,HN000146,6906040031,ชัยวัฒน์ แก้วมณี,1,"Infectious gastroenteritis and colitis, unspecified",Open wound of scalp
 115,04/06/2026,04/06/2026,HN003646,6906060017,ศิริพร ศรีสุข,28,"Urinary tract infection, site not specified","Gastritis, unspecified, without bleeding"
 116,05/06/2026,05/06/2026,HN001339,6906070019,อรุณี ศรีสุข,53,Essential (primary) hypertension,Type 2 diabetes mellitus without complications
 117,08/06/2026,08/06/2026,HN000780,6906100022,ณัฐพล เจริญสุข,75,"Urinary tract infection, site not specified","Gastritis, unspecified, without bleeding"
 118,08/06/2026,08/06/2026,HN003563,6906100023,อัมพร วงศ์ษา,47,"Urinary tract infection, site not specified",Type 2 diabetes mellitus without complications
 119,09/06/2026,09/06/2026,HN000046,6906110029,เยาวลักษณ์ เรืองศรี,24,Headache,"Urinary tract infection, site not specified"
 120,11/06/2026,11/06/2026,HN003798,6906130015,สมศักดิ์ สุขใส,4,"Urinary tract infection, site not specified",Headache
-121,12/06/2026,12/06/2026,HN000037,6906130016,บุญชัย บุญรอด,54,Acute nasopharyngitis [common cold],Headache
-122,17/06/2026,17/06/2026,HN000513,6906180031,ชัยวัฒน์ มีสุข,12,"Dermatitis, unspecified","Acute upper respiratory infection, unspecified"
-123,17/06/2026,17/06/2026,HN000305,6906180030,อรุณี แก้วมณี,64,Low back pain,Type 2 diabetes mellitus without complications
+121,12/06/2026,12/06/2026,HN000037,6906130016,บุญชัย บุญรอด,54,Acute nasopharyngitis [common cold],"Fever, unspecified"
+122,17/06/2026,17/06/2026,HN000513,6906180031,ชัยวัฒน์ มีสุข,12,Open wound of scalp,"Acute upper respiratory infection, unspecified"
+123,17/06/2026,17/06/2026,HN000305,6906180030,อรุณี แก้วมณี,64,Low back pain,"Hyperlipidaemia, unspecified"
 124,18/06/2026,18/06/2026,HN000305,6906190022,อรุณี แก้วมณี,64,Type 2 diabetes mellitus without complications,Low back pain
 125,22/06/2026,23/06/2026,HN000699,6906240029,เยาวลักษณ์ ไพศาล,73,Low back pain,Headache
-126,25/06/2026,25/06/2026,HN002889,6906270012,ศิริพร ทิพยาวงศ์,20,"Dermatitis, unspecified","Acute pharyngitis, unspecified"
-127,29/06/2026,29/06/2026,HN001901,6907010030,ชุติมา ดวงดี,13,Encounter for general adult medical exam w/o abnormal findings,"Major depressive disorder, single episode, unspecified"
+126,25/06/2026,25/06/2026,HN002889,6906270012,ศิริพร ทิพยาวงศ์,20,Open wound of scalp,"Acute pharyngitis, unspecified"
+127,29/06/2026,29/06/2026,HN001901,6907010030,ชุติมา ดวงดี,13,Encounter for general adult medical exam w/o abnormal findings,"Migraine, unspecified"
 128,01/07/2026,01/07/2026,HN000086,6907020030,กิตติ ใจดี,72,"Acute upper respiratory infection, unspecified","Constipation, unspecified"
 129,06/07/2026,06/07/2026,HN000333,6907070031,สุนิสา ชัยสิทธิ์,63,"Hyperlipidaemia, unspecified","Dermatitis, unspecified"
 130,07/07/2026,07/07/2026,HN000422,6907080028,ชัยวัฒน์ มั่งมี,29,"Pneumonia, unspecified organism","Hyperlipidaemia, unspecified"
 131,08/07/2026,08/07/2026,HN001708,6907100026,ธีรพงษ์ แก้วใส,58,Unspecified injury of wrist and hand,Essential (primary) hypertension
 132,11/07/2026,11/07/2026,HN001346,6907130029,วิชัย ศรีสุข,46,Type 2 diabetes mellitus without complications,"Acute upper respiratory infection, unspecified"
-133,12/07/2026,12/07/2026,HN001986,6907140026,กัญญา ใจดี,75,"Hyperlipidaemia, unspecified","Migraine, unspecified"
+133,12/07/2026,12/07/2026,HN001986,6907140026,กัญญา ใจดี,75,"Hyperlipidaemia, unspecified",Plague
 134,13/07/2026,13/07/2026,HN000342,6907150030,สุภาพร เรืองศรี,12,Type 2 diabetes mellitus without complications,"Fever, unspecified"
 135,18/07/2026,18/07/2026,HN000065,6907190014,สุเมธ ทิพยาวงศ์,22,"Dermatitis, unspecified",Type 2 diabetes mellitus without complications
 136,20/07/2026,20/07/2026,HN000165,6907210022,วิภาวรรณ ไพศาล,82,Unspecified conjunctivitis,Essential (primary) hypertension
-137,20/07/2026,20/07/2026,HN000518,6907210023,ยุทธนา ธนบดี,9,"Hyperlipidaemia, unspecified",Pain in unspecified joint
+137,20/07/2026,20/07/2026,HN000518,6907210023,ยุทธนา ธนบดี,9,"Hyperlipidaemia, unspecified",Headache
 138,21/07/2026,21/07/2026,HN000022,6907220036,อรทัย สุขใส,48,Type 2 diabetes mellitus without complications,Low back pain
 139,20/07/2026,20/07/2026,HN003574,6907220035,ปิยะ ใจดี,13,"Gastritis, unspecified, without bleeding","Acute pharyngitis, unspecified"
 140,21/07/2026,21/07/2026,HN000082,6907230031,เอกชัย บุญมา,15,"Hyperlipidaemia, unspecified",Acute nasopharyngitis [common cold]
@@ -143,11 +143,11 @@ No.,LastVisitDate,LastDichargeDate,HN,VN,PatientName,Age,CurrentDiag,LastDiag
 142,23/07/2026,23/07/2026,HN000030,6907250016,ชุติมา อ่อนนุช,32,"Asthma, unspecified","Gastritis, unspecified, without bleeding"
 143,27/07/2026,27/07/2026,HN000259,6907290031,สายสุนีย์ บุญมา,75,"Acute upper respiratory infection, unspecified","Fever, unspecified"
 144,29/07/2026,29/07/2026,HN002367,6907300026,บุญชัย อ่อนนุช,66,Headache,Essential (primary) hypertension
-145,31/07/2026,31/07/2026,HN000089,6908010017,ขวัญใจ บุญรอด,8,"Constipation, unspecified","Acute pharyngitis, unspecified"
-146,01/08/2026,01/08/2026,HN002063,6908020019,วรรณา ไพศาล,95,"Acute upper respiratory infection, unspecified",Essential (primary) hypertension
+145,31/07/2026,31/07/2026,HN000089,6908010017,ขวัญใจ บุญรอด,8,"Infectious gastroenteritis and colitis, unspecified","Acute pharyngitis, unspecified"
+146,01/08/2026,01/08/2026,HN002063,6908020019,วรรณา ไพศาล,95,"Acute upper respiratory infection, unspecified",Type 2 diabetes mellitus without complications
 147,02/08/2026,02/08/2026,HN000588,6908040031,รัตนา ศรีสุข,2,"Hyperlipidaemia, unspecified",Low back pain
 148,07/08/2026,07/08/2026,HN003014,6908080016,อรุณี ชัยสิทธิ์,51,"Urinary tract infection, site not specified",Unspecified injury of wrist and hand
-149,18/08/2026,18/08/2026,HN000243,6908190033,นงลักษณ์ สายทอง,58,Headache,"Dermatitis, unspecified"
+149,18/08/2026,18/08/2026,HN000243,6908190033,นงลักษณ์ สายทอง,58,"Fever, unspecified","Dermatitis, unspecified"
 150,18/08/2026,18/08/2026,HN000565,6908200036,อนุชา ดวงดี,72,Essential (primary) hypertension,Essential (primary) hypertension
 151,20/08/2026,20/08/2026,HN000106,6908210028,อดิศักดิ์ ศรีประไพ,7,Acute nasopharyngitis [common cold],Type 2 diabetes mellitus without complications
 152,26/08/2026,26/08/2026,HN000317,6908270024,ปิยะ บุญรอด,6,"Urinary tract infection, site not specified","Pneumonia, unspecified organism"
@@ -157,7 +157,7 @@ No.,LastVisitDate,LastDichargeDate,HN,VN,PatientName,Age,CurrentDiag,LastDiag
 156,09/09/2026,09/09/2026,HN000014,6909110028,พิมพ์ใจ รุ่งเรือง,82,Essential (primary) hypertension,Unspecified conjunctivitis
 157,14/09/2026,14/09/2026,HN002495,6909160021,ปิยะ มีสุข,74,"Asthma, unspecified",Essential (primary) hypertension
 158,19/09/2026,19/09/2026,HN002425,6909200009,กฤษดา เรืองศรี,69,Essential (primary) hypertension,"Infectious gastroenteritis and colitis, unspecified"
-159,26/09/2026,26/09/2026,HN000655,6909270016,สมบัติ ใจดี,10,Encounter for general adult medical exam w/o abnormal findings,"Hyperlipidaemia, unspecified"
+159,26/09/2026,26/09/2026,HN000655,6909270016,สมบัติ ใจดี,10,"Major depressive disorder, single episode, unspecified","Hyperlipidaemia, unspecified"
 160,06/10/2026,06/10/2026,HN000418,6910080021,ประเสริฐ ศรีวิไล,25,Essential (primary) hypertension,Unspecified conjunctivitis
 161,11/10/2026,11/10/2026,HN003032,6910130035,กัญญา บุญมา,1,"Acute upper respiratory infection, unspecified",Unspecified conjunctivitis
 162,14/10/2026,14/10/2026,HN000012,6910160034,อนุชา พิมพ์ทอง,28,Acute nasopharyngitis [common cold],Type 2 diabetes mellitus without complications
@@ -172,7 +172,7 @@ No.,LastVisitDate,LastDichargeDate,HN,VN,PatientName,Age,CurrentDiag,LastDiag
 171,04/11/2026,04/11/2026,HN000437,6911050024,ณัฐพล ทองดี,38,"Constipation, unspecified","Dermatitis, unspecified"
 172,05/11/2026,05/11/2026,HN000097,6911070016,จิราพร บุญมา,9,"Hyperlipidaemia, unspecified","Fever, unspecified"
 173,08/11/2026,08/11/2026,HN003048,6911090029,ปัทมา อ่อนนุช,10,"Acute upper respiratory infection, unspecified",Headache
-174,10/11/2026,10/11/2026,HN000287,6911120033,สุภาพร แก้วมณี,85,"Constipation, unspecified",Unspecified conjunctivitis
+174,10/11/2026,10/11/2026,HN000287,6911120033,สุภาพร แก้วมณี,85,"Infectious gastroenteritis and colitis, unspecified",Unspecified conjunctivitis
 175,11/11/2026,11/11/2026,HN000477,6911120034,ศักดิ์ชัย ศรีวิไล,49,"Hyperlipidaemia, unspecified",Headache
 176,18/11/2026,18/11/2026,HN001231,6911190028,จิราพร ไพศาล,63,"Acute upper respiratory infection, unspecified","Acute pharyngitis, unspecified"
 177,18/11/2026,18/11/2026,HN000329,6911200028,บุญชัย วงศ์ษา,71,"Infectious gastroenteritis and colitis, unspecified",Acute nasopharyngitis [common cold]
