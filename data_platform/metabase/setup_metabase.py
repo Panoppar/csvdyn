@@ -1511,14 +1511,29 @@ def build_disease_surveillance_questions(session: str, db_id: int, card_ids_by_n
 
 
 def wire_disease_surveillance_filters(session: str, dashboard_id: int, card_ids_by_name: dict[str, int]) -> None:
-    """Adds ปีงบประมาณ as a dashboard parameter on "เฝ้าระวังโรคติดต่อ" and
-    maps it to the one card with a matching 'fiscal_year' tag (the
-    filterable 506 trend chart) -- same pattern as wire_opd_filters(),
-    trimmed to one filter/one card since the ranking table and the 13
-    trend cards are both deliberately always-latest, not fiscal-year-
-    filtered (see their own descriptions)."""
+    """Adds ปีงบประมาณ AND รหัส 506 as dashboard parameters on
+    "เฝ้าระวังโรคติดต่อ", both mapped to the one card with matching tags
+    (the filterable 506 trend chart) -- same pattern as wire_opd_filters(),
+    trimmed to one card since the ranking table and the 13 trend cards are
+    both deliberately always-latest, not fiscal-year-filtered (see their
+    own descriptions).
+
+    ปีงบประมาณ MUST carry its own "default" here, not just rely on the
+    card's own fiscal_year tag default -- once a dashboard parameter is
+    mapped to a tag, the dashboard's (possibly-empty) value entirely
+    replaces the tag's default rather than falling back to it, and the
+    trend card's SQL uses {{fiscal_year}} unbracketed (required), so an
+    unset dashboard filter broke the chart on first load (confirmed:
+    "missing required parameters: #{fiscal_year}"). รหัส 506 was
+    previously only a plain template-tag widget on the standalone
+    question -- Metabase does not surface an unmapped SQL template tag as
+    a widget on a dashboard card at all, so it silently disappeared when
+    the card was placed on this dashboard; mapping it here is what
+    restores it."""
     fy_param_id = str(uuid.uuid4())
+    label_param_id = str(uuid.uuid4())
     fy_name = "ปีงบประมาณ"
+    label_name = "รหัส 506"
     trend_card_id = card_ids_by_name["แนวโน้มรายสัปดาห์แยกตามรหัส 506"]
 
     dashboard = api("GET", f"/api/dashboard/{dashboard_id}", session=session)
@@ -1529,10 +1544,16 @@ def wire_disease_surveillance_filters(session: str, dashboard_id: int, card_ids_
             "row": dc["row"], "col": dc["col"], "size_x": dc["size_x"], "size_y": dc["size_y"],
         }
         if dc["card_id"] == trend_card_id:
-            entry["parameter_mappings"] = [{
-                "parameter_id": fy_param_id, "card_id": dc["card_id"],
-                "target": ["variable", ["template-tag", "fiscal_year"]],
-            }]
+            entry["parameter_mappings"] = [
+                {
+                    "parameter_id": fy_param_id, "card_id": dc["card_id"],
+                    "target": ["variable", ["template-tag", "fiscal_year"]],
+                },
+                {
+                    "parameter_id": label_param_id, "card_id": dc["card_id"],
+                    "target": ["dimension", ["template-tag", "disease_label"], {"stage-number": 0}],
+                },
+            ]
         new_dashcards.append(entry)
 
     api(
@@ -1540,16 +1561,22 @@ def wire_disease_surveillance_filters(session: str, dashboard_id: int, card_ids_
         {
             "dashcards": new_dashcards,
             "tabs": [{"id": t["id"], "name": t["name"], "dashboard_id": dashboard_id} for t in dashboard["tabs"]],
-            "parameters": [{
-                "id": fy_param_id, "name": fy_name, "slug": urllib.parse.quote(fy_name.strip().lower()),
-                "type": "string/=", "sectionId": "string",
-                "values_source_type": "static-list",
-                "values_source_config": {"values": OPD_FISCAL_YEARS},
-            }],
+            "parameters": [
+                {
+                    "id": fy_param_id, "name": fy_name, "slug": urllib.parse.quote(fy_name.strip().lower()),
+                    "type": "string/=", "sectionId": "string", "default": "2570",
+                    "values_source_type": "static-list",
+                    "values_source_config": {"values": OPD_FISCAL_YEARS},
+                },
+                {
+                    "id": label_param_id, "name": label_name, "slug": urllib.parse.quote(label_name.strip().lower()),
+                    "type": "string/=", "sectionId": "string",
+                },
+            ],
         },
         session=session,
     )
-    log(f"wired disease-surveillance ปีงบประมาณ filter on dashboard {dashboard_id}")
+    log(f"wired disease-surveillance ปีงบประมาณ + รหัส 506 filters on dashboard {dashboard_id}")
 
 
 def wire_opd_filters(session: str, dashboard_id: int, card_ids_by_name: dict[str, int]) -> None:
