@@ -65,6 +65,21 @@ no-network-connection-ever, and no-pepper/keyring-code-anywhere.
 See [build_windows.ps1](build_windows.ps1) and
 [docs/IT_GUIDE.md](docs/IT_GUIDE.md).
 
+## Keeping mock data out of production
+
+`mock_data/`'s scripts generate and upload fictional hospital data --
+useful for local dev/demos, but it must never reach a machine holding
+real patient data. Two layers enforce this:
+
+- `data_platform/.env`'s `ENVIRONMENT` setting: every mock-data script
+  (`generate_mock_data.py`, `process_and_upload_all.py`,
+  `process_and_upload_batch.py`) hard-refuses to run at all when it's
+  `production` (see `mock_data/_env_guard.py`).
+- [package_for_production.ps1](package_for_production.ps1): builds a
+  deployable archive via `git archive` with `mock_data/` excluded
+  entirely, not just blocked at runtime. Use this (not a manual
+  copy/zip) when packaging this repo for a production machine.
+
 ## Design notes worth knowing before touching the code
 
 - **No pepper, anywhere, on purpose.** See SECURITY.md A4. Do not add one

@@ -40,6 +40,10 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from pathlib import Path
 
+from _env_guard import require_dev_environment
+
+require_dev_environment("generate_mock_data.py")
+
 random.seed(20260701)  # reproducible -- same output every run
 
 OUT_DIR = Path(__file__).resolve().parent

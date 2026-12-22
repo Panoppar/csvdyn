@@ -10,6 +10,10 @@ from pathlib import Path
 
 import requests
 
+from _env_guard import require_dev_environment
+
+require_dev_environment("process_and_upload_all.py")
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
