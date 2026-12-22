@@ -10,7 +10,11 @@ capture is "Dashboard OPD" (a tabbed dashboard; see DASHBOARDS) and
 remain as orphaned-but-still-live cards (not on any dashboard) because
 the person's instruction to prune cards was scoped to ones living
 outside the "Cards" collection, not to every unused card -- see the
-"Orphaned since..." comment in QUESTIONS.
+"Orphaned since..." comment in QUESTIONS. Every question this script
+creates is filed into a top-level "Cards" collection (see
+ensure_cards_collection) rather than root, matching a later org-wide
+reshuffle the person did by hand in the GUI, moving every existing
+card there.
 
 A fourth dashboard shown in the original reference ("Fund Transfer /
 claim data") was never built: no file type or gold table in this
@@ -212,6 +216,32 @@ def delete_all_existing_content(session: str) -> None:
     for dash in dashboards:
         api("DELETE", f"/api/dashboard/{dash['id']}", session=session)
     log(f"deleted {len(dashboards)} existing dashboard(s)")
+
+
+_cards_collection_id_cache: int | None = None
+
+
+def ensure_cards_collection(session: str) -> int:
+    """All questions this script creates live in a top-level "Cards"
+    collection (not root), matching an org-wide reshuffle the person did
+    by hand in the GUI after this script had already been creating
+    cards at root -- mirrored back here so a rebuild doesn't scatter
+    everything back to root and undo that. Looked up by name/location at
+    runtime rather than hardcoded, same reasoning as get_field_id: the
+    collection's numeric id isn't stable across machines/rebuilds.
+    """
+    global _cards_collection_id_cache
+    if _cards_collection_id_cache is not None:
+        return _cards_collection_id_cache
+    collections = api("GET", "/api/collection", session=session)
+    for c in collections:
+        if c.get("name") == "Cards" and c.get("location") == "/" and not c.get("personal_owner_id"):
+            _cards_collection_id_cache = c["id"]
+            return c["id"]
+    created = api("POST", "/api/collection", {"name": "Cards", "color": "#509EE3"}, session=session)
+    _cards_collection_id_cache = created["id"]
+    log("created collection: Cards")
+    return created["id"]
 
 
 def _generate_password() -> str:
@@ -543,7 +573,7 @@ def create_question(
         "dataset_query": {"type": "native", "native": native, "database": db_id},
         "display": display,
         "visualization_settings": VIZ_SETTINGS.get(name, {}),
-        "collection_id": None,
+        "collection_id": ensure_cards_collection(session),
     }
     if parameters:
         payload["parameters"] = parameters
