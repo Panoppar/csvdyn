@@ -1,912 +1,15 @@
 ชื่อยา,รหัสยา,จำนวน,หน่วย,มูลค่า,ต้นทุน,service point,payor plan,agreement plan
-Cetirizine 10mg,D0007,35,เม็ด,63.0,40.37,OPD-DERM,นักศึกษา (สปสช.),UC-Standard
-Amlodipine 5mg,D0005,2,เม็ด,3.0,1.27,OPD-OBGYN,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
-Enalapril 5mg,D0012,38,เม็ด,60.8,31.03,OPD-SURG,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,CSMBS-Standard
-Vitamin B Complex,D0015,20,เม็ด,16.0,9.37,OPD-PED,สิทธิข้าราชการ,Cash
-Metformin 500mg,D0004,19,เม็ด,22.8,15.74,OPD-EYE,สิทธิข้าราชการ,CSMBS-Standard
-Oral Rehydration Salt,D0008,13,ซอง,65.0,34.43,ER,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,SSS-Standard
-Omeprazole 20mg,D0003,56,แคปซูล,168.0,92.41,ER,ชำระเงินเอง,Private-A
-Vitamin B Complex,D0015,31,เม็ด,24.8,13.01,OPD-ENT,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
-Cetirizine 10mg,D0007,2,เม็ด,3.6,1.98,OPD-MED,สิทธิสังคมสงเคราะห์,CSMBS-Standard
-Loratadine 10mg,D0011,53,เม็ด,116.6,65.21,OPD-EYE,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
-Amlodipine 5mg,D0005,16,เม็ด,24.0,10.04,OPD-MED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",CSMBS-Standard
-Normal Saline 0.9% 1000mL,D0010,2,ถุง,90.0,38.0,ER,นักศึกษา (สวัสดิการ สจล.),Cash
-Ibuprofen 400mg,D0009,44,เม็ด,57.2,35.45,ER,ประชาชน (สปสช.),SSS-Standard
-Ibuprofen 400mg,D0009,58,เม็ด,75.4,34.05,OPD-DERM,ชำระเงินเอง,UC-Standard
-Amoxicillin 500mg,D0002,22,แคปซูล,55.0,36.61,OPD-SURG,ประชาชน (สปสช.),UC-Standard
-Salbutamol Inhaler,D0014,1,หลอด,120.0,57.75,OPD-EYE,สิทธิข้าราชการ กทม.,SSS-Standard
-Vitamin B Complex,D0015,2,เม็ด,1.6,0.94,OPD-EYE,ชำระเงินเอง,UC-Standard
-Amoxicillin 500mg,D0002,51,แคปซูล,127.5,73.62,OPD-ENT,ชำระเงินเอง,UC-Standard
-Enalapril 5mg,D0012,31,เม็ด,49.6,20.52,OPD-ENT,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),UC-Standard
-Oral Rehydration Salt,D0008,45,ซอง,225.0,144.99,OPD-ENT,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
-Salbutamol Inhaler,D0014,42,หลอด,5040.0,3256.02,ER,ชำระเงินเอง,Cash
-Salbutamol Inhaler,D0014,18,หลอด,2160.0,1024.4,OPD-DERM,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,SSS-Standard
-Loratadine 10mg,D0011,54,เม็ด,118.8,67.9,ER,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,SSS-Standard
-Normal Saline 0.9% 1000mL,D0010,4,ถุง,180.0,81.4,OPD-ORTHO,ประชาชน (สปสช.),UC-Standard
-Loratadine 10mg,D0011,21,เม็ด,46.2,23.54,ER,ประชาชน (สปสช.),Cash
-Loratadine 10mg,D0011,42,เม็ด,92.4,38.86,OPD-DERM,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,CSMBS-Standard
-Paracetamol 500mg,D0001,16,เม็ด,16.0,8.72,OPD-EYE,ประชาชน (สปสช.),UC-Standard
-Omeprazole 20mg,D0003,44,แคปซูล,132.0,60.68,ER,สิทธิข้าราชการ,UC-Standard
-Oral Rehydration Salt,D0008,12,ซอง,60.0,39.35,OPD-ORTHO,ประชาชน (สปสช.),CSMBS-Standard
-Normal Saline 0.9% 1000mL,D0010,8,ถุง,360.0,146.57,OPD-DERM,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
-Metformin 500mg,D0004,30,เม็ด,36.0,21.18,OPD-DERM,ประชาชน (สปสช.),UC-Standard
-Amoxicillin 500mg,D0002,59,แคปซูล,147.5,62.29,OPD-ORTHO,ชำระเงินเอง,Private-A
-Omeprazole 20mg,D0003,14,แคปซูล,42.0,21.53,OPD-ENT,ประชาชน (สปสช.),UC-Standard
-Paracetamol 500mg,D0001,33,เม็ด,33.0,22.65,OPD-ORTHO,ประชาชน (สปสช.),UC-Standard
-Dexamethasone 0.5mg,D0013,46,เม็ด,50.6,24.71,OPD-SURG,บุคลากร (สปสช.),UC-Standard
-Omeprazole 20mg,D0003,3,แคปซูล,9.0,4.29,OPD-ORTHO,ประชาชน (สปสช.),UC-Standard
-Normal Saline 0.9% 1000mL,D0010,56,ถุง,2520.0,1696.99,OPD-DERM,ประชาชน (สปสช.),UC-Standard
-Paracetamol 500mg,D0001,13,เม็ด,13.0,5.84,OPD-SURG,ชำระเงินเอง,UC-Standard
-Oral Rehydration Salt,D0008,1,ซอง,5.0,2.96,OPD-MED,นักศึกษา (สวัสดิการ สจล.),UC-Standard
-Normal Saline 0.9% 1000mL,D0010,60,ถุง,2700.0,1497.81,OPD-ORTHO,ชำระเงินเอง,Private-B
-Enalapril 5mg,D0012,1,เม็ด,1.6,1.06,OPD-OBGYN,ชำระเงินเอง,CSMBS-Standard
-Normal Saline 0.9% 1000mL,D0010,27,ถุง,1215.0,562.07,OPD-DERM,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
-Cetirizine 10mg,D0007,41,เม็ด,73.8,49.18,OPD-ORTHO,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",Private-A
-Paracetamol 500mg,D0001,38,เม็ด,38.0,25.63,ER,ประชาชน (สปสช.),UC-Standard
-Enalapril 5mg,D0012,17,เม็ด,27.2,15.37,OPD-EYE,สิทธิข้าราชการ,UC-Standard
-Amlodipine 5mg,D0005,12,เม็ด,18.0,9.53,OPD-PED,นักศึกษา (สวัสดิการ สจล.),CSMBS-Standard
-Metformin 500mg,D0004,49,เม็ด,58.8,40.75,OPD-ENT,บุคลากร (สปสช.),UC-Standard
-Amlodipine 5mg,D0005,45,เม็ด,67.5,30.5,OPD-DERM,สิทธิข้าราชการ กทม.,UC-Standard
-Cetirizine 10mg,D0007,49,เม็ด,88.2,54.66,OPD-OBGYN,ประชาชน (สปสช.),CSMBS-Standard
-Metformin 500mg,D0004,28,เม็ด,33.6,21.85,ER,ประชาชน (สปสช.),UC-Standard
-Amlodipine 5mg,D0005,56,เม็ด,84.0,44.29,OPD-ORTHO,ประชาชน (สปสช.),UC-Standard
-Vitamin B Complex,D0015,30,เม็ด,24.0,14.6,OPD-OBGYN,สิทธิข้าราชการ,CSMBS-Standard
-Enalapril 5mg,D0012,38,เม็ด,60.8,40.27,OPD-DERM,ชำระเงินเอง,CSMBS-Standard
-Vitamin B Complex,D0015,37,เม็ด,29.6,15.8,OPD-MED,นักศึกษา (สวัสดิการ สจล.),SSS-Standard
-Salbutamol Inhaler,D0014,32,หลอด,3840.0,1898.1,OPD-MED,ประชาชน (สปสช.),UC-Standard
-Omeprazole 20mg,D0003,55,แคปซูล,165.0,111.88,OPD-PED,ชำระเงินเอง,CSMBS-Standard
-Ibuprofen 400mg,D0009,19,เม็ด,24.7,10.6,OPD-ORTHO,VIP/ผู้มีอุปการะคุณ,SSS-Standard
-Loratadine 10mg,D0011,16,เม็ด,35.2,19.94,OPD-PED,ประชาชน (สปสช.),UC-Standard
-Oral Rehydration Salt,D0008,55,ซอง,275.0,161.05,ER,ประชาชน (สปสช.),Cash
-Paracetamol 500mg,D0001,47,เม็ด,47.0,24.32,OPD-OBGYN,ชำระเงินเอง,UC-Standard
-Normal Saline 0.9% 1000mL,D0010,16,ถุง,720.0,348.46,ER,VIP/ผู้มีอุปการะคุณ,Private-B
-Oral Rehydration Salt,D0008,36,ซอง,180.0,118.12,OPD-EYE,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),Private-A
-Ibuprofen 400mg,D0009,40,เม็ด,52.0,26.43,OPD-MED,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),CSMBS-Standard
-Cetirizine 10mg,D0007,31,เม็ด,55.8,24.55,OPD-PED,บุคลากร (สปสช.),UC-Standard
-Oral Rehydration Salt,D0008,16,ซอง,80.0,37.16,OPD-MED,ประชาชน (สปสช.),SSS-Standard
-Omeprazole 20mg,D0003,43,แคปซูล,129.0,69.0,OPD-PED,บุคลากร (สปสช.),UC-Standard
-Metformin 500mg,D0004,53,เม็ด,63.6,36.06,OPD-MED,นักศึกษา (สปสช.),Private-A
-Normal Saline 0.9% 1000mL,D0010,22,ถุง,990.0,569.65,OPD-SURG,ประชาชน (สปสช.),UC-Standard
-Paracetamol 500mg,D0001,45,เม็ด,45.0,31.45,OPD-EYE,บุคคลผู้พิการ,Private-B
-Normal Saline 0.9% 1000mL,D0010,19,ถุง,855.0,481.02,OPD-ENT,นักศึกษา (สวัสดิการ สจล.),CSMBS-Standard
-Salbutamol Inhaler,D0014,39,หลอด,4680.0,3200.64,OPD-ORTHO,ประชาชน (สปสช.),Cash
-Metformin 500mg,D0004,13,เม็ด,15.6,7.69,OPD-MED,สิทธิสังคมสงเคราะห์,UC-Standard
-Vitamin B Complex,D0015,13,เม็ด,10.4,5.09,OPD-EYE,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,CSMBS-Standard
-Cetirizine 10mg,D0007,16,เม็ด,28.8,15.87,OPD-MED,VIP/ผู้มีอุปการะคุณ,UC-Standard
-Metformin 500mg,D0004,7,เม็ด,8.4,3.82,ER,ชำระเงินเอง,Private-B
-Ibuprofen 400mg,D0009,30,เม็ด,39.0,21.64,OPD-ORTHO,ประชาชน (สปสช.),SSS-Standard
-Amoxicillin 500mg,D0002,3,แคปซูล,7.5,3.58,OPD-MED,นักศึกษา (สปสช.),SSS-Standard
-Simvastatin 20mg,D0006,34,เม็ด,68.0,28.59,OPD-ENT,ประชาชน (สปสช.),CSMBS-Standard
-Cetirizine 10mg,D0007,49,เม็ด,88.2,45.05,OPD-MED,ชำระเงินเอง,SSS-Standard
-Omeprazole 20mg,D0003,6,แคปซูล,18.0,9.63,OPD-DERM,ค่าใช้จ่ายของแผนก,CSMBS-Standard
-Paracetamol 500mg,D0001,58,เม็ด,58.0,25.27,ER,ประชาชน (สปสช.),UC-Standard
-Cetirizine 10mg,D0007,41,เม็ด,73.8,42.65,ER,ประชาชน (สปสช.),UC-Standard
-Cetirizine 10mg,D0007,56,เม็ด,100.8,62.51,OPD-OBGYN,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,CSMBS-Standard
-Normal Saline 0.9% 1000mL,D0010,12,ถุง,540.0,270.27,OPD-ENT,สิทธิข้าราชการ,SSS-Standard
-Metformin 500mg,D0004,26,เม็ด,31.2,13.21,OPD-ENT,ชำระเงินเอง,Private-A
-Amoxicillin 500mg,D0002,44,แคปซูล,110.0,46.53,OPD-MED,ประชาชน (สปสช.),Cash
-Cetirizine 10mg,D0007,42,เม็ด,75.6,46.78,ER,ประชาชน (สปสช.),CSMBS-Standard
-Dexamethasone 0.5mg,D0013,43,เม็ด,47.3,27.88,OPD-DERM,สิทธิข้าราชการ,UC-Standard
-Metformin 500mg,D0004,14,เม็ด,16.8,9.41,ER,ชำระเงินเอง,UC-Standard
-Loratadine 10mg,D0011,24,เม็ด,52.8,22.28,OPD-MED,ชำระเงินเอง,UC-Standard
-Cetirizine 10mg,D0007,50,เม็ด,90.0,41.63,ER,VIP/ผู้มีอุปการะคุณ,SSS-Standard
-Paracetamol 500mg,D0001,52,เม็ด,52.0,28.47,OPD-PED,ชำระเงินเอง,Cash
-Loratadine 10mg,D0011,37,เม็ด,81.4,35.09,OPD-EYE,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),UC-Standard
-Omeprazole 20mg,D0003,27,แคปซูล,81.0,48.77,OPD-ENT,ชำระเงินเอง,UC-Standard
-Dexamethasone 0.5mg,D0013,46,เม็ด,50.6,28.69,OPD-ENT,ประชาชน (สปสช.),UC-Standard
-Enalapril 5mg,D0012,29,เม็ด,46.4,25.15,ER,ชำระเงินเอง,SSS-Standard
-Oral Rehydration Salt,D0008,35,ซอง,175.0,73.85,OPD-ENT,สิทธิข้าราชการ,UC-Standard
-Vitamin B Complex,D0015,20,เม็ด,16.0,6.96,OPD-MED,ชำระเงินเอง,SSS-Standard
-Omeprazole 20mg,D0003,41,แคปซูล,123.0,58.28,OPD-SURG,ชำระเงินเอง,UC-Standard
-Salbutamol Inhaler,D0014,3,หลอด,360.0,159.28,OPD-ORTHO,สิทธิข้าราชการ กทม.,UC-Standard
-Cetirizine 10mg,D0007,29,เม็ด,52.2,28.76,OPD-SURG,ต้นสังกัด,UC-Standard
-Ibuprofen 400mg,D0009,60,เม็ด,78.0,48.42,OPD-SURG,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,Private-A
-Omeprazole 20mg,D0003,20,แคปซูล,60.0,26.14,OPD-PED,สิทธิข้าราชการ,CSMBS-Standard
-Amoxicillin 500mg,D0002,42,แคปซูล,105.0,57.49,OPD-OBGYN,ประชาชน (สปสช.),SSS-Standard
-Omeprazole 20mg,D0003,60,แคปซูล,180.0,114.56,OPD-ENT,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",CSMBS-Standard
-Ibuprofen 400mg,D0009,60,เม็ด,78.0,41.77,OPD-PED,บุคลากร (สวัสดิการ สจล.),Private-A
-Simvastatin 20mg,D0006,43,เม็ด,86.0,41.19,OPD-ENT,ประชาชน (สปสช.),UC-Standard
-Cetirizine 10mg,D0007,16,เม็ด,28.8,14.51,OPD-OBGYN,ประชาชน (สปสช.),UC-Standard
-Simvastatin 20mg,D0006,42,เม็ด,84.0,58.46,OPD-ENT,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
-Ibuprofen 400mg,D0009,25,เม็ด,32.5,16.95,OPD-DERM,สิทธิข้าราชการ,CSMBS-Standard
-Cetirizine 10mg,D0007,21,เม็ด,37.8,22.6,OPD-ORTHO,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,CSMBS-Standard
-Amoxicillin 500mg,D0002,44,แคปซูล,110.0,67.88,OPD-SURG,ชำระเงินเอง,UC-Standard
-Ibuprofen 400mg,D0009,39,เม็ด,50.7,31.32,OPD-OBGYN,ประชาชน (สปสช.),Private-A
-Vitamin B Complex,D0015,9,เม็ด,7.2,2.99,OPD-PED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
-Cetirizine 10mg,D0007,36,เม็ด,64.8,35.71,OPD-PED,ประชาชน (สปสช.),UC-Standard
-Dexamethasone 0.5mg,D0013,25,เม็ด,27.5,17.05,OPD-EYE,สิทธิข้าราชการ,SSS-Standard
-Normal Saline 0.9% 1000mL,D0010,11,ถุง,495.0,248.12,OPD-OBGYN,สิทธิข้าราชการ กทม.,CSMBS-Standard
-Simvastatin 20mg,D0006,31,เม็ด,62.0,39.39,OPD-EYE,ชำระเงินเอง,SSS-Standard
-Amlodipine 5mg,D0005,40,เม็ด,60.0,24.29,OPD-PED,สิทธิข้าราชการ,UC-Standard
-Metformin 500mg,D0004,8,เม็ด,9.6,5.01,OPD-EYE,สิทธิข้าราชการ,SSS-Standard
-Dexamethasone 0.5mg,D0013,5,เม็ด,5.5,2.79,OPD-MED,ประชาชน (สปสช.),Private-A
-Omeprazole 20mg,D0003,41,แคปซูล,123.0,73.98,OPD-ENT,บุคลากร (สวัสดิการ สจล.),UC-Standard
-Ibuprofen 400mg,D0009,16,เม็ด,20.8,10.16,OPD-EYE,ชำระเงินเอง,Private-B
-Ibuprofen 400mg,D0009,21,เม็ด,27.3,11.05,OPD-ENT,ชำระเงินเอง,Cash
-Amoxicillin 500mg,D0002,14,แคปซูล,35.0,18.5,OPD-SURG,บุคลากร (สวัสดิการ สจล.),UC-Standard
-Oral Rehydration Salt,D0008,52,ซอง,260.0,141.7,ER,สิทธิข้าราชการ,UC-Standard
-Normal Saline 0.9% 1000mL,D0010,14,ถุง,630.0,407.14,OPD-ORTHO,สิทธิข้าราชการ,CSMBS-Standard
-Oral Rehydration Salt,D0008,22,ซอง,110.0,73.95,OPD-PED,สิทธิข้าราชการ,UC-Standard
-Amoxicillin 500mg,D0002,53,แคปซูล,132.5,57.7,OPD-MED,ประชาชน (สปสช.),CSMBS-Standard
-Normal Saline 0.9% 1000mL,D0010,24,ถุง,1080.0,642.17,OPD-SURG,VIP/ผู้มีอุปการะคุณ,SSS-Standard
-Vitamin B Complex,D0015,38,เม็ด,30.4,15.15,OPD-PED,ประชาชน (สปสช.),Private-B
-Ibuprofen 400mg,D0009,59,เม็ด,76.7,35.35,OPD-EYE,ประชาชน (สปสช.),CSMBS-Standard
-Amoxicillin 500mg,D0002,36,แคปซูล,90.0,40.81,OPD-PED,ประชาชน (สปสช.),Private-B
-Amoxicillin 500mg,D0002,9,แคปซูล,22.5,11.58,OPD-ORTHO,สิทธิข้าราชการ,Cash
-Enalapril 5mg,D0012,7,เม็ด,11.2,6.67,OPD-ENT,ประชาชน (สปสช.),Cash
-Amlodipine 5mg,D0005,18,เม็ด,27.0,18.87,OPD-ENT,ประชาชน (สปสช.),UC-Standard
-Enalapril 5mg,D0012,29,เม็ด,46.4,23.19,OPD-ORTHO,ประชาชน (สปสช.),Cash
-Vitamin B Complex,D0015,37,เม็ด,29.6,13.05,OPD-SURG,นักศึกษา (สวัสดิการ สจล.),Private-B
-Normal Saline 0.9% 1000mL,D0010,40,ถุง,1800.0,1213.14,OPD-PED,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
-Loratadine 10mg,D0011,2,เม็ด,4.4,2.83,ER,ชำระเงินเอง,SSS-Standard
-Amlodipine 5mg,D0005,27,เม็ด,40.5,21.14,OPD-OBGYN,VIP/ผู้มีอุปการะคุณ,Private-B
-Ibuprofen 400mg,D0009,53,เม็ด,68.9,29.11,OPD-EYE,ต้นสังกัด,UC-Standard
-Paracetamol 500mg,D0001,10,เม็ด,10.0,6.03,OPD-PED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",Cash
-Enalapril 5mg,D0012,51,เม็ด,81.6,39.78,OPD-ORTHO,ประชาชน (สปสช.),UC-Standard
-Dexamethasone 0.5mg,D0013,13,เม็ด,14.3,6.02,OPD-MED,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,Private-A
-Ibuprofen 400mg,D0009,53,เม็ด,68.9,34.47,OPD-SURG,ชำระเงินเอง,CSMBS-Standard
-Metformin 500mg,D0004,35,เม็ด,42.0,23.12,ER,สิทธิข้าราชการ,UC-Standard
-Oral Rehydration Salt,D0008,1,ซอง,5.0,3.16,OPD-MED,นักศึกษา (สปสช.),UC-Standard
-Vitamin B Complex,D0015,41,เม็ด,32.8,21.41,OPD-EYE,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),UC-Standard
-Paracetamol 500mg,D0001,25,เม็ด,25.0,11.98,OPD-MED,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
-Enalapril 5mg,D0012,53,เม็ด,84.8,36.86,OPD-ENT,ชำระเงินเอง,UC-Standard
-Omeprazole 20mg,D0003,56,แคปซูล,168.0,93.51,OPD-EYE,บุคลากร (สปสช.),UC-Standard
-Oral Rehydration Salt,D0008,29,ซอง,145.0,83.29,OPD-OBGYN,VIP/ผู้มีอุปการะคุณ,SSS-Standard
-Paracetamol 500mg,D0001,37,เม็ด,37.0,20.76,OPD-MED,ประชาชน (สปสช.),Cash
-Simvastatin 20mg,D0006,39,เม็ด,78.0,48.24,ER,ประชาชน (สปสช.),UC-Standard
-Dexamethasone 0.5mg,D0013,18,เม็ด,19.8,8.84,OPD-OBGYN,ประชาชน (สปสช.),Cash
-Oral Rehydration Salt,D0008,49,ซอง,245.0,160.75,OPD-ORTHO,ชำระเงินเอง,Cash
-Oral Rehydration Salt,D0008,19,ซอง,95.0,49.92,OPD-EYE,ประชาชน (สปสช.),CSMBS-Standard
-Metformin 500mg,D0004,56,เม็ด,67.2,46.77,OPD-DERM,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,CSMBS-Standard
-Amoxicillin 500mg,D0002,15,แคปซูล,37.5,25.5,OPD-DERM,สิทธิข้าราชการ,UC-Standard
-Salbutamol Inhaler,D0014,20,หลอด,2400.0,1287.16,OPD-DERM,สิทธิข้าราชการ,UC-Standard
-Vitamin B Complex,D0015,34,เม็ด,27.2,17.76,ER,นักศึกษา (สปสช.),Cash
-Simvastatin 20mg,D0006,16,เม็ด,32.0,20.79,OPD-MED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
-Cetirizine 10mg,D0007,53,เม็ด,95.4,64.05,ER,ชำระเงินเอง,SSS-Standard
-Amlodipine 5mg,D0005,47,เม็ด,70.5,31.68,ER,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",SSS-Standard
-Oral Rehydration Salt,D0008,17,ซอง,85.0,55.3,OPD-ENT,ประชาชน (สปสช.),UC-Standard
-Metformin 500mg,D0004,14,เม็ด,16.8,8.34,OPD-MED,ชำระเงินเอง,UC-Standard
-Amoxicillin 500mg,D0002,28,แคปซูล,70.0,45.92,ER,สิทธิข้าราชการ กทม.,SSS-Standard
-Paracetamol 500mg,D0001,23,เม็ด,23.0,12.36,OPD-EYE,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
-Ibuprofen 400mg,D0009,14,เม็ด,18.2,7.36,OPD-PED,ประชาชน (สปสช.),CSMBS-Standard
-Simvastatin 20mg,D0006,25,เม็ด,50.0,27.21,OPD-DERM,สิทธิข้าราชการ,Private-B
-Normal Saline 0.9% 1000mL,D0010,31,ถุง,1395.0,765.69,OPD-SURG,สิทธิข้าราชการ กทม.,SSS-Standard
-Oral Rehydration Salt,D0008,14,ซอง,70.0,30.44,OPD-OBGYN,ชำระเงินเอง,CSMBS-Standard
-Simvastatin 20mg,D0006,6,เม็ด,12.0,6.8,OPD-SURG,บุคลากร (สปสช.),SSS-Standard
-Oral Rehydration Salt,D0008,27,ซอง,135.0,76.12,OPD-DERM,ประชาชน (สปสช.),UC-Standard
-Amlodipine 5mg,D0005,33,เม็ด,49.5,30.54,OPD-MED,ประชาชน (สปสช.),UC-Standard
-Omeprazole 20mg,D0003,26,แคปซูล,78.0,48.7,OPD-MED,ชำระเงินเอง,UC-Standard
-Paracetamol 500mg,D0001,39,เม็ด,39.0,25.51,OPD-DERM,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",CSMBS-Standard
-Dexamethasone 0.5mg,D0013,58,เม็ด,63.8,28.52,OPD-EYE,VIP/ผู้มีอุปการะคุณ,SSS-Standard
-Amlodipine 5mg,D0005,54,เม็ด,81.0,53.84,OPD-PED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",SSS-Standard
-Paracetamol 500mg,D0001,39,เม็ด,39.0,26.33,OPD-ENT,บุคลากร (สวัสดิการ สจล.),SSS-Standard
-Cetirizine 10mg,D0007,29,เม็ด,52.2,26.96,OPD-SURG,สิทธิสังคมสงเคราะห์,CSMBS-Standard
-Enalapril 5mg,D0012,6,เม็ด,9.6,5.73,OPD-ENT,ค่าใช้จ่ายของแผนก,UC-Standard
-Ibuprofen 400mg,D0009,1,เม็ด,1.3,0.67,OPD-OBGYN,ประชาชน (สปสช.),Private-A
-Amlodipine 5mg,D0005,26,เม็ด,39.0,25.15,OPD-ORTHO,ชำระเงินเอง,SSS-Standard
-Paracetamol 500mg,D0001,55,เม็ด,55.0,29.32,ER,สิทธิข้าราชการ,UC-Standard
-Amoxicillin 500mg,D0002,58,แคปซูล,145.0,68.86,OPD-ENT,บุคลากร (สวัสดิการ สจล.),CSMBS-Standard
-Oral Rehydration Salt,D0008,58,ซอง,290.0,135.23,OPD-SURG,ชำระเงินเอง,UC-Standard
-Simvastatin 20mg,D0006,42,เม็ด,84.0,54.13,OPD-SURG,สิทธิข้าราชการ กทม.,UC-Standard
-Salbutamol Inhaler,D0014,8,หลอด,960.0,532.6,OPD-ORTHO,สิทธิข้าราชการ กทม.,UC-Standard
-Simvastatin 20mg,D0006,56,เม็ด,112.0,54.21,OPD-MED,ประชาชน (สปสช.),SSS-Standard
-Paracetamol 500mg,D0001,9,เม็ด,9.0,4.1,OPD-EYE,นักศึกษา (สวัสดิการ สจล.),Private-A
-Vitamin B Complex,D0015,9,เม็ด,7.2,3.14,OPD-PED,สิทธิข้าราชการ,Private-B
-Salbutamol Inhaler,D0014,32,หลอด,3840.0,1579.66,OPD-EYE,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,SSS-Standard
-Cetirizine 10mg,D0007,44,เม็ด,79.2,45.35,OPD-MED,สิทธิสังคมสงเคราะห์,SSS-Standard
-Dexamethasone 0.5mg,D0013,34,เม็ด,37.4,20.16,OPD-OBGYN,บุคคลผู้พิการ,Cash
-Amoxicillin 500mg,D0002,27,แคปซูล,67.5,37.96,OPD-ENT,ต้นสังกัด,UC-Standard
-Cetirizine 10mg,D0007,43,เม็ด,77.4,51.67,OPD-EYE,สิทธิข้าราชการ,UC-Standard
-Amoxicillin 500mg,D0002,7,แคปซูล,17.5,12.25,ER,สิทธิข้าราชการ,SSS-Standard
-Omeprazole 20mg,D0003,45,แคปซูล,135.0,70.61,OPD-ORTHO,สิทธิข้าราชการ,UC-Standard
-Omeprazole 20mg,D0003,50,แคปซูล,150.0,94.02,OPD-PED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",CSMBS-Standard
-Simvastatin 20mg,D0006,46,เม็ด,92.0,43.8,OPD-ORTHO,ประชาชน (สปสช.),CSMBS-Standard
-Normal Saline 0.9% 1000mL,D0010,53,ถุง,2385.0,1532.76,OPD-SURG,สิทธิข้าราชการ,CSMBS-Standard
-Dexamethasone 0.5mg,D0013,1,เม็ด,1.1,0.61,OPD-ENT,ประชาชน (สปสช.),UC-Standard
-Cetirizine 10mg,D0007,60,เม็ด,108.0,56.76,OPD-MED,ประชาชน (สปสช.),UC-Standard
-Cetirizine 10mg,D0007,25,เม็ด,45.0,28.95,OPD-OBGYN,นักศึกษา (สวัสดิการ สจล.),Private-B
-Salbutamol Inhaler,D0014,50,หลอด,6000.0,2620.42,OPD-SURG,บุคลากร (สวัสดิการ สจล.),UC-Standard
-Metformin 500mg,D0004,49,เม็ด,58.8,28.93,ER,บุคคลผู้พิการ,Private-B
-Dexamethasone 0.5mg,D0013,16,เม็ด,17.6,7.43,OPD-DERM,บุคลากร (สปสช.),Cash
-Enalapril 5mg,D0012,45,เม็ด,72.0,47.6,OPD-PED,ประชาชน (สปสช.),UC-Standard
-Simvastatin 20mg,D0006,2,เม็ด,4.0,1.68,OPD-DERM,นักศึกษา (สปสช.),SSS-Standard
-Cetirizine 10mg,D0007,58,เม็ด,104.4,58.27,ER,สิทธิข้าราชการ กทม.,UC-Standard
-Vitamin B Complex,D0015,38,เม็ด,30.4,15.84,OPD-PED,สิทธิข้าราชการ,Cash
-Amoxicillin 500mg,D0002,37,แคปซูล,92.5,41.46,OPD-SURG,บุคคลผู้พิการ,CSMBS-Standard
-Salbutamol Inhaler,D0014,11,หลอด,1320.0,602.12,OPD-ENT,ประชาชน (สปสช.),Private-A
-Salbutamol Inhaler,D0014,19,หลอด,2280.0,982.21,OPD-MED,สิทธิข้าราชการ กทม.,UC-Standard
-Ibuprofen 400mg,D0009,11,เม็ด,14.3,7.55,OPD-EYE,นักศึกษา (สวัสดิการ สจล.),UC-Standard
-Simvastatin 20mg,D0006,33,เม็ด,66.0,30.52,OPD-OBGYN,บุคลากร (สวัสดิการ สจล.),CSMBS-Standard
-Oral Rehydration Salt,D0008,57,ซอง,285.0,127.26,OPD-DERM,ประชาชน (สปสช.),SSS-Standard
-Vitamin B Complex,D0015,23,เม็ด,18.4,7.71,OPD-EYE,ประชาชน (สปสช.),SSS-Standard
-Oral Rehydration Salt,D0008,30,ซอง,150.0,81.06,OPD-PED,บุคลากร (สวัสดิการ สจล.),Private-B
-Amlodipine 5mg,D0005,56,เม็ด,84.0,48.86,OPD-ORTHO,บุคคลผู้พิการ,UC-Standard
-Oral Rehydration Salt,D0008,51,ซอง,255.0,127.55,OPD-SURG,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
-Enalapril 5mg,D0012,43,เม็ด,68.8,34.38,OPD-ENT,สิทธิข้าราชการ,UC-Standard
-Loratadine 10mg,D0011,18,เม็ด,39.6,21.68,OPD-DERM,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",SSS-Standard
-Omeprazole 20mg,D0003,54,แคปซูล,162.0,103.25,OPD-MED,ประชาชน (สปสช.),UC-Standard
-Paracetamol 500mg,D0001,60,เม็ด,60.0,35.57,OPD-EYE,ต้นสังกัด,UC-Standard
-Paracetamol 500mg,D0001,56,เม็ด,56.0,23.79,OPD-MED,นักศึกษา (สปสช.),UC-Standard
-Dexamethasone 0.5mg,D0013,54,เม็ด,59.4,26.6,OPD-EYE,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",SSS-Standard
-Normal Saline 0.9% 1000mL,D0010,5,ถุง,225.0,112.41,ER,สิทธิข้าราชการ,UC-Standard
-Normal Saline 0.9% 1000mL,D0010,31,ถุง,1395.0,812.15,OPD-ENT,สิทธิข้าราชการ,UC-Standard
-Salbutamol Inhaler,D0014,49,หลอด,5880.0,2484.15,OPD-MED,บุคลากร (สวัสดิการ สจล.),CSMBS-Standard
-Salbutamol Inhaler,D0014,24,หลอด,2880.0,1174.48,OPD-OBGYN,ประชาชน (สปสช.),SSS-Standard
-Paracetamol 500mg,D0001,55,เม็ด,55.0,30.0,OPD-OBGYN,ประชาชน (สปสช.),SSS-Standard
-Amlodipine 5mg,D0005,35,เม็ด,52.5,35.22,OPD-SURG,นักศึกษา (สวัสดิการ สจล.),UC-Standard
-Oral Rehydration Salt,D0008,48,ซอง,240.0,163.76,OPD-DERM,สิทธิสังคมสงเคราะห์,CSMBS-Standard
-Ibuprofen 400mg,D0009,9,เม็ด,11.7,5.99,OPD-EYE,ชำระเงินเอง,UC-Standard
-Simvastatin 20mg,D0006,18,เม็ด,36.0,23.32,OPD-PED,บุคลากร (สวัสดิการ สจล.),UC-Standard
-Omeprazole 20mg,D0003,25,แคปซูล,75.0,50.77,OPD-ENT,บุคลากร (สปสช.),Private-A
-Vitamin B Complex,D0015,18,เม็ด,14.4,7.87,OPD-DERM,VIP/ผู้มีอุปการะคุณ,UC-Standard
-Metformin 500mg,D0004,11,เม็ด,13.2,9.08,OPD-DERM,บุคลากร (สวัสดิการ สจล.),CSMBS-Standard
-Paracetamol 500mg,D0001,37,เม็ด,37.0,18.5,OPD-PED,ประชาชน (สปสช.),UC-Standard
-Metformin 500mg,D0004,20,เม็ด,24.0,14.5,OPD-MED,ประชาชน (สปสช.),UC-Standard
-Oral Rehydration Salt,D0008,50,ซอง,250.0,165.78,OPD-DERM,ชำระเงินเอง,Private-A
-Loratadine 10mg,D0011,33,เม็ด,72.6,44.49,ER,ประชาชน (สปสช.),UC-Standard
-Dexamethasone 0.5mg,D0013,1,เม็ด,1.1,0.64,OPD-ORTHO,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),UC-Standard
-Enalapril 5mg,D0012,42,เม็ด,67.2,46.42,OPD-ORTHO,ชำระเงินเอง,UC-Standard
-Salbutamol Inhaler,D0014,11,หลอด,1320.0,531.98,OPD-DERM,บุคลากร (สวัสดิการ สจล.),UC-Standard
-Ibuprofen 400mg,D0009,4,เม็ด,5.2,2.5,OPD-EYE,ชำระเงินเอง,UC-Standard
-Dexamethasone 0.5mg,D0013,49,เม็ด,53.9,22.08,OPD-PED,ประชาชน (สปสช.),CSMBS-Standard
-Omeprazole 20mg,D0003,42,แคปซูล,126.0,82.61,OPD-ENT,สิทธิข้าราชการ กทม.,UC-Standard
-Salbutamol Inhaler,D0014,47,หลอด,5640.0,3477.46,ER,ประชาชน (สปสช.),SSS-Standard
-Enalapril 5mg,D0012,43,เม็ด,68.8,28.1,OPD-EYE,VIP/ผู้มีอุปการะคุณ,Cash
-Simvastatin 20mg,D0006,17,เม็ด,34.0,20.88,OPD-PED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
-Enalapril 5mg,D0012,20,เม็ด,32.0,17.51,OPD-ORTHO,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,Cash
-Loratadine 10mg,D0011,45,เม็ด,99.0,57.55,OPD-DERM,สิทธิสังคมสงเคราะห์,CSMBS-Standard
-Simvastatin 20mg,D0006,40,เม็ด,80.0,42.25,OPD-OBGYN,VIP/ผู้มีอุปการะคุณ,UC-Standard
-Amoxicillin 500mg,D0002,2,แคปซูล,5.0,2.09,OPD-OBGYN,ประชาชน (สปสช.),Private-A
-Omeprazole 20mg,D0003,56,แคปซูล,168.0,114.15,OPD-SURG,ประชาชน (สปสช.),Cash
-Normal Saline 0.9% 1000mL,D0010,34,ถุง,1530.0,1020.53,ER,ค่าใช้จ่ายของแผนก,Cash
-Dexamethasone 0.5mg,D0013,42,เม็ด,46.2,24.23,OPD-ENT,ชำระเงินเอง,UC-Standard
-Loratadine 10mg,D0011,14,เม็ด,30.8,15.45,OPD-ENT,บุคลากร (สปสช.),CSMBS-Standard
-Paracetamol 500mg,D0001,4,เม็ด,4.0,2.66,ER,นักศึกษา (สปสช.),SSS-Standard
-Enalapril 5mg,D0012,14,เม็ด,22.4,9.16,OPD-ORTHO,สิทธิสังคมสงเคราะห์,Private-A
-Amoxicillin 500mg,D0002,37,แคปซูล,92.5,43.62,ER,สิทธิข้าราชการ,UC-Standard
-Amlodipine 5mg,D0005,27,เม็ด,40.5,20.13,OPD-ORTHO,นักศึกษา (สปสช.),UC-Standard
-Dexamethasone 0.5mg,D0013,50,เม็ด,55.0,26.76,ER,นักศึกษา (สวัสดิการ สจล.),Private-A
-Omeprazole 20mg,D0003,32,แคปซูล,96.0,48.99,OPD-ORTHO,สิทธิข้าราชการ กทม.,Cash
-Vitamin B Complex,D0015,52,เม็ด,41.6,21.53,OPD-OBGYN,ชำระเงินเอง,Cash
-Ibuprofen 400mg,D0009,45,เม็ด,58.5,31.66,OPD-ORTHO,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),Private-A
-Paracetamol 500mg,D0001,37,เม็ด,37.0,20.58,ER,ประชาชน (สปสช.),Cash
-Enalapril 5mg,D0012,52,เม็ด,83.2,49.58,OPD-DERM,ประชาชน (สปสช.),Cash
-Metformin 500mg,D0004,25,เม็ด,30.0,20.36,OPD-SURG,ประชาชน (สปสช.),SSS-Standard
-Loratadine 10mg,D0011,22,เม็ด,48.4,22.72,OPD-SURG,สิทธิข้าราชการ,SSS-Standard
-Amoxicillin 500mg,D0002,14,แคปซูล,35.0,15.67,OPD-DERM,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",SSS-Standard
-Amlodipine 5mg,D0005,22,เม็ด,33.0,20.72,OPD-EYE,ชำระเงินเอง,UC-Standard
-Amlodipine 5mg,D0005,53,เม็ด,79.5,49.13,OPD-DERM,สิทธิข้าราชการ กทม.,UC-Standard
-Ibuprofen 400mg,D0009,7,เม็ด,9.1,6.17,OPD-ORTHO,สิทธิข้าราชการ กทม.,SSS-Standard
-Simvastatin 20mg,D0006,23,เม็ด,46.0,23.86,OPD-SURG,นักศึกษา (สปสช.),Private-A
-Amoxicillin 500mg,D0002,39,แคปซูล,97.5,57.59,OPD-MED,สิทธิข้าราชการ,Private-B
-Simvastatin 20mg,D0006,13,เม็ด,26.0,13.53,OPD-SURG,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
-Enalapril 5mg,D0012,15,เม็ด,24.0,10.24,OPD-SURG,ชำระเงินเอง,CSMBS-Standard
-Ibuprofen 400mg,D0009,10,เม็ด,13.0,8.14,ER,ชำระเงินเอง,CSMBS-Standard
-Metformin 500mg,D0004,58,เม็ด,69.6,33.82,OPD-OBGYN,สิทธิข้าราชการ,CSMBS-Standard
-Amoxicillin 500mg,D0002,55,แคปซูล,137.5,56.47,OPD-PED,บุคลากร (สปสช.),CSMBS-Standard
-Oral Rehydration Salt,D0008,45,ซอง,225.0,121.61,OPD-ENT,ประชาชน (สปสช.),Private-A
-Salbutamol Inhaler,D0014,10,หลอด,1200.0,524.64,OPD-MED,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
-Omeprazole 20mg,D0003,38,แคปซูล,114.0,55.43,OPD-ORTHO,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,SSS-Standard
-Paracetamol 500mg,D0001,39,เม็ด,39.0,20.71,OPD-PED,ชำระเงินเอง,UC-Standard
-Metformin 500mg,D0004,38,เม็ด,45.6,20.16,OPD-EYE,นักศึกษา (สปสช.),CSMBS-Standard
-Paracetamol 500mg,D0001,33,เม็ด,33.0,16.86,OPD-ORTHO,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
-Enalapril 5mg,D0012,22,เม็ด,35.2,17.26,OPD-EYE,ชำระเงินเอง,UC-Standard
-Oral Rehydration Salt,D0008,3,ซอง,15.0,9.22,OPD-OBGYN,สิทธิข้าราชการ กทม.,SSS-Standard
-Cetirizine 10mg,D0007,17,เม็ด,30.6,16.36,OPD-ORTHO,ประชาชน (สปสช.),Cash
-Vitamin B Complex,D0015,2,เม็ด,1.6,0.76,OPD-EYE,ชำระเงินเอง,Private-B
-Enalapril 5mg,D0012,30,เม็ด,48.0,26.64,OPD-ENT,ประชาชน (สปสช.),UC-Standard
-Simvastatin 20mg,D0006,9,เม็ด,18.0,8.73,OPD-MED,ประชาชน (สปสช.),Cash
-Simvastatin 20mg,D0006,1,เม็ด,2.0,1.04,OPD-PED,ชำระเงินเอง,UC-Standard
-Cetirizine 10mg,D0007,1,เม็ด,1.8,0.73,OPD-OBGYN,ประชาชน (สปสช.),SSS-Standard
-Amoxicillin 500mg,D0002,18,แคปซูล,45.0,18.62,OPD-MED,ชำระเงินเอง,Cash
-Ibuprofen 400mg,D0009,44,เม็ด,57.2,28.13,OPD-ENT,ประชาชน (สปสช.),UC-Standard
-Amlodipine 5mg,D0005,31,เม็ด,46.5,23.96,OPD-MED,ชำระเงินเอง,UC-Standard
-Metformin 500mg,D0004,58,เม็ด,69.6,38.61,ER,ชำระเงินเอง,CSMBS-Standard
-Omeprazole 20mg,D0003,49,แคปซูล,147.0,98.63,OPD-DERM,บุคลากร (สปสช.),CSMBS-Standard
-Dexamethasone 0.5mg,D0013,32,เม็ด,35.2,24.02,OPD-ORTHO,VIP/ผู้มีอุปการะคุณ,SSS-Standard
-Salbutamol Inhaler,D0014,40,หลอด,4800.0,3297.23,OPD-MED,นักศึกษา (สปสช.),CSMBS-Standard
-Omeprazole 20mg,D0003,6,แคปซูล,18.0,10.2,OPD-PED,ประชาชน (สปสช.),SSS-Standard
-Enalapril 5mg,D0012,56,เม็ด,89.6,42.26,OPD-DERM,นักศึกษา (สวัสดิการ สจล.),UC-Standard
-Loratadine 10mg,D0011,48,เม็ด,105.6,53.55,OPD-DERM,ชำระเงินเอง,SSS-Standard
-Salbutamol Inhaler,D0014,40,หลอด,4800.0,2125.18,OPD-PED,ประชาชน (สปสช.),Private-A
-Loratadine 10mg,D0011,52,เม็ด,114.4,75.65,OPD-ENT,ชำระเงินเอง,CSMBS-Standard
-Cetirizine 10mg,D0007,19,เม็ด,34.2,14.34,OPD-EYE,สิทธิข้าราชการ,CSMBS-Standard
-Ibuprofen 400mg,D0009,24,เม็ด,31.2,18.02,ER,VIP/ผู้มีอุปการะคุณ,SSS-Standard
-Ibuprofen 400mg,D0009,2,เม็ด,2.6,1.13,OPD-ORTHO,สิทธิข้าราชการ,SSS-Standard
-Omeprazole 20mg,D0003,15,แคปซูล,45.0,18.71,OPD-EYE,ประชาชน (สปสช.),UC-Standard
-Oral Rehydration Salt,D0008,27,ซอง,135.0,61.5,OPD-DERM,สิทธิข้าราชการ,Cash
-Simvastatin 20mg,D0006,22,เม็ด,44.0,27.1,ER,ชำระเงินเอง,UC-Standard
-Cetirizine 10mg,D0007,16,เม็ด,28.8,14.77,OPD-DERM,บุคลากร (สปสช.),Private-B
-Cetirizine 10mg,D0007,16,เม็ด,28.8,14.73,OPD-EYE,นักศึกษา (สวัสดิการ สจล.),SSS-Standard
-Amoxicillin 500mg,D0002,20,แคปซูล,50.0,29.71,OPD-DERM,ประชาชน (สปสช.),UC-Standard
-Omeprazole 20mg,D0003,1,แคปซูล,3.0,1.3,OPD-OBGYN,ชำระเงินเอง,CSMBS-Standard
-Paracetamol 500mg,D0001,55,เม็ด,55.0,28.91,ER,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
-Amlodipine 5mg,D0005,49,เม็ด,73.5,44.92,OPD-ENT,บุคลากร (สวัสดิการ สจล.),UC-Standard
-Amoxicillin 500mg,D0002,51,แคปซูล,127.5,55.58,OPD-DERM,ประชาชน (สปสช.),Private-A
-Amlodipine 5mg,D0005,53,เม็ด,79.5,44.6,OPD-SURG,บุคลากร (สวัสดิการ สจล.),Private-B
-Paracetamol 500mg,D0001,13,เม็ด,13.0,5.29,OPD-OBGYN,ต้นสังกัด,Cash
-Cetirizine 10mg,D0007,56,เม็ด,100.8,52.24,OPD-ENT,ค่าใช้จ่ายของแผนก,SSS-Standard
-Amlodipine 5mg,D0005,19,เม็ด,28.5,13.45,OPD-DERM,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),SSS-Standard
-Metformin 500mg,D0004,32,เม็ด,38.4,22.48,OPD-ENT,สิทธิข้าราชการ,UC-Standard
-Normal Saline 0.9% 1000mL,D0010,9,ถุง,405.0,243.51,OPD-ORTHO,บุคลากร (สปสช.),SSS-Standard
-Paracetamol 500mg,D0001,36,เม็ด,36.0,19.22,OPD-PED,ประชาชน (สปสช.),SSS-Standard
-Omeprazole 20mg,D0003,10,แคปซูล,30.0,18.72,OPD-PED,สิทธิข้าราชการ กทม.,CSMBS-Standard
-Omeprazole 20mg,D0003,39,แคปซูล,117.0,52.13,OPD-ENT,บุคคลผู้พิการ,SSS-Standard
-Paracetamol 500mg,D0001,28,เม็ด,28.0,15.34,OPD-DERM,บุคคลผู้พิการ,Private-B
-Omeprazole 20mg,D0003,53,แคปซูล,159.0,97.82,OPD-OBGYN,นักศึกษา (สวัสดิการ สจล.),UC-Standard
-Amlodipine 5mg,D0005,52,เม็ด,78.0,33.3,OPD-EYE,นักศึกษา (สปสช.),UC-Standard
-Omeprazole 20mg,D0003,51,แคปซูล,153.0,94.11,OPD-PED,บุคลากร (สวัสดิการ สจล.),SSS-Standard
-Simvastatin 20mg,D0006,8,เม็ด,16.0,10.45,OPD-MED,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,Private-A
-Vitamin B Complex,D0015,52,เม็ด,41.6,22.14,OPD-DERM,ชำระเงินเอง,Private-A
-Amlodipine 5mg,D0005,43,เม็ด,64.5,42.35,OPD-ORTHO,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
-Metformin 500mg,D0004,21,เม็ด,25.2,16.39,OPD-MED,สิทธิข้าราชการ,UC-Standard
-Cetirizine 10mg,D0007,42,เม็ด,75.6,48.32,OPD-OBGYN,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
-Amlodipine 5mg,D0005,7,เม็ด,10.5,4.74,OPD-DERM,บุคลากร (สปสช.),CSMBS-Standard
-Omeprazole 20mg,D0003,45,แคปซูล,135.0,67.61,OPD-MED,ประชาชน (สปสช.),SSS-Standard
-Enalapril 5mg,D0012,43,เม็ด,68.8,44.22,OPD-SURG,สิทธิข้าราชการ กทม.,UC-Standard
-Loratadine 10mg,D0011,3,เม็ด,6.6,3.78,OPD-SURG,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),SSS-Standard
-Omeprazole 20mg,D0003,12,แคปซูล,36.0,15.06,OPD-DERM,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
-Oral Rehydration Salt,D0008,50,ซอง,250.0,100.76,OPD-OBGYN,ชำระเงินเอง,UC-Standard
-Amoxicillin 500mg,D0002,2,แคปซูล,5.0,2.88,OPD-MED,ประชาชน (สปสช.),UC-Standard
-Paracetamol 500mg,D0001,18,เม็ด,18.0,7.57,OPD-EYE,บุคลากร (สวัสดิการ สจล.),Cash
-Oral Rehydration Salt,D0008,19,ซอง,95.0,56.79,OPD-EYE,นักศึกษา (สวัสดิการ สจล.),UC-Standard
-Oral Rehydration Salt,D0008,53,ซอง,265.0,175.6,OPD-ORTHO,สิทธิสังคมสงเคราะห์,UC-Standard
-Omeprazole 20mg,D0003,31,แคปซูล,93.0,54.13,OPD-ENT,ชำระเงินเอง,UC-Standard
-Amlodipine 5mg,D0005,60,เม็ด,90.0,37.4,OPD-MED,ประชาชน (สปสช.),UC-Standard
-Vitamin B Complex,D0015,15,เม็ด,12.0,6.8,OPD-MED,ค่าใช้จ่ายของแผนก,CSMBS-Standard
-Cetirizine 10mg,D0007,45,เม็ด,81.0,51.47,OPD-ORTHO,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,Cash
-Salbutamol Inhaler,D0014,56,หลอด,6720.0,4383.42,OPD-SURG,ประชาชน (สปสช.),UC-Standard
-Dexamethasone 0.5mg,D0013,48,เม็ด,52.8,31.17,OPD-ENT,ชำระเงินเอง,UC-Standard
-Amlodipine 5mg,D0005,26,เม็ด,39.0,20.25,OPD-EYE,ชำระเงินเอง,Cash
-Oral Rehydration Salt,D0008,55,ซอง,275.0,165.49,OPD-SURG,นักศึกษา (สปสช.),CSMBS-Standard
-Dexamethasone 0.5mg,D0013,47,เม็ด,51.7,30.07,OPD-ENT,บุคลากร (สปสช.),Private-A
-Vitamin B Complex,D0015,9,เม็ด,7.2,4.2,OPD-ORTHO,สิทธิสังคมสงเคราะห์,SSS-Standard
-Normal Saline 0.9% 1000mL,D0010,7,ถุง,315.0,148.78,OPD-EYE,นักศึกษา (สปสช.),UC-Standard
-Salbutamol Inhaler,D0014,16,หลอด,1920.0,1236.86,OPD-ENT,สิทธิข้าราชการ,UC-Standard
-Amoxicillin 500mg,D0002,6,แคปซูล,15.0,8.31,ER,ประชาชน (สปสช.),UC-Standard
-Normal Saline 0.9% 1000mL,D0010,16,ถุง,720.0,365.23,OPD-EYE,ชำระเงินเอง,SSS-Standard
-Omeprazole 20mg,D0003,58,แคปซูล,174.0,78.35,OPD-MED,สิทธิสังคมสงเคราะห์,SSS-Standard
-Ibuprofen 400mg,D0009,55,เม็ด,71.5,32.89,ER,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),SSS-Standard
-Dexamethasone 0.5mg,D0013,16,เม็ด,17.6,7.18,OPD-OBGYN,สิทธิข้าราชการ,SSS-Standard
-Ibuprofen 400mg,D0009,3,เม็ด,3.9,1.71,OPD-EYE,บุคลากร (สปสช.),SSS-Standard
-Simvastatin 20mg,D0006,17,เม็ด,34.0,15.68,OPD-EYE,ประชาชน (สปสช.),Cash
-Paracetamol 500mg,D0001,28,เม็ด,28.0,14.3,OPD-PED,สิทธิข้าราชการ,UC-Standard
-Metformin 500mg,D0004,46,เม็ด,55.2,28.85,OPD-SURG,นักศึกษา (สปสช.),UC-Standard
-Ibuprofen 400mg,D0009,34,เม็ด,44.2,29.32,OPD-MED,นักศึกษา (สวัสดิการ สจล.),CSMBS-Standard
-Simvastatin 20mg,D0006,39,เม็ด,78.0,39.15,OPD-PED,สิทธิข้าราชการ,UC-Standard
-Vitamin B Complex,D0015,38,เม็ด,30.4,18.34,OPD-EYE,สิทธิข้าราชการ,CSMBS-Standard
-Ibuprofen 400mg,D0009,39,เม็ด,50.7,23.93,OPD-ENT,สิทธิข้าราชการ กทม.,UC-Standard
-Ibuprofen 400mg,D0009,49,เม็ด,63.7,42.62,OPD-MED,สิทธิข้าราชการ,SSS-Standard
-Salbutamol Inhaler,D0014,55,หลอด,6600.0,3766.05,OPD-DERM,ชำระเงินเอง,Cash
-Amlodipine 5mg,D0005,11,เม็ด,16.5,9.85,OPD-PED,ประชาชน (สปสช.),UC-Standard
-Oral Rehydration Salt,D0008,4,ซอง,20.0,13.3,OPD-ENT,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
-Paracetamol 500mg,D0001,7,เม็ด,7.0,4.45,ER,นักศึกษา (สวัสดิการ สจล.),UC-Standard
-Salbutamol Inhaler,D0014,12,หลอด,1440.0,694.3,OPD-ORTHO,ชำระเงินเอง,UC-Standard
-Salbutamol Inhaler,D0014,13,หลอด,1560.0,1028.25,OPD-ORTHO,บุคลากร (สปสช.),UC-Standard
-Salbutamol Inhaler,D0014,59,หลอด,7080.0,3562.36,OPD-SURG,VIP/ผู้มีอุปการะคุณ,UC-Standard
-Ibuprofen 400mg,D0009,37,เม็ด,48.1,28.22,OPD-ORTHO,ประชาชน (สปสช.),SSS-Standard
-Amoxicillin 500mg,D0002,24,แคปซูล,60.0,39.04,OPD-SURG,สิทธิข้าราชการ กทม.,CSMBS-Standard
-Paracetamol 500mg,D0001,5,เม็ด,5.0,3.0,OPD-PED,ประชาชน (สปสช.),UC-Standard
-Simvastatin 20mg,D0006,20,เม็ด,40.0,22.2,OPD-OBGYN,ชำระเงินเอง,UC-Standard
-Omeprazole 20mg,D0003,48,แคปซูล,144.0,83.04,OPD-ORTHO,ประชาชน (สปสช.),Cash
-Dexamethasone 0.5mg,D0013,5,เม็ด,5.5,3.05,OPD-ENT,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
-Dexamethasone 0.5mg,D0013,54,เม็ด,59.4,28.7,OPD-ORTHO,ประชาชน (สปสช.),CSMBS-Standard
-Normal Saline 0.9% 1000mL,D0010,36,ถุง,1620.0,1129.44,OPD-PED,นักศึกษา (สปสช.),UC-Standard
-Omeprazole 20mg,D0003,14,แคปซูล,42.0,19.24,OPD-EYE,สิทธิข้าราชการ,UC-Standard
-Oral Rehydration Salt,D0008,29,ซอง,145.0,61.03,OPD-SURG,สิทธิข้าราชการ,UC-Standard
-Enalapril 5mg,D0012,57,เม็ด,91.2,57.44,OPD-SURG,ประชาชน (สปสช.),UC-Standard
-Omeprazole 20mg,D0003,58,แคปซูล,174.0,88.84,OPD-SURG,ต้นสังกัด,CSMBS-Standard
-Amoxicillin 500mg,D0002,27,แคปซูล,67.5,40.0,OPD-SURG,ประชาชน (สปสช.),SSS-Standard
-Normal Saline 0.9% 1000mL,D0010,2,ถุง,90.0,43.41,OPD-ENT,สิทธิข้าราชการ,Private-A
-Enalapril 5mg,D0012,52,เม็ด,83.2,45.59,OPD-EYE,ประชาชน (สปสช.),UC-Standard
-Dexamethasone 0.5mg,D0013,9,เม็ด,9.9,4.57,OPD-ORTHO,นักศึกษา (สวัสดิการ สจล.),CSMBS-Standard
-Amlodipine 5mg,D0005,45,เม็ด,67.5,32.16,OPD-OBGYN,บุคลากร (สปสช.),CSMBS-Standard
-Dexamethasone 0.5mg,D0013,14,เม็ด,15.4,7.61,OPD-ENT,นักศึกษา (สปสช.),CSMBS-Standard
-Loratadine 10mg,D0011,49,เม็ด,107.8,50.04,OPD-SURG,บุคลากร (สปสช.),SSS-Standard
-Amlodipine 5mg,D0005,46,เม็ด,69.0,41.7,OPD-DERM,บุคคลผู้พิการ,UC-Standard
-Amlodipine 5mg,D0005,35,เม็ด,52.5,35.85,OPD-MED,ประชาชน (สปสช.),UC-Standard
-Ibuprofen 400mg,D0009,18,เม็ด,23.4,12.28,OPD-SURG,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,Private-B
-Metformin 500mg,D0004,28,เม็ด,33.6,19.91,ER,ชำระเงินเอง,Cash
-Amoxicillin 500mg,D0002,58,แคปซูล,145.0,65.8,OPD-EYE,ประชาชน (สปสช.),UC-Standard
-Cetirizine 10mg,D0007,17,เม็ด,30.6,18.53,OPD-ORTHO,ประชาชน (สปสช.),UC-Standard
-Amoxicillin 500mg,D0002,51,แคปซูล,127.5,72.19,ER,ประชาชน (สปสช.),Private-B
-Simvastatin 20mg,D0006,32,เม็ด,64.0,27.44,OPD-ORTHO,ชำระเงินเอง,UC-Standard
-Amoxicillin 500mg,D0002,28,แคปซูล,70.0,39.62,ER,บุคลากร (สปสช.),Private-B
-Ibuprofen 400mg,D0009,10,เม็ด,13.0,8.57,OPD-MED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
-Salbutamol Inhaler,D0014,38,หลอด,4560.0,2168.36,OPD-SURG,ต้นสังกัด,SSS-Standard
-Oral Rehydration Salt,D0008,49,ซอง,245.0,132.69,OPD-EYE,บุคลากร (สวัสดิการ สจล.),Private-B
-Enalapril 5mg,D0012,34,เม็ด,54.4,33.2,OPD-ORTHO,ประชาชน (สปสช.),Cash
-Dexamethasone 0.5mg,D0013,13,เม็ด,14.3,6.85,OPD-OBGYN,VIP/ผู้มีอุปการะคุณ,SSS-Standard
-Dexamethasone 0.5mg,D0013,42,เม็ด,46.2,26.86,OPD-PED,นักศึกษา (สปสช.),SSS-Standard
-Salbutamol Inhaler,D0014,15,หลอด,1800.0,1063.34,OPD-ENT,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,Private-A
-Paracetamol 500mg,D0001,11,เม็ด,11.0,5.38,OPD-ORTHO,บุคลากร (สปสช.),CSMBS-Standard
-Vitamin B Complex,D0015,32,เม็ด,25.6,16.08,OPD-EYE,ชำระเงินเอง,UC-Standard
-Ibuprofen 400mg,D0009,32,เม็ด,41.6,24.24,OPD-PED,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),SSS-Standard
-Omeprazole 20mg,D0003,10,แคปซูล,30.0,16.99,OPD-ORTHO,ประชาชน (สปสช.),UC-Standard
-Cetirizine 10mg,D0007,47,เม็ด,84.6,57.69,OPD-PED,นักศึกษา (สวัสดิการ สจล.),UC-Standard
-Oral Rehydration Salt,D0008,43,ซอง,215.0,109.05,OPD-EYE,สิทธิข้าราชการ,UC-Standard
-Loratadine 10mg,D0011,10,เม็ด,22.0,12.75,OPD-DERM,VIP/ผู้มีอุปการะคุณ,Private-B
-Amlodipine 5mg,D0005,27,เม็ด,40.5,22.46,OPD-ENT,นักศึกษา (สวัสดิการ สจล.),UC-Standard
-Paracetamol 500mg,D0001,4,เม็ด,4.0,1.67,OPD-MED,ชำระเงินเอง,Cash
-Paracetamol 500mg,D0001,58,เม็ด,58.0,37.69,OPD-PED,ประชาชน (สปสช.),SSS-Standard
-Dexamethasone 0.5mg,D0013,22,เม็ด,24.2,11.39,OPD-MED,ประชาชน (สปสช.),SSS-Standard
-Oral Rehydration Salt,D0008,12,ซอง,60.0,38.54,OPD-EYE,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
-Simvastatin 20mg,D0006,5,เม็ด,10.0,5.28,ER,สิทธิข้าราชการ กทม.,CSMBS-Standard
-Simvastatin 20mg,D0006,17,เม็ด,34.0,22.79,OPD-MED,สิทธิข้าราชการ,SSS-Standard
-Paracetamol 500mg,D0001,52,เม็ด,52.0,24.78,OPD-EYE,ประชาชน (สปสช.),UC-Standard
-Enalapril 5mg,D0012,53,เม็ด,84.8,48.76,OPD-MED,VIP/ผู้มีอุปการะคุณ,UC-Standard
-Vitamin B Complex,D0015,40,เม็ด,32.0,13.55,OPD-ORTHO,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,SSS-Standard
-Amlodipine 5mg,D0005,20,เม็ด,30.0,18.69,OPD-OBGYN,ชำระเงินเอง,Private-A
-Salbutamol Inhaler,D0014,7,หลอด,840.0,571.14,OPD-DERM,สิทธิสังคมสงเคราะห์,UC-Standard
-Oral Rehydration Salt,D0008,4,ซอง,20.0,11.57,OPD-ORTHO,ต้นสังกัด,SSS-Standard
-Omeprazole 20mg,D0003,5,แคปซูล,15.0,7.66,OPD-PED,นักศึกษา (สวัสดิการ สจล.),UC-Standard
-Dexamethasone 0.5mg,D0013,25,เม็ด,27.5,15.41,ER,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),UC-Standard
-Dexamethasone 0.5mg,D0013,40,เม็ด,44.0,24.07,OPD-DERM,ประชาชน (สปสช.),UC-Standard
-Paracetamol 500mg,D0001,39,เม็ด,39.0,20.08,OPD-MED,ประชาชน (สปสช.),UC-Standard
-Metformin 500mg,D0004,2,เม็ด,2.4,1.52,OPD-ORTHO,ประชาชน (สปสช.),UC-Standard
-Dexamethasone 0.5mg,D0013,28,เม็ด,30.8,13.29,OPD-DERM,บุคลากร (สปสช.),UC-Standard
-Paracetamol 500mg,D0001,2,เม็ด,2.0,1.01,OPD-ORTHO,ประชาชน (สปสช.),SSS-Standard
-Enalapril 5mg,D0012,26,เม็ด,41.6,16.97,OPD-MED,สิทธิสังคมสงเคราะห์,Private-B
-Metformin 500mg,D0004,45,เม็ด,54.0,26.94,OPD-DERM,ประชาชน (สปสช.),UC-Standard
-Dexamethasone 0.5mg,D0013,7,เม็ด,7.7,4.94,OPD-OBGYN,นักศึกษา (สปสช.),Private-A
-Cetirizine 10mg,D0007,13,เม็ด,23.4,15.32,OPD-ENT,สิทธิข้าราชการ กทม.,UC-Standard
-Amoxicillin 500mg,D0002,28,แคปซูล,70.0,31.73,OPD-ENT,บุคลากร (สวัสดิการ สจล.),Private-A
-Oral Rehydration Salt,D0008,53,ซอง,265.0,171.76,OPD-OBGYN,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,Cash
-Enalapril 5mg,D0012,32,เม็ด,51.2,22.69,OPD-SURG,สิทธิข้าราชการ,SSS-Standard
-Vitamin B Complex,D0015,18,เม็ด,14.4,6.38,OPD-PED,ค่าใช้จ่ายของแผนก,CSMBS-Standard
-Ibuprofen 400mg,D0009,28,เม็ด,36.4,25.08,OPD-SURG,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
-Loratadine 10mg,D0011,48,เม็ด,105.6,61.17,OPD-DERM,บุคลากร (สวัสดิการ สจล.),Private-A
-Normal Saline 0.9% 1000mL,D0010,60,ถุง,2700.0,1386.32,OPD-ENT,สิทธิสังคมสงเคราะห์,UC-Standard
-Amlodipine 5mg,D0005,53,เม็ด,79.5,51.16,OPD-PED,ประชาชน (สปสช.),Private-A
-Ibuprofen 400mg,D0009,31,เม็ด,40.3,20.13,OPD-ORTHO,นักศึกษา (สวัสดิการ สจล.),Private-A
-Vitamin B Complex,D0015,35,เม็ด,28.0,13.68,OPD-DERM,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
-Salbutamol Inhaler,D0014,6,หลอด,720.0,383.31,ER,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
-Enalapril 5mg,D0012,39,เม็ด,62.4,34.19,OPD-EYE,บุคลากร (สวัสดิการ สจล.),UC-Standard
-Salbutamol Inhaler,D0014,15,หลอด,1800.0,953.56,OPD-MED,สิทธิข้าราชการ,UC-Standard
-Amoxicillin 500mg,D0002,34,แคปซูล,85.0,41.66,OPD-PED,นักศึกษา (สปสช.),UC-Standard
-Cetirizine 10mg,D0007,47,เม็ด,84.6,54.52,OPD-ORTHO,ประชาชน (สปสช.),SSS-Standard
-Ibuprofen 400mg,D0009,14,เม็ด,18.2,9.7,OPD-SURG,ประชาชน (สปสช.),SSS-Standard
-Salbutamol Inhaler,D0014,58,หลอด,6960.0,4784.67,OPD-SURG,ประชาชน (สปสช.),UC-Standard
-Vitamin B Complex,D0015,14,เม็ด,11.2,6.23,OPD-ORTHO,ชำระเงินเอง,Cash
-Vitamin B Complex,D0015,8,เม็ด,6.4,3.67,OPD-EYE,บุคลากร (สปสช.),Private-A
-Metformin 500mg,D0004,27,เม็ด,32.4,16.66,OPD-EYE,นักศึกษา (สปสช.),UC-Standard
-Enalapril 5mg,D0012,5,เม็ด,8.0,5.02,OPD-PED,ประชาชน (สปสช.),SSS-Standard
-Loratadine 10mg,D0011,33,เม็ด,72.6,43.6,ER,นักศึกษา (สปสช.),UC-Standard
-Oral Rehydration Salt,D0008,23,ซอง,115.0,48.04,OPD-ENT,ชำระเงินเอง,CSMBS-Standard
-Amoxicillin 500mg,D0002,17,แคปซูล,42.5,17.32,ER,นักศึกษา (สปสช.),Private-A
-Enalapril 5mg,D0012,39,เม็ด,62.4,28.88,ER,ประชาชน (สปสช.),CSMBS-Standard
-Metformin 500mg,D0004,11,เม็ด,13.2,7.85,OPD-DERM,ชำระเงินเอง,UC-Standard
-Cetirizine 10mg,D0007,39,เม็ด,70.2,47.77,ER,ประชาชน (สปสช.),UC-Standard
-Normal Saline 0.9% 1000mL,D0010,54,ถุง,2430.0,1154.83,ER,นักศึกษา (สปสช.),UC-Standard
-Normal Saline 0.9% 1000mL,D0010,18,ถุง,810.0,374.01,OPD-OBGYN,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",Cash
-Simvastatin 20mg,D0006,53,เม็ด,106.0,56.76,OPD-EYE,สิทธิข้าราชการ กทม.,SSS-Standard
-Paracetamol 500mg,D0001,43,เม็ด,43.0,19.66,OPD-EYE,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",Cash
-Loratadine 10mg,D0011,57,เม็ด,125.4,70.89,OPD-OBGYN,สิทธิสังคมสงเคราะห์,UC-Standard
-Salbutamol Inhaler,D0014,47,หลอด,5640.0,3867.27,OPD-EYE,บุคลากร (สปสช.),UC-Standard
-Paracetamol 500mg,D0001,17,เม็ด,17.0,10.73,OPD-SURG,ชำระเงินเอง,UC-Standard
-Enalapril 5mg,D0012,52,เม็ด,83.2,43.24,OPD-OBGYN,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,CSMBS-Standard
-Normal Saline 0.9% 1000mL,D0010,38,ถุง,1710.0,755.11,ER,ชำระเงินเอง,UC-Standard
-Simvastatin 20mg,D0006,58,เม็ด,116.0,61.18,OPD-OBGYN,ชำระเงินเอง,SSS-Standard
-Enalapril 5mg,D0012,52,เม็ด,83.2,53.06,OPD-OBGYN,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,CSMBS-Standard
-Metformin 500mg,D0004,21,เม็ด,25.2,13.13,OPD-OBGYN,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),Cash
-Enalapril 5mg,D0012,34,เม็ด,54.4,30.6,OPD-MED,สิทธิสังคมสงเคราะห์,SSS-Standard
-Salbutamol Inhaler,D0014,28,หลอด,3360.0,2078.82,OPD-SURG,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
-Amoxicillin 500mg,D0002,53,แคปซูล,132.5,53.74,OPD-EYE,สิทธิข้าราชการ,Cash
-Amoxicillin 500mg,D0002,24,แคปซูล,60.0,35.69,OPD-SURG,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
-Cetirizine 10mg,D0007,44,เม็ด,79.2,47.61,OPD-DERM,ประชาชน (สปสช.),CSMBS-Standard
-Metformin 500mg,D0004,21,เม็ด,25.2,12.52,OPD-ORTHO,ชำระเงินเอง,Private-B
-Metformin 500mg,D0004,2,เม็ด,2.4,1.6,OPD-SURG,ประชาชน (สปสช.),UC-Standard
-Salbutamol Inhaler,D0014,33,หลอด,3960.0,2367.57,OPD-MED,ประชาชน (สปสช.),UC-Standard
-Simvastatin 20mg,D0006,1,เม็ด,2.0,0.99,OPD-DERM,บุคลากร (สปสช.),Private-B
-Metformin 500mg,D0004,55,เม็ด,66.0,33.93,OPD-ORTHO,ชำระเงินเอง,UC-Standard
-Dexamethasone 0.5mg,D0013,45,เม็ด,49.5,23.95,OPD-ENT,ประชาชน (สปสช.),UC-Standard
-Enalapril 5mg,D0012,26,เม็ด,41.6,28.6,OPD-OBGYN,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",CSMBS-Standard
-Vitamin B Complex,D0015,53,เม็ด,42.4,22.79,OPD-OBGYN,ประชาชน (สปสช.),UC-Standard
-Normal Saline 0.9% 1000mL,D0010,8,ถุง,360.0,224.32,OPD-SURG,นักศึกษา (สปสช.),UC-Standard
-Normal Saline 0.9% 1000mL,D0010,40,ถุง,1800.0,732.64,OPD-SURG,ชำระเงินเอง,Cash
-Oral Rehydration Salt,D0008,13,ซอง,65.0,32.32,OPD-EYE,ประชาชน (สปสช.),CSMBS-Standard
-Amlodipine 5mg,D0005,31,เม็ด,46.5,26.05,OPD-DERM,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),UC-Standard
-Omeprazole 20mg,D0003,32,แคปซูล,96.0,56.5,OPD-ORTHO,ชำระเงินเอง,UC-Standard
-Ibuprofen 400mg,D0009,24,เม็ด,31.2,14.28,OPD-MED,สิทธิข้าราชการ,SSS-Standard
-Enalapril 5mg,D0012,50,เม็ด,80.0,44.5,OPD-ORTHO,บุคลากร (สปสช.),UC-Standard
-Enalapril 5mg,D0012,5,เม็ด,8.0,3.45,OPD-OBGYN,สิทธิข้าราชการ,Cash
-Amlodipine 5mg,D0005,46,เม็ด,69.0,39.23,OPD-SURG,ชำระเงินเอง,CSMBS-Standard
-Normal Saline 0.9% 1000mL,D0010,20,ถุง,900.0,586.64,OPD-ENT,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),Cash
-Amoxicillin 500mg,D0002,54,แคปซูล,135.0,89.2,ER,ประชาชน (สปสช.),Private-A
-Enalapril 5mg,D0012,14,เม็ด,22.4,9.75,OPD-ENT,ประชาชน (สปสช.),SSS-Standard
-Dexamethasone 0.5mg,D0013,28,เม็ด,30.8,16.61,OPD-ORTHO,สิทธิสังคมสงเคราะห์,Cash
-Amoxicillin 500mg,D0002,35,แคปซูล,87.5,58.17,OPD-DERM,นักศึกษา (สปสช.),CSMBS-Standard
-Dexamethasone 0.5mg,D0013,15,เม็ด,16.5,8.46,OPD-ORTHO,บุคลากร (สปสช.),UC-Standard
-Normal Saline 0.9% 1000mL,D0010,44,ถุง,1980.0,895.53,OPD-PED,ประชาชน (สปสช.),Cash
-Ibuprofen 400mg,D0009,31,เม็ด,40.3,23.18,OPD-EYE,ประชาชน (สปสช.),Cash
-Simvastatin 20mg,D0006,54,เม็ด,108.0,74.53,OPD-DERM,สิทธิข้าราชการ,UC-Standard
-Enalapril 5mg,D0012,33,เม็ด,52.8,33.45,OPD-SURG,ชำระเงินเอง,UC-Standard
-Loratadine 10mg,D0011,47,เม็ด,103.4,48.96,ER,ประชาชน (สปสช.),Private-A
-Omeprazole 20mg,D0003,20,แคปซูล,60.0,32.72,OPD-OBGYN,ประชาชน (สปสช.),SSS-Standard
-Normal Saline 0.9% 1000mL,D0010,50,ถุง,2250.0,1439.33,OPD-PED,บุคลากร (สปสช.),UC-Standard
-Paracetamol 500mg,D0001,43,เม็ด,43.0,22.12,OPD-DERM,บุคลากร (สวัสดิการ สจล.),SSS-Standard
-Salbutamol Inhaler,D0014,24,หลอด,2880.0,1438.69,OPD-ORTHO,นักศึกษา (สวัสดิการ สจล.),UC-Standard
-Omeprazole 20mg,D0003,45,แคปซูล,135.0,71.58,OPD-EYE,ประชาชน (สปสช.),Cash
-Salbutamol Inhaler,D0014,15,หลอด,1800.0,913.57,OPD-EYE,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,SSS-Standard
-Amlodipine 5mg,D0005,42,เม็ด,63.0,38.66,OPD-PED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
-Enalapril 5mg,D0012,48,เม็ด,76.8,34.71,OPD-DERM,ชำระเงินเอง,SSS-Standard
-Dexamethasone 0.5mg,D0013,45,เม็ด,49.5,29.7,OPD-ENT,ชำระเงินเอง,Private-A
-Loratadine 10mg,D0011,17,เม็ด,37.4,18.54,OPD-PED,ชำระเงินเอง,UC-Standard
-Amoxicillin 500mg,D0002,3,แคปซูล,7.5,3.1,OPD-SURG,ประชาชน (สปสช.),UC-Standard
-Omeprazole 20mg,D0003,6,แคปซูล,18.0,10.31,OPD-DERM,ชำระเงินเอง,SSS-Standard
-Vitamin B Complex,D0015,53,เม็ด,42.4,28.59,OPD-DERM,บุคลากร (สวัสดิการ สจล.),UC-Standard
-Dexamethasone 0.5mg,D0013,18,เม็ด,19.8,13.18,OPD-SURG,บุคลากร (สวัสดิการ สจล.),UC-Standard
-Vitamin B Complex,D0015,17,เม็ด,13.6,7.02,OPD-OBGYN,ประชาชน (สปสช.),Cash
-Vitamin B Complex,D0015,25,เม็ด,20.0,8.22,OPD-DERM,ชำระเงินเอง,CSMBS-Standard
-Ibuprofen 400mg,D0009,15,เม็ด,19.5,13.39,OPD-SURG,นักศึกษา (สวัสดิการ สจล.),UC-Standard
-Normal Saline 0.9% 1000mL,D0010,43,ถุง,1935.0,1119.76,OPD-EYE,ประชาชน (สปสช.),Private-A
-Metformin 500mg,D0004,23,เม็ด,27.6,14.85,OPD-DERM,ประชาชน (สปสช.),Private-A
-Salbutamol Inhaler,D0014,54,หลอด,6480.0,3315.89,OPD-PED,ชำระเงินเอง,UC-Standard
-Simvastatin 20mg,D0006,56,เม็ด,112.0,68.26,ER,สิทธิข้าราชการ กทม.,UC-Standard
-Loratadine 10mg,D0011,55,เม็ด,121.0,84.27,OPD-DERM,บุคลากร (สวัสดิการ สจล.),UC-Standard
-Loratadine 10mg,D0011,57,เม็ด,125.4,59.81,OPD-ENT,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,CSMBS-Standard
-Amoxicillin 500mg,D0002,45,แคปซูล,112.5,77.8,OPD-ORTHO,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,Private-A
-Normal Saline 0.9% 1000mL,D0010,33,ถุง,1485.0,749.16,ER,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
-Salbutamol Inhaler,D0014,56,หลอด,6720.0,4596.09,OPD-ENT,บุคลากร (สปสช.),Private-A
-Dexamethasone 0.5mg,D0013,10,เม็ด,11.0,5.26,OPD-ENT,นักศึกษา (สปสช.),UC-Standard
-Simvastatin 20mg,D0006,4,เม็ด,8.0,4.52,OPD-ORTHO,สิทธิข้าราชการ,Private-B
-Ibuprofen 400mg,D0009,6,เม็ด,7.8,4.9,OPD-ORTHO,นักศึกษา (สปสช.),Cash
-Normal Saline 0.9% 1000mL,D0010,58,ถุง,2610.0,1336.58,OPD-MED,ประชาชน (สปสช.),UC-Standard
-Cetirizine 10mg,D0007,60,เม็ด,108.0,63.91,ER,ชำระเงินเอง,SSS-Standard
-Paracetamol 500mg,D0001,13,เม็ด,13.0,5.76,OPD-OBGYN,สิทธิข้าราชการ,CSMBS-Standard
-Simvastatin 20mg,D0006,35,เม็ด,70.0,34.11,OPD-PED,สิทธิข้าราชการ,UC-Standard
-Paracetamol 500mg,D0001,18,เม็ด,18.0,9.9,OPD-EYE,ค่าใช้จ่ายของแผนก,UC-Standard
-Vitamin B Complex,D0015,26,เม็ด,20.8,9.37,OPD-ENT,บุคคลผู้พิการ,SSS-Standard
-Salbutamol Inhaler,D0014,50,หลอด,6000.0,3621.88,OPD-SURG,ประชาชน (สปสช.),UC-Standard
-Enalapril 5mg,D0012,44,เม็ด,70.4,48.32,OPD-MED,ชำระเงินเอง,CSMBS-Standard
-Loratadine 10mg,D0011,54,เม็ด,118.8,72.28,OPD-ORTHO,ค่าใช้จ่ายของแผนก,UC-Standard
-Dexamethasone 0.5mg,D0013,58,เม็ด,63.8,38.48,OPD-DERM,ประชาชน (สปสช.),UC-Standard
-Dexamethasone 0.5mg,D0013,6,เม็ด,6.6,4.52,OPD-EYE,ประชาชน (สปสช.),UC-Standard
-Oral Rehydration Salt,D0008,37,ซอง,185.0,124.82,OPD-EYE,บุคคลผู้พิการ,SSS-Standard
-Simvastatin 20mg,D0006,59,เม็ด,118.0,60.72,ER,ประชาชน (สปสช.),Private-A
-Salbutamol Inhaler,D0014,31,หลอด,3720.0,2173.13,OPD-EYE,ประชาชน (สปสช.),UC-Standard
-Paracetamol 500mg,D0001,49,เม็ด,49.0,32.96,OPD-ORTHO,นักศึกษา (สวัสดิการ สจล.),Private-A
-Salbutamol Inhaler,D0014,12,หลอด,1440.0,772.87,OPD-SURG,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
-Loratadine 10mg,D0011,59,เม็ด,129.8,73.74,OPD-DERM,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,CSMBS-Standard
-Enalapril 5mg,D0012,37,เม็ด,59.2,27.14,OPD-ENT,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",SSS-Standard
-Vitamin B Complex,D0015,18,เม็ด,14.4,8.85,OPD-ORTHO,บุคคลผู้พิการ,CSMBS-Standard
-Normal Saline 0.9% 1000mL,D0010,20,ถุง,900.0,394.47,OPD-EYE,บุคลากร (สปสช.),CSMBS-Standard
-Salbutamol Inhaler,D0014,8,หลอด,960.0,627.79,OPD-DERM,นักศึกษา (สปสช.),Private-B
-Ibuprofen 400mg,D0009,37,เม็ด,48.1,29.38,OPD-ENT,ประชาชน (สปสช.),SSS-Standard
-Enalapril 5mg,D0012,41,เม็ด,65.6,33.73,OPD-ORTHO,ประชาชน (สปสช.),UC-Standard
-Loratadine 10mg,D0011,33,เม็ด,72.6,45.03,OPD-ENT,สิทธิข้าราชการ กทม.,UC-Standard
-Paracetamol 500mg,D0001,51,เม็ด,51.0,25.69,OPD-PED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",Private-B
-Ibuprofen 400mg,D0009,28,เม็ด,36.4,19.73,OPD-SURG,ประชาชน (สปสช.),SSS-Standard
-Enalapril 5mg,D0012,58,เม็ด,92.8,44.94,ER,ประชาชน (สปสช.),UC-Standard
-Metformin 500mg,D0004,35,เม็ด,42.0,19.31,OPD-OBGYN,บุคลากร (สวัสดิการ สจล.),UC-Standard
-Omeprazole 20mg,D0003,27,แคปซูล,81.0,47.56,OPD-SURG,นักศึกษา (สวัสดิการ สจล.),UC-Standard
-Normal Saline 0.9% 1000mL,D0010,19,ถุง,855.0,476.91,OPD-PED,ค่าใช้จ่ายของแผนก,UC-Standard
-Omeprazole 20mg,D0003,52,แคปซูล,156.0,105.86,OPD-OBGYN,ค่าใช้จ่ายของแผนก,UC-Standard
-Normal Saline 0.9% 1000mL,D0010,34,ถุง,1530.0,685.11,ER,ประชาชน (สปสช.),SSS-Standard
-Salbutamol Inhaler,D0014,59,หลอด,7080.0,3207.59,OPD-EYE,ค่าใช้จ่ายของแผนก,CSMBS-Standard
-Dexamethasone 0.5mg,D0013,29,เม็ด,31.9,18.19,OPD-ORTHO,สิทธิสังคมสงเคราะห์,SSS-Standard
-Omeprazole 20mg,D0003,22,แคปซูล,66.0,32.06,OPD-ORTHO,ประชาชน (สปสช.),UC-Standard
-Simvastatin 20mg,D0006,27,เม็ด,54.0,31.89,OPD-SURG,นักศึกษา (สวัสดิการ สจล.),Private-A
-Dexamethasone 0.5mg,D0013,1,เม็ด,1.1,0.63,OPD-SURG,สิทธิข้าราชการ,UC-Standard
-Normal Saline 0.9% 1000mL,D0010,8,ถุง,360.0,221.2,OPD-EYE,ประชาชน (สปสช.),UC-Standard
-Amlodipine 5mg,D0005,3,เม็ด,4.5,2.13,OPD-OBGYN,ประชาชน (สปสช.),UC-Standard
-Paracetamol 500mg,D0001,31,เม็ด,31.0,20.72,OPD-MED,บุคคลผู้พิการ,Cash
-Amoxicillin 500mg,D0002,45,แคปซูล,112.5,53.19,ER,ชำระเงินเอง,CSMBS-Standard
-Omeprazole 20mg,D0003,58,แคปซูล,174.0,71.79,OPD-PED,ชำระเงินเอง,UC-Standard
-Loratadine 10mg,D0011,43,เม็ด,94.6,66.19,OPD-ORTHO,VIP/ผู้มีอุปการะคุณ,Private-A
-Normal Saline 0.9% 1000mL,D0010,4,ถุง,180.0,122.86,OPD-ORTHO,ประชาชน (สปสช.),SSS-Standard
-Amlodipine 5mg,D0005,20,เม็ด,30.0,16.12,OPD-EYE,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,Private-A
-Simvastatin 20mg,D0006,53,เม็ด,106.0,69.36,OPD-DERM,ชำระเงินเอง,Cash
-Paracetamol 500mg,D0001,26,เม็ด,26.0,17.53,OPD-SURG,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),UC-Standard
-Vitamin B Complex,D0015,40,เม็ด,32.0,20.19,OPD-OBGYN,บุคลากร (สวัสดิการ สจล.),UC-Standard
-Normal Saline 0.9% 1000mL,D0010,33,ถุง,1485.0,699.4,OPD-ENT,ชำระเงินเอง,Cash
-Ibuprofen 400mg,D0009,33,เม็ด,42.9,21.78,OPD-PED,ชำระเงินเอง,CSMBS-Standard
-Loratadine 10mg,D0011,35,เม็ด,77.0,34.54,OPD-DERM,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
-Dexamethasone 0.5mg,D0013,49,เม็ด,53.9,25.68,OPD-DERM,นักศึกษา (สปสช.),Cash
-Enalapril 5mg,D0012,47,เม็ด,75.2,35.03,OPD-OBGYN,สิทธิสังคมสงเคราะห์,UC-Standard
-Cetirizine 10mg,D0007,36,เม็ด,64.8,28.62,OPD-OBGYN,สิทธิข้าราชการ กทม.,UC-Standard
-Simvastatin 20mg,D0006,56,เม็ด,112.0,51.83,OPD-ORTHO,นักศึกษา (สวัสดิการ สจล.),SSS-Standard
-Paracetamol 500mg,D0001,35,เม็ด,35.0,17.66,OPD-DERM,นักศึกษา (สปสช.),UC-Standard
-Amlodipine 5mg,D0005,35,เม็ด,52.5,33.88,OPD-OBGYN,ประชาชน (สปสช.),SSS-Standard
-Amlodipine 5mg,D0005,45,เม็ด,67.5,45.39,OPD-DERM,ชำระเงินเอง,SSS-Standard
-Salbutamol Inhaler,D0014,40,หลอด,4800.0,3335.23,OPD-DERM,ประชาชน (สปสช.),CSMBS-Standard
-Enalapril 5mg,D0012,20,เม็ด,32.0,16.07,OPD-MED,บุคลากร (สวัสดิการ สจล.),UC-Standard
-Simvastatin 20mg,D0006,39,เม็ด,78.0,48.81,OPD-SURG,สิทธิข้าราชการ,CSMBS-Standard
-Simvastatin 20mg,D0006,4,เม็ด,8.0,4.78,OPD-MED,สิทธิข้าราชการ,UC-Standard
-Ibuprofen 400mg,D0009,38,เม็ด,49.4,20.59,OPD-MED,บุคลากร (สปสช.),UC-Standard
-Cetirizine 10mg,D0007,12,เม็ด,21.6,10.34,OPD-ENT,ประชาชน (สปสช.),UC-Standard
-Amoxicillin 500mg,D0002,43,แคปซูล,107.5,67.39,OPD-ENT,นักศึกษา (สวัสดิการ สจล.),SSS-Standard
-Paracetamol 500mg,D0001,30,เม็ด,30.0,15.12,OPD-DERM,ประชาชน (สปสช.),CSMBS-Standard
-Oral Rehydration Salt,D0008,47,ซอง,235.0,119.16,OPD-DERM,ชำระเงินเอง,UC-Standard
-Amoxicillin 500mg,D0002,4,แคปซูล,10.0,4.03,OPD-DERM,ประชาชน (สปสช.),Private-B
-Normal Saline 0.9% 1000mL,D0010,11,ถุง,495.0,205.61,OPD-SURG,บุคลากร (สปสช.),Private-B
-Normal Saline 0.9% 1000mL,D0010,28,ถุง,1260.0,654.72,OPD-DERM,ประชาชน (สปสช.),UC-Standard
-Paracetamol 500mg,D0001,46,เม็ด,46.0,22.2,OPD-SURG,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),SSS-Standard
-Dexamethasone 0.5mg,D0013,23,เม็ด,25.3,13.51,OPD-MED,ประชาชน (สปสช.),UC-Standard
-Normal Saline 0.9% 1000mL,D0010,57,ถุง,2565.0,1551.98,OPD-PED,สิทธิข้าราชการ,UC-Standard
-Metformin 500mg,D0004,51,เม็ด,61.2,34.15,OPD-SURG,นักศึกษา (สปสช.),SSS-Standard
-Salbutamol Inhaler,D0014,6,หลอด,720.0,316.2,OPD-ORTHO,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,Private-B
-Amoxicillin 500mg,D0002,41,แคปซูล,102.5,58.83,OPD-PED,ประชาชน (สปสช.),UC-Standard
-Ibuprofen 400mg,D0009,57,เม็ด,74.1,39.73,ER,สิทธิข้าราชการ กทม.,UC-Standard
-Omeprazole 20mg,D0003,16,แคปซูล,48.0,27.51,OPD-ENT,ชำระเงินเอง,SSS-Standard
-Metformin 500mg,D0004,15,เม็ด,18.0,9.13,OPD-ENT,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",CSMBS-Standard
-Enalapril 5mg,D0012,37,เม็ด,59.2,26.46,ER,ชำระเงินเอง,UC-Standard
-Loratadine 10mg,D0011,41,เม็ด,90.2,46.84,OPD-ORTHO,ชำระเงินเอง,Cash
-Enalapril 5mg,D0012,5,เม็ด,8.0,4.36,OPD-PED,นักศึกษา (สวัสดิการ สจล.),UC-Standard
-Amlodipine 5mg,D0005,37,เม็ด,55.5,31.74,OPD-PED,ชำระเงินเอง,SSS-Standard
-Salbutamol Inhaler,D0014,9,หลอด,1080.0,649.52,ER,ประชาชน (สปสช.),UC-Standard
-Vitamin B Complex,D0015,30,เม็ด,24.0,14.88,OPD-ENT,สิทธิข้าราชการ,SSS-Standard
-Cetirizine 10mg,D0007,1,เม็ด,1.8,0.82,OPD-MED,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
-Oral Rehydration Salt,D0008,32,ซอง,160.0,76.66,ER,บุคลากร (สวัสดิการ สจล.),Private-A
-Loratadine 10mg,D0011,5,เม็ด,11.0,7.44,ER,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",Private-B
-Loratadine 10mg,D0011,35,เม็ด,77.0,40.8,OPD-OBGYN,ประชาชน (สปสช.),CSMBS-Standard
-Normal Saline 0.9% 1000mL,D0010,6,ถุง,270.0,113.4,OPD-ENT,ประชาชน (สปสช.),SSS-Standard
-Paracetamol 500mg,D0001,11,เม็ด,11.0,5.06,OPD-ORTHO,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
-Metformin 500mg,D0004,15,เม็ด,18.0,8.18,OPD-ORTHO,นักศึกษา (สวัสดิการ สจล.),CSMBS-Standard
-Oral Rehydration Salt,D0008,52,ซอง,260.0,120.86,OPD-MED,บุคคลผู้พิการ,SSS-Standard
-Omeprazole 20mg,D0003,14,แคปซูล,42.0,23.58,OPD-EYE,บุคคลผู้พิการ,Private-A
-Loratadine 10mg,D0011,26,เม็ด,57.2,27.0,ER,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,Private-A
-Loratadine 10mg,D0011,8,เม็ด,17.6,9.19,OPD-SURG,บุคคลผู้พิการ,SSS-Standard
-Amoxicillin 500mg,D0002,41,แคปซูล,102.5,63.7,OPD-PED,ชำระเงินเอง,UC-Standard
-Normal Saline 0.9% 1000mL,D0010,15,ถุง,675.0,365.95,ER,ชำระเงินเอง,UC-Standard
-Simvastatin 20mg,D0006,27,เม็ด,54.0,22.99,ER,ชำระเงินเอง,UC-Standard
-Dexamethasone 0.5mg,D0013,9,เม็ด,9.9,4.24,ER,ชำระเงินเอง,UC-Standard
-Salbutamol Inhaler,D0014,29,หลอด,3480.0,1543.43,OPD-SURG,บุคคลผู้พิการ,UC-Standard
-Metformin 500mg,D0004,21,เม็ด,25.2,15.86,OPD-PED,ประชาชน (สปสช.),CSMBS-Standard
-Enalapril 5mg,D0012,21,เม็ด,33.6,15.23,OPD-DERM,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
-Amlodipine 5mg,D0005,20,เม็ด,30.0,17.32,OPD-EYE,บุคลากร (สวัสดิการ สจล.),UC-Standard
-Cetirizine 10mg,D0007,4,เม็ด,7.2,4.01,OPD-OBGYN,บุคลากร (สปสช.),UC-Standard
-Omeprazole 20mg,D0003,46,แคปซูล,138.0,60.81,ER,ประชาชน (สปสช.),UC-Standard
-Dexamethasone 0.5mg,D0013,25,เม็ด,27.5,17.81,OPD-OBGYN,ประชาชน (สปสช.),CSMBS-Standard
-Salbutamol Inhaler,D0014,15,หลอด,1800.0,817.72,OPD-PED,ประชาชน (สปสช.),Cash
-Metformin 500mg,D0004,44,เม็ด,52.8,31.03,OPD-MED,บุคลากร (สวัสดิการ สจล.),UC-Standard
-Vitamin B Complex,D0015,16,เม็ด,12.8,6.92,OPD-DERM,บุคคลผู้พิการ,Private-B
-Normal Saline 0.9% 1000mL,D0010,59,ถุง,2655.0,1572.24,OPD-SURG,นักศึกษา (สปสช.),UC-Standard
-Enalapril 5mg,D0012,44,เม็ด,70.4,40.23,OPD-ENT,ประชาชน (สปสช.),CSMBS-Standard
-Dexamethasone 0.5mg,D0013,23,เม็ด,25.3,14.09,OPD-SURG,ประชาชน (สปสช.),SSS-Standard
-Omeprazole 20mg,D0003,14,แคปซูล,42.0,18.18,OPD-ORTHO,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
-Amlodipine 5mg,D0005,38,เม็ด,57.0,31.31,OPD-OBGYN,ต้นสังกัด,SSS-Standard
-Salbutamol Inhaler,D0014,8,หลอด,960.0,546.16,OPD-MED,ชำระเงินเอง,Cash
-Dexamethasone 0.5mg,D0013,7,เม็ด,7.7,4.25,OPD-SURG,สิทธิสังคมสงเคราะห์,UC-Standard
-Omeprazole 20mg,D0003,19,แคปซูล,57.0,23.65,OPD-PED,นักศึกษา (สปสช.),UC-Standard
-Metformin 500mg,D0004,15,เม็ด,18.0,10.01,OPD-EYE,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",CSMBS-Standard
-Simvastatin 20mg,D0006,38,เม็ด,76.0,46.82,OPD-EYE,ชำระเงินเอง,SSS-Standard
-Amoxicillin 500mg,D0002,26,แคปซูล,65.0,31.11,OPD-SURG,ประชาชน (สปสช.),UC-Standard
-Ibuprofen 400mg,D0009,10,เม็ด,13.0,7.64,ER,ชำระเงินเอง,UC-Standard
-Paracetamol 500mg,D0001,15,เม็ด,15.0,8.68,OPD-SURG,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
-Paracetamol 500mg,D0001,25,เม็ด,25.0,13.3,OPD-ENT,ประชาชน (สปสช.),Private-B
-Amoxicillin 500mg,D0002,21,แคปซูล,52.5,31.18,OPD-MED,สิทธิข้าราชการ,CSMBS-Standard
-Loratadine 10mg,D0011,45,เม็ด,99.0,52.85,OPD-MED,สิทธิข้าราชการ,UC-Standard
-Salbutamol Inhaler,D0014,2,หลอด,240.0,115.84,OPD-ORTHO,ประชาชน (สปสช.),CSMBS-Standard
-Amlodipine 5mg,D0005,57,เม็ด,85.5,45.13,OPD-MED,บุคลากร (สปสช.),CSMBS-Standard
-Vitamin B Complex,D0015,14,เม็ด,11.2,6.76,OPD-PED,บุคคลผู้พิการ,SSS-Standard
-Metformin 500mg,D0004,46,เม็ด,55.2,34.79,OPD-OBGYN,ประชาชน (สปสช.),Private-A
-Amlodipine 5mg,D0005,27,เม็ด,40.5,23.91,OPD-EYE,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",Private-A
-Salbutamol Inhaler,D0014,12,หลอด,1440.0,681.26,OPD-OBGYN,สิทธิข้าราชการ กทม.,UC-Standard
-Cetirizine 10mg,D0007,26,เม็ด,46.8,28.92,OPD-DERM,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,Cash
-Ibuprofen 400mg,D0009,22,เม็ด,28.6,13.2,OPD-DERM,ประชาชน (สปสช.),SSS-Standard
-Normal Saline 0.9% 1000mL,D0010,55,ถุง,2475.0,1327.56,OPD-EYE,ประชาชน (สปสช.),UC-Standard
-Salbutamol Inhaler,D0014,40,หลอด,4800.0,2433.13,OPD-ORTHO,บุคลากร (สปสช.),Private-A
-Dexamethasone 0.5mg,D0013,29,เม็ด,31.9,19.24,OPD-MED,สิทธิข้าราชการ,UC-Standard
-Amoxicillin 500mg,D0002,19,แคปซูล,47.5,19.79,ER,ประชาชน (สปสช.),SSS-Standard
-Cetirizine 10mg,D0007,57,เม็ด,102.6,48.14,OPD-EYE,ประชาชน (สปสช.),UC-Standard
-Normal Saline 0.9% 1000mL,D0010,43,ถุง,1935.0,958.98,OPD-DERM,ชำระเงินเอง,SSS-Standard
-Ibuprofen 400mg,D0009,23,เม็ด,29.9,18.49,ER,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",Private-B
-Oral Rehydration Salt,D0008,14,ซอง,70.0,31.25,ER,บุคลากร (สวัสดิการ สจล.),UC-Standard
-Dexamethasone 0.5mg,D0013,27,เม็ด,29.7,18.57,OPD-ORTHO,ประชาชน (สปสช.),UC-Standard
-Normal Saline 0.9% 1000mL,D0010,43,ถุง,1935.0,1224.53,OPD-MED,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,CSMBS-Standard
-Amlodipine 5mg,D0005,50,เม็ด,75.0,34.03,OPD-EYE,ต้นสังกัด,SSS-Standard
-Enalapril 5mg,D0012,26,เม็ด,41.6,22.13,OPD-SURG,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,SSS-Standard
-Omeprazole 20mg,D0003,18,แคปซูล,54.0,35.14,OPD-DERM,บุคลากร (สวัสดิการ สจล.),Private-A
-Ibuprofen 400mg,D0009,1,เม็ด,1.3,0.89,OPD-ORTHO,สิทธิข้าราชการ,SSS-Standard
-Simvastatin 20mg,D0006,44,เม็ด,88.0,60.18,OPD-ORTHO,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
-Amoxicillin 500mg,D0002,11,แคปซูล,27.5,14.62,OPD-EYE,ประชาชน (สปสช.),UC-Standard
-Loratadine 10mg,D0011,9,เม็ด,19.8,8.0,OPD-MED,สิทธิสังคมสงเคราะห์,UC-Standard
-Cetirizine 10mg,D0007,6,เม็ด,10.8,7.02,OPD-EYE,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),Cash
-Vitamin B Complex,D0015,16,เม็ด,12.8,6.53,OPD-DERM,สิทธิข้าราชการ กทม.,Private-B
-Paracetamol 500mg,D0001,40,เม็ด,40.0,17.46,OPD-ENT,นักศึกษา (สปสช.),CSMBS-Standard
-Paracetamol 500mg,D0001,40,เม็ด,40.0,23.22,OPD-MED,ชำระเงินเอง,CSMBS-Standard
-Metformin 500mg,D0004,31,เม็ด,37.2,21.44,ER,สิทธิข้าราชการ,UC-Standard
-Paracetamol 500mg,D0001,26,เม็ด,26.0,14.94,ER,ประชาชน (สปสช.),UC-Standard
-Normal Saline 0.9% 1000mL,D0010,29,ถุง,1305.0,712.61,OPD-OBGYN,ประชาชน (สปสช.),UC-Standard
-Paracetamol 500mg,D0001,23,เม็ด,23.0,12.54,OPD-SURG,ชำระเงินเอง,UC-Standard
-Simvastatin 20mg,D0006,45,เม็ด,90.0,50.22,OPD-EYE,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
-Enalapril 5mg,D0012,10,เม็ด,16.0,7.75,ER,ประชาชน (สปสช.),UC-Standard
-Simvastatin 20mg,D0006,18,เม็ด,36.0,24.82,ER,ประชาชน (สปสช.),UC-Standard
-Amlodipine 5mg,D0005,48,เม็ด,72.0,41.1,OPD-OBGYN,บุคลากร (สปสช.),UC-Standard
-Metformin 500mg,D0004,17,เม็ด,20.4,8.24,OPD-PED,นักศึกษา (สวัสดิการ สจล.),SSS-Standard
-Amoxicillin 500mg,D0002,20,แคปซูล,50.0,23.65,OPD-SURG,ชำระเงินเอง,Private-A
-Vitamin B Complex,D0015,22,เม็ด,17.6,7.91,OPD-MED,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,CSMBS-Standard
-Simvastatin 20mg,D0006,14,เม็ด,28.0,16.67,OPD-PED,สิทธิข้าราชการ,UC-Standard
-Vitamin B Complex,D0015,13,เม็ด,10.4,6.79,OPD-OBGYN,ประชาชน (สปสช.),SSS-Standard
-Ibuprofen 400mg,D0009,26,เม็ด,33.8,17.42,OPD-ENT,ประชาชน (สปสช.),UC-Standard
-Metformin 500mg,D0004,57,เม็ด,68.4,28.1,OPD-EYE,ค่าใช้จ่ายของแผนก,UC-Standard
-Omeprazole 20mg,D0003,13,แคปซูล,39.0,18.66,OPD-OBGYN,ประชาชน (สปสช.),UC-Standard
-Metformin 500mg,D0004,26,เม็ด,31.2,14.47,OPD-OBGYN,ประชาชน (สปสช.),UC-Standard
-Paracetamol 500mg,D0001,4,เม็ด,4.0,2.43,OPD-OBGYN,ประชาชน (สปสช.),CSMBS-Standard
-Normal Saline 0.9% 1000mL,D0010,53,ถุง,2385.0,1661.96,OPD-PED,สิทธิสังคมสงเคราะห์,UC-Standard
-Paracetamol 500mg,D0001,17,เม็ด,17.0,10.61,OPD-ORTHO,ชำระเงินเอง,UC-Standard
-Paracetamol 500mg,D0001,58,เม็ด,58.0,26.8,OPD-DERM,ประชาชน (สปสช.),SSS-Standard
-Paracetamol 500mg,D0001,54,เม็ด,54.0,22.93,OPD-SURG,นักศึกษา (สปสช.),SSS-Standard
-Amlodipine 5mg,D0005,42,เม็ด,63.0,29.8,ER,บุคคลผู้พิการ,UC-Standard
-Oral Rehydration Salt,D0008,40,ซอง,200.0,131.22,OPD-EYE,ชำระเงินเอง,UC-Standard
-Paracetamol 500mg,D0001,24,เม็ด,24.0,13.27,OPD-PED,ชำระเงินเอง,CSMBS-Standard
-Paracetamol 500mg,D0001,33,เม็ด,33.0,15.51,OPD-OBGYN,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
-Paracetamol 500mg,D0001,10,เม็ด,10.0,5.11,OPD-SURG,VIP/ผู้มีอุปการะคุณ,UC-Standard
-Dexamethasone 0.5mg,D0013,7,เม็ด,7.7,3.31,OPD-MED,ประชาชน (สปสช.),CSMBS-Standard
-Cetirizine 10mg,D0007,31,เม็ด,55.8,27.64,OPD-ORTHO,ประชาชน (สปสช.),Private-A
-Paracetamol 500mg,D0001,2,เม็ด,2.0,0.86,OPD-DERM,ประชาชน (สปสช.),SSS-Standard
-Amoxicillin 500mg,D0002,57,แคปซูล,142.5,99.33,OPD-OBGYN,สิทธิสังคมสงเคราะห์,UC-Standard
-Loratadine 10mg,D0011,30,เม็ด,66.0,44.84,OPD-OBGYN,ชำระเงินเอง,Cash
-Cetirizine 10mg,D0007,35,เม็ด,63.0,31.27,OPD-SURG,ประชาชน (สปสช.),Private-A
-Vitamin B Complex,D0015,32,เม็ด,25.6,17.6,OPD-ENT,บุคลากร (สปสช.),CSMBS-Standard
-Normal Saline 0.9% 1000mL,D0010,56,ถุง,2520.0,1482.75,OPD-SURG,ประชาชน (สปสช.),Private-B
-Simvastatin 20mg,D0006,14,เม็ด,28.0,12.5,OPD-PED,ประชาชน (สปสช.),Private-B
-Oral Rehydration Salt,D0008,11,ซอง,55.0,36.16,OPD-MED,นักศึกษา (สวัสดิการ สจล.),SSS-Standard
-Salbutamol Inhaler,D0014,16,หลอด,1920.0,843.05,OPD-MED,ชำระเงินเอง,SSS-Standard
-Amoxicillin 500mg,D0002,30,แคปซูล,75.0,46.77,OPD-DERM,บุคคลผู้พิการ,UC-Standard
-Cetirizine 10mg,D0007,48,เม็ด,86.4,34.84,OPD-ENT,ประชาชน (สปสช.),UC-Standard
-Ibuprofen 400mg,D0009,15,เม็ด,19.5,11.68,OPD-MED,ประชาชน (สปสช.),CSMBS-Standard
-Amlodipine 5mg,D0005,28,เม็ด,42.0,20.0,OPD-EYE,ชำระเงินเอง,UC-Standard
-Cetirizine 10mg,D0007,9,เม็ด,16.2,8.28,OPD-DERM,สิทธิสังคมสงเคราะห์,UC-Standard
-Simvastatin 20mg,D0006,36,เม็ด,72.0,33.34,ER,สิทธิข้าราชการ,UC-Standard
-Amoxicillin 500mg,D0002,46,แคปซูล,115.0,78.99,OPD-ORTHO,บุคคลผู้พิการ,UC-Standard
-Vitamin B Complex,D0015,9,เม็ด,7.2,4.54,OPD-PED,ต้นสังกัด,UC-Standard
-Oral Rehydration Salt,D0008,27,ซอง,135.0,61.16,OPD-ORTHO,ชำระเงินเอง,UC-Standard
-Metformin 500mg,D0004,53,เม็ด,63.6,31.55,OPD-SURG,สิทธิข้าราชการ กทม.,Private-A
-Oral Rehydration Salt,D0008,36,ซอง,180.0,91.31,OPD-PED,นักศึกษา (สปสช.),Cash
-Normal Saline 0.9% 1000mL,D0010,46,ถุง,2070.0,1391.69,OPD-OBGYN,บุคลากร (สวัสดิการ สจล.),UC-Standard
-Metformin 500mg,D0004,5,เม็ด,6.0,2.54,ER,ประชาชน (สปสช.),SSS-Standard
-Paracetamol 500mg,D0001,34,เม็ด,34.0,18.1,OPD-SURG,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
-Cetirizine 10mg,D0007,50,เม็ด,90.0,49.27,OPD-SURG,ต้นสังกัด,Cash
-Cetirizine 10mg,D0007,23,เม็ด,41.4,24.42,OPD-ORTHO,นักศึกษา (สวัสดิการ สจล.),SSS-Standard
-Omeprazole 20mg,D0003,4,แคปซูล,12.0,6.96,OPD-EYE,ประชาชน (สปสช.),Private-A
-Salbutamol Inhaler,D0014,42,หลอด,5040.0,2895.24,OPD-OBGYN,ประชาชน (สปสช.),UC-Standard
-Amoxicillin 500mg,D0002,29,แคปซูล,72.5,37.34,OPD-ORTHO,ประชาชน (สปสช.),UC-Standard
-Simvastatin 20mg,D0006,10,เม็ด,20.0,13.91,OPD-PED,ประชาชน (สปสช.),CSMBS-Standard
-Enalapril 5mg,D0012,26,เม็ด,41.6,26.57,OPD-MED,ประชาชน (สปสช.),SSS-Standard
-Amlodipine 5mg,D0005,35,เม็ด,52.5,22.88,OPD-MED,ประชาชน (สปสช.),UC-Standard
-Loratadine 10mg,D0011,56,เม็ด,123.2,80.24,OPD-EYE,สิทธิข้าราชการ,UC-Standard
-Ibuprofen 400mg,D0009,9,เม็ด,11.7,7.0,OPD-MED,ประชาชน (สปสช.),Cash
-Dexamethasone 0.5mg,D0013,38,เม็ด,41.8,20.92,OPD-ENT,นักศึกษา (สปสช.),UC-Standard
-Enalapril 5mg,D0012,26,เม็ด,41.6,25.77,ER,บุคลากร (สปสช.),UC-Standard
-Metformin 500mg,D0004,33,เม็ด,39.6,24.24,OPD-EYE,บุคคลผู้พิการ,UC-Standard
-Dexamethasone 0.5mg,D0013,50,เม็ด,55.0,26.93,OPD-EYE,สิทธิข้าราชการ กทม.,CSMBS-Standard
-Loratadine 10mg,D0011,2,เม็ด,4.4,3.06,OPD-DERM,สิทธิข้าราชการ กทม.,CSMBS-Standard
-Cetirizine 10mg,D0007,37,เม็ด,66.6,32.37,OPD-OBGYN,บุคลากร (สปสช.),Private-B
-Enalapril 5mg,D0012,50,เม็ด,80.0,52.59,OPD-OBGYN,ชำระเงินเอง,SSS-Standard
-Paracetamol 500mg,D0001,20,เม็ด,20.0,10.44,ER,ชำระเงินเอง,Private-A
-Ibuprofen 400mg,D0009,33,เม็ด,42.9,23.91,OPD-ORTHO,บุคคลผู้พิการ,CSMBS-Standard
-Paracetamol 500mg,D0001,49,เม็ด,49.0,24.19,ER,บุคลากร (สปสช.),UC-Standard
-Vitamin B Complex,D0015,18,เม็ด,14.4,8.38,OPD-ENT,ประชาชน (สปสช.),SSS-Standard
-Metformin 500mg,D0004,49,เม็ด,58.8,29.28,OPD-PED,ประชาชน (สปสช.),Cash
-Vitamin B Complex,D0015,44,เม็ด,35.2,16.74,ER,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,SSS-Standard
-Amlodipine 5mg,D0005,34,เม็ด,51.0,31.38,OPD-EYE,นักศึกษา (สวัสดิการ สจล.),UC-Standard
-Normal Saline 0.9% 1000mL,D0010,32,ถุง,1440.0,721.84,OPD-DERM,สิทธิข้าราชการ กทม.,SSS-Standard
-Salbutamol Inhaler,D0014,43,หลอด,5160.0,2224.66,OPD-DERM,ประชาชน (สปสช.),Private-A
-Salbutamol Inhaler,D0014,45,หลอด,5400.0,3692.36,OPD-DERM,ประชาชน (สปสช.),UC-Standard
-Metformin 500mg,D0004,8,เม็ด,9.6,6.2,OPD-DERM,ประชาชน (สปสช.),CSMBS-Standard
-Loratadine 10mg,D0011,9,เม็ด,19.8,11.88,OPD-OBGYN,ประชาชน (สปสช.),UC-Standard
-Metformin 500mg,D0004,60,เม็ด,72.0,35.71,OPD-SURG,บุคลากร (สวัสดิการ สจล.),UC-Standard
-Paracetamol 500mg,D0001,2,เม็ด,2.0,1.36,OPD-MED,สิทธิข้าราชการ,Private-B
-Dexamethasone 0.5mg,D0013,42,เม็ด,46.2,22.96,OPD-ENT,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",Cash
-Dexamethasone 0.5mg,D0013,44,เม็ด,48.4,26.98,OPD-PED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",Private-A
-Amlodipine 5mg,D0005,25,เม็ด,37.5,15.99,OPD-DERM,บุคลากร (สวัสดิการ สจล.),UC-Standard
-Loratadine 10mg,D0011,48,เม็ด,105.6,68.48,OPD-SURG,สิทธิข้าราชการ,Private-A
-Amoxicillin 500mg,D0002,30,แคปซูล,75.0,50.84,ER,ประชาชน (สปสช.),CSMBS-Standard
-Dexamethasone 0.5mg,D0013,27,เม็ด,29.7,13.72,OPD-DERM,สิทธิสังคมสงเคราะห์,UC-Standard
-Amoxicillin 500mg,D0002,6,แคปซูล,15.0,8.64,OPD-EYE,สิทธิข้าราชการ กทม.,UC-Standard
-Salbutamol Inhaler,D0014,5,หลอด,600.0,261.57,OPD-SURG,ต้นสังกัด,UC-Standard
-Cetirizine 10mg,D0007,55,เม็ด,99.0,40.74,ER,ประชาชน (สปสช.),UC-Standard
-Omeprazole 20mg,D0003,3,แคปซูล,9.0,5.01,OPD-OBGYN,สิทธิข้าราชการ กทม.,UC-Standard
-Metformin 500mg,D0004,40,เม็ด,48.0,30.43,OPD-MED,ค่าใช้จ่ายของแผนก,UC-Standard
-Cetirizine 10mg,D0007,44,เม็ด,79.2,33.68,OPD-OBGYN,สิทธิข้าราชการ,CSMBS-Standard
-Enalapril 5mg,D0012,37,เม็ด,59.2,27.02,OPD-PED,บุคลากร (สปสช.),UC-Standard
-Simvastatin 20mg,D0006,9,เม็ด,18.0,8.22,OPD-OBGYN,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
-Dexamethasone 0.5mg,D0013,47,เม็ด,51.7,34.8,OPD-MED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
-Enalapril 5mg,D0012,37,เม็ด,59.2,34.2,OPD-SURG,ประชาชน (สปสช.),SSS-Standard
-Enalapril 5mg,D0012,28,เม็ด,44.8,24.23,OPD-MED,สิทธิข้าราชการ,UC-Standard
-Dexamethasone 0.5mg,D0013,17,เม็ด,18.7,10.69,OPD-ENT,บุคลากร (สปสช.),Private-B
-Dexamethasone 0.5mg,D0013,55,เม็ด,60.5,26.92,OPD-PED,สิทธิข้าราชการ,UC-Standard
-Enalapril 5mg,D0012,22,เม็ด,35.2,15.09,OPD-ENT,ต้นสังกัด,UC-Standard
-Simvastatin 20mg,D0006,1,เม็ด,2.0,1.25,OPD-ORTHO,นักศึกษา (สปสช.),UC-Standard
-Oral Rehydration Salt,D0008,2,ซอง,10.0,5.8,ER,นักศึกษา (สวัสดิการ สจล.),UC-Standard
-Oral Rehydration Salt,D0008,36,ซอง,180.0,79.94,OPD-MED,ประชาชน (สปสช.),UC-Standard
-Vitamin B Complex,D0015,50,เม็ด,40.0,19.41,OPD-PED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",Cash
-Amoxicillin 500mg,D0002,33,แคปซูล,82.5,46.47,ER,บุคลากร (สวัสดิการ สจล.),UC-Standard
-Enalapril 5mg,D0012,54,เม็ด,86.4,52.13,OPD-EYE,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
-Omeprazole 20mg,D0003,12,แคปซูล,36.0,18.78,ER,ประชาชน (สปสช.),UC-Standard
-Ibuprofen 400mg,D0009,2,เม็ด,2.6,1.6,OPD-PED,สิทธิข้าราชการ,Private-B
-Paracetamol 500mg,D0001,4,เม็ด,4.0,2.54,OPD-OBGYN,สิทธิข้าราชการ กทม.,SSS-Standard
-Oral Rehydration Salt,D0008,5,ซอง,25.0,10.99,OPD-ORTHO,บุคลากร (สวัสดิการ สจล.),SSS-Standard
-Oral Rehydration Salt,D0008,4,ซอง,20.0,8.88,OPD-ORTHO,ชำระเงินเอง,SSS-Standard
-Dexamethasone 0.5mg,D0013,53,เม็ด,58.3,31.38,OPD-ENT,นักศึกษา (สวัสดิการ สจล.),UC-Standard
-Salbutamol Inhaler,D0014,14,หลอด,1680.0,1152.41,OPD-DERM,ชำระเงินเอง,SSS-Standard
-Paracetamol 500mg,D0001,45,เม็ด,45.0,24.79,OPD-ENT,บุคลากร (สปสช.),UC-Standard
-Salbutamol Inhaler,D0014,35,หลอด,4200.0,1907.51,OPD-ORTHO,สิทธิข้าราชการ กทม.,CSMBS-Standard
-Omeprazole 20mg,D0003,5,แคปซูล,15.0,9.13,OPD-PED,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,Cash
-Ibuprofen 400mg,D0009,3,เม็ด,3.9,1.63,OPD-EYE,นักศึกษา (สวัสดิการ สจล.),SSS-Standard
-Omeprazole 20mg,D0003,34,แคปซูล,102.0,46.56,OPD-ORTHO,ชำระเงินเอง,CSMBS-Standard
-Amlodipine 5mg,D0005,23,เม็ด,34.5,13.9,OPD-SURG,ค่าใช้จ่ายของแผนก,UC-Standard
-Loratadine 10mg,D0011,15,เม็ด,33.0,22.37,OPD-ORTHO,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
-Simvastatin 20mg,D0006,60,เม็ด,120.0,82.27,OPD-ENT,ชำระเงินเอง,CSMBS-Standard
-Enalapril 5mg,D0012,52,เม็ด,83.2,52.66,OPD-ENT,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",CSMBS-Standard
-Ibuprofen 400mg,D0009,50,เม็ด,65.0,34.26,OPD-PED,VIP/ผู้มีอุปการะคุณ,UC-Standard
-Dexamethasone 0.5mg,D0013,39,เม็ด,42.9,28.68,OPD-OBGYN,บุคลากร (สปสช.),CSMBS-Standard
-Simvastatin 20mg,D0006,23,เม็ด,46.0,23.22,OPD-PED,สิทธิข้าราชการ,UC-Standard
-Oral Rehydration Salt,D0008,13,ซอง,65.0,31.57,OPD-EYE,ชำระเงินเอง,UC-Standard
-Salbutamol Inhaler,D0014,59,หลอด,7080.0,3553.52,OPD-PED,VIP/ผู้มีอุปการะคุณ,UC-Standard
-Paracetamol 500mg,D0001,47,เม็ด,47.0,30.94,OPD-ORTHO,ประชาชน (สปสช.),UC-Standard
-Amlodipine 5mg,D0005,31,เม็ด,46.5,19.12,OPD-EYE,ชำระเงินเอง,Private-A
-Ibuprofen 400mg,D0009,29,เม็ด,37.7,20.11,OPD-DERM,ชำระเงินเอง,UC-Standard
-Enalapril 5mg,D0012,43,เม็ด,68.8,34.36,OPD-MED,VIP/ผู้มีอุปการะคุณ,UC-Standard
-Dexamethasone 0.5mg,D0013,18,เม็ด,19.8,12.82,OPD-MED,บุคลากร (สปสช.),CSMBS-Standard
-Oral Rehydration Salt,D0008,48,ซอง,240.0,151.41,OPD-ORTHO,บุคคลผู้พิการ,CSMBS-Standard
-Vitamin B Complex,D0015,48,เม็ด,38.4,24.5,ER,ชำระเงินเอง,Cash
-Oral Rehydration Salt,D0008,8,ซอง,40.0,25.33,OPD-MED,VIP/ผู้มีอุปการะคุณ,UC-Standard
-Omeprazole 20mg,D0003,55,แคปซูล,165.0,93.5,OPD-ORTHO,บุคลากร (สวัสดิการ สจล.),Private-A
-Dexamethasone 0.5mg,D0013,17,เม็ด,18.7,10.84,OPD-EYE,สิทธิข้าราชการ กทม.,SSS-Standard
-Loratadine 10mg,D0011,52,เม็ด,114.4,76.8,OPD-ENT,ประชาชน (สปสช.),SSS-Standard
-Ibuprofen 400mg,D0009,19,เม็ด,24.7,12.02,OPD-SURG,สิทธิข้าราชการ กทม.,UC-Standard
-Amoxicillin 500mg,D0002,40,แคปซูล,100.0,53.99,OPD-OBGYN,สิทธิข้าราชการ กทม.,UC-Standard
-Dexamethasone 0.5mg,D0013,56,เม็ด,61.6,40.35,OPD-ORTHO,ประชาชน (สปสช.),SSS-Standard
-Salbutamol Inhaler,D0014,18,หลอด,2160.0,1178.88,OPD-ENT,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
-Amoxicillin 500mg,D0002,35,แคปซูล,87.5,50.68,ER,ค่าใช้จ่ายของแผนก,UC-Standard
-Omeprazole 20mg,D0003,29,แคปซูล,87.0,54.92,ER,ประชาชน (สปสช.),SSS-Standard
-Oral Rehydration Salt,D0008,54,ซอง,270.0,143.75,OPD-ENT,สิทธิข้าราชการ กทม.,CSMBS-Standard
-Salbutamol Inhaler,D0014,28,หลอด,3360.0,1907.63,ER,บุคคลผู้พิการ,SSS-Standard
-Amoxicillin 500mg,D0002,15,แคปซูล,37.5,20.82,OPD-PED,บุคลากร (สปสช.),Private-A
-Omeprazole 20mg,D0003,56,แคปซูล,168.0,82.52,OPD-MED,ประชาชน (สปสช.),UC-Standard
-Omeprazole 20mg,D0003,39,แคปซูล,117.0,51.36,OPD-ENT,สิทธิข้าราชการ,UC-Standard
-Salbutamol Inhaler,D0014,38,หลอด,4560.0,2449.56,OPD-SURG,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),UC-Standard
-Enalapril 5mg,D0012,35,เม็ด,56.0,24.04,OPD-ORTHO,บุคคลผู้พิการ,UC-Standard
-Salbutamol Inhaler,D0014,45,หลอด,5400.0,3624.04,OPD-PED,ชำระเงินเอง,Cash
-Ibuprofen 400mg,D0009,22,เม็ด,28.6,18.76,OPD-ENT,นักศึกษา (สปสช.),UC-Standard
-Simvastatin 20mg,D0006,32,เม็ด,64.0,33.55,OPD-SURG,ค่าใช้จ่ายของแผนก,UC-Standard
-Paracetamol 500mg,D0001,26,เม็ด,26.0,15.69,OPD-DERM,สิทธิข้าราชการ,CSMBS-Standard
-Metformin 500mg,D0004,57,เม็ด,68.4,37.45,OPD-DERM,นักศึกษา (สปสช.),UC-Standard
-Paracetamol 500mg,D0001,43,เม็ด,43.0,28.08,OPD-MED,ประชาชน (สปสช.),Private-B
-Vitamin B Complex,D0015,27,เม็ด,21.6,14.82,OPD-PED,ประชาชน (สปสช.),SSS-Standard
-Ibuprofen 400mg,D0009,30,เม็ด,39.0,23.19,ER,ชำระเงินเอง,SSS-Standard
-Normal Saline 0.9% 1000mL,D0010,27,ถุง,1215.0,527.75,OPD-DERM,ชำระเงินเอง,SSS-Standard
-Cetirizine 10mg,D0007,43,เม็ด,77.4,44.2,OPD-MED,ชำระเงินเอง,UC-Standard
-Amoxicillin 500mg,D0002,27,แคปซูล,67.5,45.82,OPD-OBGYN,ชำระเงินเอง,Private-A
-Simvastatin 20mg,D0006,18,เม็ด,36.0,15.34,OPD-PED,สิทธิข้าราชการ,SSS-Standard
-Metformin 500mg,D0004,37,เม็ด,44.4,22.05,OPD-EYE,ประชาชน (สปสช.),SSS-Standard
-Salbutamol Inhaler,D0014,31,หลอด,3720.0,2362.18,OPD-MED,นักศึกษา (สปสช.),Private-A
-Oral Rehydration Salt,D0008,56,ซอง,280.0,169.01,OPD-OBGYN,สิทธิข้าราชการ กทม.,UC-Standard
-Enalapril 5mg,D0012,14,เม็ด,22.4,9.54,OPD-EYE,นักศึกษา (สปสช.),UC-Standard
-Enalapril 5mg,D0012,41,เม็ด,65.6,38.39,ER,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",Private-A
-Omeprazole 20mg,D0003,23,แคปซูล,69.0,43.33,OPD-DERM,นักศึกษา (สวัสดิการ สจล.),UC-Standard
-Omeprazole 20mg,D0003,25,แคปซูล,75.0,48.26,OPD-OBGYN,ประชาชน (สปสช.),SSS-Standard
-Dexamethasone 0.5mg,D0013,2,เม็ด,2.2,1.23,OPD-ORTHO,ประชาชน (สปสช.),Private-A
-Salbutamol Inhaler,D0014,39,หลอด,4680.0,2034.84,OPD-ENT,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",CSMBS-Standard
-Enalapril 5mg,D0012,34,เม็ด,54.4,22.98,OPD-ENT,ประชาชน (สปสช.),Cash
-Enalapril 5mg,D0012,60,เม็ด,96.0,65.21,OPD-ORTHO,ชำระเงินเอง,UC-Standard
-Salbutamol Inhaler,D0014,33,หลอด,3960.0,2129.12,OPD-ORTHO,ชำระเงินเอง,Private-A
-Oral Rehydration Salt,D0008,3,ซอง,15.0,8.38,OPD-ORTHO,ประชาชน (สปสช.),Cash
-Amlodipine 5mg,D0005,44,เม็ด,66.0,39.33,OPD-SURG,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",Cash
-Cetirizine 10mg,D0007,54,เม็ด,97.2,41.93,OPD-SURG,บุคลากร (สวัสดิการ สจล.),Private-A
-Loratadine 10mg,D0011,25,เม็ด,55.0,30.74,OPD-OBGYN,ชำระเงินเอง,CSMBS-Standard
-Oral Rehydration Salt,D0008,43,ซอง,215.0,120.18,ER,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),Private-B
-Ibuprofen 400mg,D0009,42,เม็ด,54.6,28.01,OPD-OBGYN,ประชาชน (สปสช.),UC-Standard
-Amoxicillin 500mg,D0002,29,แคปซูล,72.5,34.99,OPD-SURG,สิทธิข้าราชการ กทม.,CSMBS-Standard
-Loratadine 10mg,D0011,45,เม็ด,99.0,52.34,OPD-ORTHO,สิทธิข้าราชการ,UC-Standard
-Salbutamol Inhaler,D0014,38,หลอด,4560.0,3173.52,ER,บุคลากร (สปสช.),UC-Standard
-Omeprazole 20mg,D0003,19,แคปซูล,57.0,29.96,OPD-DERM,นักศึกษา (สปสช.),UC-Standard
-Vitamin B Complex,D0015,35,เม็ด,28.0,12.0,ER,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
-Paracetamol 500mg,D0001,23,เม็ด,23.0,10.45,OPD-PED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
-Enalapril 5mg,D0012,3,เม็ด,4.8,2.79,OPD-SURG,สิทธิข้าราชการ,Cash
-Metformin 500mg,D0004,12,เม็ด,14.4,9.31,OPD-DERM,ชำระเงินเอง,CSMBS-Standard
-Amlodipine 5mg,D0005,4,เม็ด,6.0,4.19,OPD-ORTHO,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,Private-A
-Omeprazole 20mg,D0003,15,แคปซูล,45.0,18.79,OPD-PED,บุคลากร (สวัสดิการ สจล.),UC-Standard
-Paracetamol 500mg,D0001,50,เม็ด,50.0,25.76,OPD-SURG,สิทธิสังคมสงเคราะห์,Cash
-Simvastatin 20mg,D0006,28,เม็ด,56.0,23.79,OPD-ORTHO,นักศึกษา (สปสช.),Private-A
-Enalapril 5mg,D0012,38,เม็ด,60.8,40.41,OPD-EYE,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",Private-A
-Omeprazole 20mg,D0003,23,แคปซูล,69.0,40.43,OPD-SURG,VIP/ผู้มีอุปการะคุณ,Cash
-Ibuprofen 400mg,D0009,10,เม็ด,13.0,5.56,OPD-DERM,ประชาชน (สปสช.),UC-Standard
-Amoxicillin 500mg,D0002,22,แคปซูล,55.0,22.56,OPD-OBGYN,ค่าใช้จ่ายของแผนก,UC-Standard
-Vitamin B Complex,D0015,39,เม็ด,31.2,13.53,ER,ค่าใช้จ่ายของแผนก,UC-Standard
+Cetirizine 10mg,D0007,57,เม็ด,102.6,45.71,OPD-OBGYN,ประชาชน (สปสช.),UC-Standard
+Omeprazole 20mg,D0003,53,แคปซูล,159.0,68.65,OPD-OBGYN,ประชาชน (สปสช.),Cash
+Dexamethasone 0.5mg,D0013,33,เม็ด,36.3,18.85,OPD-ORTHO,ต้นสังกัด,Private-B
+Enalapril 5mg,D0012,19,เม็ด,30.4,19.85,OPD-OBGYN,ประชาชน (สปสช.),UC-Standard
+Omeprazole 20mg,D0003,50,แคปซูล,150.0,98.33,OPD-MED,นักศึกษา (สวัสดิการ สจล.),UC-Standard
+Amoxicillin 500mg,D0002,60,แคปซูล,150.0,91.42,OPD-PED,ชำระเงินเอง,UC-Standard
+Vitamin B Complex,D0015,18,เม็ด,14.4,8.49,ER,บุคลากร (สปสช.),SSS-Standard
+Normal Saline 0.9% 1000mL,D0010,10,ถุง,450.0,226.98,OPD-EYE,ประชาชน (สปสช.),UC-Standard
+Metformin 500mg,D0004,33,เม็ด,39.6,17.51,OPD-MED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Loratadine 10mg,D0011,8,เม็ด,17.6,8.82,OPD-DERM,ประชาชน (สปสช.),UC-Standard
+Dexamethasone 0.5mg,D0013,58,เม็ด,63.8,37.09,ER,ค่าใช้จ่ายของแผนก,UC-Standard
 Enalapril 5mg,D0012,9,เม็ด,14.4,9.44,OPD-EYE,ชำระเงินเอง,SSS-Standard
 Cetirizine 10mg,D0007,36,เม็ด,64.8,33.56,OPD-PED,ประชาชน (สปสช.),UC-Standard
 Amoxicillin 500mg,D0002,32,แคปซูล,80.0,44.06,OPD-PED,ประชาชน (สปสช.),UC-Standard
@@ -18734,3 +17837,1284 @@ Paracetamol 500mg,D0001,59,เม็ด,59.0,33.57,OPD-DERM,นักศึก�
 Oral Rehydration Salt,D0008,6,ซอง,30.0,13.93,OPD-DERM,บุคลากร (สปสช.),UC-Standard
 Paracetamol 500mg,D0001,26,เม็ด,26.0,16.84,OPD-MED,สิทธิข้าราชการ,SSS-Standard
 Dexamethasone 0.5mg,D0013,15,เม็ด,16.5,8.87,OPD-ORTHO,ประชาชน (สปสช.),SSS-Standard
+Simvastatin 20mg,D0006,60,เม็ด,120.0,75.12,OPD-OBGYN,สิทธิข้าราชการ กทม.,CSMBS-Standard
+Salbutamol Inhaler,D0014,16,หลอด,1920.0,769.87,OPD-DERM,ค่าใช้จ่ายของแผนก,CSMBS-Standard
+Amlodipine 5mg,D0005,45,เม็ด,67.5,43.42,OPD-SURG,นักศึกษา (สปสช.),UC-Standard
+Normal Saline 0.9% 1000mL,D0010,46,ถุง,2070.0,1197.02,ER,ประชาชน (สปสช.),UC-Standard
+Loratadine 10mg,D0011,43,เม็ด,94.6,63.53,OPD-SURG,ประชาชน (สปสช.),SSS-Standard
+Omeprazole 20mg,D0003,16,แคปซูล,48.0,30.94,OPD-ENT,ต้นสังกัด,Cash
+Omeprazole 20mg,D0003,7,แคปซูล,21.0,14.66,OPD-SURG,นักศึกษา (สปสช.),SSS-Standard
+Loratadine 10mg,D0011,50,เม็ด,110.0,60.24,OPD-MED,ชำระเงินเอง,UC-Standard
+Vitamin B Complex,D0015,28,เม็ด,22.4,9.96,OPD-MED,บุคคลผู้พิการ,UC-Standard
+Salbutamol Inhaler,D0014,8,หลอด,960.0,532.89,OPD-EYE,VIP/ผู้มีอุปการะคุณ,UC-Standard
+Dexamethasone 0.5mg,D0013,8,เม็ด,8.8,3.75,OPD-ORTHO,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",SSS-Standard
+Oral Rehydration Salt,D0008,19,ซอง,95.0,60.99,OPD-MED,ประชาชน (สปสช.),UC-Standard
+Paracetamol 500mg,D0001,52,เม็ด,52.0,34.05,OPD-MED,นักศึกษา (สวัสดิการ สจล.),SSS-Standard
+Ibuprofen 400mg,D0009,33,เม็ด,42.9,19.45,OPD-MED,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),SSS-Standard
+Amlodipine 5mg,D0005,39,เม็ด,58.5,33.83,OPD-OBGYN,ชำระเงินเอง,UC-Standard
+Metformin 500mg,D0004,4,เม็ด,4.8,2.82,OPD-ENT,นักศึกษา (สวัสดิการ สจล.),Private-A
+Loratadine 10mg,D0011,45,เม็ด,99.0,67.38,ER,บุคลากร (สวัสดิการ สจล.),Private-A
+Amoxicillin 500mg,D0002,5,แคปซูล,12.5,5.04,OPD-ORTHO,บุคคลผู้พิการ,UC-Standard
+Metformin 500mg,D0004,4,เม็ด,4.8,2.16,ER,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Simvastatin 20mg,D0006,47,เม็ด,94.0,62.41,OPD-OBGYN,บุคคลผู้พิการ,UC-Standard
+Cetirizine 10mg,D0007,5,เม็ด,9.0,3.63,ER,ชำระเงินเอง,CSMBS-Standard
+Dexamethasone 0.5mg,D0013,3,เม็ด,3.3,1.62,OPD-OBGYN,สิทธิข้าราชการ,UC-Standard
+Ibuprofen 400mg,D0009,56,เม็ด,72.8,44.07,OPD-PED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",Private-B
+Cetirizine 10mg,D0007,59,เม็ด,106.2,71.62,OPD-SURG,บุคลากร (สปสช.),UC-Standard
+Dexamethasone 0.5mg,D0013,54,เม็ด,59.4,33.2,OPD-PED,ประชาชน (สปสช.),CSMBS-Standard
+Paracetamol 500mg,D0001,17,เม็ด,17.0,9.29,OPD-PED,สิทธิข้าราชการ,UC-Standard
+Salbutamol Inhaler,D0014,44,หลอด,5280.0,3486.64,OPD-MED,สิทธิข้าราชการ กทม.,CSMBS-Standard
+Dexamethasone 0.5mg,D0013,30,เม็ด,33.0,22.45,OPD-EYE,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),UC-Standard
+Omeprazole 20mg,D0003,42,แคปซูล,126.0,67.84,OPD-OBGYN,สิทธิข้าราชการ,UC-Standard
+Omeprazole 20mg,D0003,1,แคปซูล,3.0,1.24,OPD-MED,สิทธิข้าราชการ,SSS-Standard
+Enalapril 5mg,D0012,36,เม็ด,57.6,39.57,OPD-DERM,VIP/ผู้มีอุปการะคุณ,SSS-Standard
+Normal Saline 0.9% 1000mL,D0010,58,ถุง,2610.0,1656.84,OPD-PED,ประชาชน (สปสช.),CSMBS-Standard
+Amoxicillin 500mg,D0002,55,แคปซูล,137.5,56.28,OPD-SURG,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),UC-Standard
+Normal Saline 0.9% 1000mL,D0010,58,ถุง,2610.0,1291.86,OPD-PED,ประชาชน (สปสช.),UC-Standard
+Simvastatin 20mg,D0006,25,เม็ด,50.0,27.31,OPD-EYE,ชำระเงินเอง,UC-Standard
+Enalapril 5mg,D0012,52,เม็ด,83.2,47.56,OPD-PED,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),Cash
+Salbutamol Inhaler,D0014,55,หลอด,6600.0,2867.93,OPD-EYE,สิทธิข้าราชการ,CSMBS-Standard
+Paracetamol 500mg,D0001,35,เม็ด,35.0,18.12,OPD-ENT,ประชาชน (สปสช.),Private-A
+Simvastatin 20mg,D0006,42,เม็ด,84.0,46.52,OPD-PED,สิทธิข้าราชการ,UC-Standard
+Normal Saline 0.9% 1000mL,D0010,32,ถุง,1440.0,965.63,OPD-ENT,สิทธิข้าราชการ,Private-B
+Enalapril 5mg,D0012,51,เม็ด,81.6,43.58,OPD-OBGYN,บุคลากร (สปสช.),SSS-Standard
+Cetirizine 10mg,D0007,33,เม็ด,59.4,31.13,OPD-ENT,ประชาชน (สปสช.),UC-Standard
+Simvastatin 20mg,D0006,49,เม็ด,98.0,58.94,OPD-OBGYN,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),Private-B
+Omeprazole 20mg,D0003,29,แคปซูล,87.0,54.49,OPD-MED,สิทธิสังคมสงเคราะห์,SSS-Standard
+Salbutamol Inhaler,D0014,22,หลอด,2640.0,1649.16,OPD-ENT,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",Cash
+Cetirizine 10mg,D0007,5,เม็ด,9.0,5.7,OPD-DERM,ชำระเงินเอง,CSMBS-Standard
+Omeprazole 20mg,D0003,28,แคปซูล,84.0,39.55,OPD-EYE,ค่าใช้จ่ายของแผนก,UC-Standard
+Dexamethasone 0.5mg,D0013,14,เม็ด,15.4,8.71,OPD-DERM,ประชาชน (สปสช.),UC-Standard
+Omeprazole 20mg,D0003,41,แคปซูล,123.0,72.26,OPD-PED,สิทธิข้าราชการ,Cash
+Normal Saline 0.9% 1000mL,D0010,35,ถุง,1575.0,761.52,OPD-SURG,บุคลากร (สวัสดิการ สจล.),SSS-Standard
+Loratadine 10mg,D0011,54,เม็ด,118.8,64.19,OPD-OBGYN,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
+Salbutamol Inhaler,D0014,17,หลอด,2040.0,1389.6,OPD-MED,นักศึกษา (สปสช.),UC-Standard
+Omeprazole 20mg,D0003,16,แคปซูล,48.0,26.54,OPD-OBGYN,ชำระเงินเอง,SSS-Standard
+Loratadine 10mg,D0011,39,เม็ด,85.8,49.25,ER,ประชาชน (สปสช.),UC-Standard
+Metformin 500mg,D0004,10,เม็ด,12.0,6.3,OPD-ENT,ชำระเงินเอง,UC-Standard
+Dexamethasone 0.5mg,D0013,41,เม็ด,45.1,29.87,OPD-MED,ประชาชน (สปสช.),Private-B
+Simvastatin 20mg,D0006,17,เม็ด,34.0,14.18,OPD-OBGYN,สิทธิข้าราชการ กทม.,UC-Standard
+Omeprazole 20mg,D0003,44,แคปซูล,132.0,89.06,OPD-PED,สิทธิข้าราชการ,UC-Standard
+Normal Saline 0.9% 1000mL,D0010,49,ถุง,2205.0,955.22,OPD-ENT,ชำระเงินเอง,UC-Standard
+Simvastatin 20mg,D0006,24,เม็ด,48.0,30.81,OPD-ENT,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Normal Saline 0.9% 1000mL,D0010,33,ถุง,1485.0,856.81,OPD-ENT,ประชาชน (สปสช.),CSMBS-Standard
+Ibuprofen 400mg,D0009,29,เม็ด,37.7,17.37,OPD-PED,ประชาชน (สปสช.),UC-Standard
+Dexamethasone 0.5mg,D0013,51,เม็ด,56.1,26.54,OPD-SURG,สิทธิข้าราชการ,SSS-Standard
+Omeprazole 20mg,D0003,17,แคปซูล,51.0,22.24,OPD-PED,ชำระเงินเอง,CSMBS-Standard
+Loratadine 10mg,D0011,7,เม็ด,15.4,7.39,OPD-SURG,ชำระเงินเอง,UC-Standard
+Salbutamol Inhaler,D0014,38,หลอด,4560.0,2911.18,OPD-PED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",SSS-Standard
+Loratadine 10mg,D0011,26,เม็ด,57.2,34.45,OPD-EYE,นักศึกษา (สปสช.),UC-Standard
+Vitamin B Complex,D0015,15,เม็ด,12.0,6.56,OPD-EYE,ประชาชน (สปสช.),CSMBS-Standard
+Dexamethasone 0.5mg,D0013,52,เม็ด,57.2,36.16,OPD-OBGYN,ประชาชน (สปสช.),UC-Standard
+Metformin 500mg,D0004,4,เม็ด,4.8,2.62,OPD-PED,ประชาชน (สปสช.),CSMBS-Standard
+Dexamethasone 0.5mg,D0013,59,เม็ด,64.9,32.91,OPD-ENT,บุคคลผู้พิการ,UC-Standard
+Metformin 500mg,D0004,48,เม็ด,57.6,25.94,OPD-ORTHO,สิทธิสังคมสงเคราะห์,UC-Standard
+Vitamin B Complex,D0015,2,เม็ด,1.6,0.79,OPD-ORTHO,นักศึกษา (สวัสดิการ สจล.),UC-Standard
+Omeprazole 20mg,D0003,21,แคปซูล,63.0,34.95,OPD-OBGYN,ประชาชน (สปสช.),UC-Standard
+Paracetamol 500mg,D0001,50,เม็ด,50.0,24.51,ER,ประชาชน (สปสช.),Cash
+Dexamethasone 0.5mg,D0013,43,เม็ด,47.3,30.4,OPD-ENT,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),UC-Standard
+Enalapril 5mg,D0012,50,เม็ด,80.0,55.34,OPD-DERM,ประชาชน (สปสช.),UC-Standard
+Loratadine 10mg,D0011,38,เม็ด,83.6,40.79,OPD-MED,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,SSS-Standard
+Ibuprofen 400mg,D0009,25,เม็ด,32.5,18.97,OPD-EYE,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,CSMBS-Standard
+Omeprazole 20mg,D0003,49,แคปซูล,147.0,93.28,OPD-DERM,ชำระเงินเอง,SSS-Standard
+Oral Rehydration Salt,D0008,48,ซอง,240.0,142.69,OPD-ENT,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Loratadine 10mg,D0011,17,เม็ด,37.4,21.03,OPD-DERM,บุคลากร (สปสช.),UC-Standard
+Oral Rehydration Salt,D0008,20,ซอง,100.0,53.34,OPD-DERM,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,Cash
+Amlodipine 5mg,D0005,44,เม็ด,66.0,34.25,OPD-MED,ประชาชน (สปสช.),Private-B
+Metformin 500mg,D0004,32,เม็ด,38.4,22.55,OPD-PED,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),UC-Standard
+Metformin 500mg,D0004,14,เม็ด,16.8,10.68,OPD-DERM,ชำระเงินเอง,Private-A
+Simvastatin 20mg,D0006,47,เม็ด,94.0,45.06,OPD-MED,บุคคลผู้พิการ,UC-Standard
+Normal Saline 0.9% 1000mL,D0010,7,ถุง,315.0,144.76,OPD-OBGYN,ชำระเงินเอง,UC-Standard
+Amlodipine 5mg,D0005,18,เม็ด,27.0,13.02,OPD-DERM,ชำระเงินเอง,SSS-Standard
+Salbutamol Inhaler,D0014,58,หลอด,6960.0,4779.84,OPD-SURG,สิทธิข้าราชการ,UC-Standard
+Amlodipine 5mg,D0005,31,เม็ด,46.5,31.76,ER,นักศึกษา (สปสช.),SSS-Standard
+Vitamin B Complex,D0015,1,เม็ด,0.8,0.45,OPD-EYE,ประชาชน (สปสช.),SSS-Standard
+Dexamethasone 0.5mg,D0013,37,เม็ด,40.7,26.82,OPD-ORTHO,ประชาชน (สปสช.),SSS-Standard
+Metformin 500mg,D0004,43,เม็ด,51.6,35.4,OPD-SURG,บุคลากร (สปสช.),SSS-Standard
+Amoxicillin 500mg,D0002,18,แคปซูล,45.0,30.7,OPD-OBGYN,ประชาชน (สปสช.),SSS-Standard
+Metformin 500mg,D0004,31,เม็ด,37.2,24.59,OPD-SURG,ประชาชน (สปสช.),Private-A
+Enalapril 5mg,D0012,40,เม็ด,64.0,31.87,OPD-ENT,ค่าใช้จ่ายของแผนก,SSS-Standard
+Normal Saline 0.9% 1000mL,D0010,11,ถุง,495.0,274.1,OPD-DERM,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Amoxicillin 500mg,D0002,43,แคปซูล,107.5,65.59,OPD-ORTHO,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,SSS-Standard
+Amlodipine 5mg,D0005,20,เม็ด,30.0,16.32,OPD-PED,ประชาชน (สปสช.),SSS-Standard
+Vitamin B Complex,D0015,4,เม็ด,3.2,1.79,OPD-PED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Oral Rehydration Salt,D0008,27,ซอง,135.0,85.25,OPD-MED,สิทธิข้าราชการ,Private-A
+Amlodipine 5mg,D0005,27,เม็ด,40.5,19.74,OPD-DERM,ประชาชน (สปสช.),UC-Standard
+Amlodipine 5mg,D0005,23,เม็ด,34.5,24.1,OPD-DERM,สิทธิข้าราชการ กทม.,UC-Standard
+Omeprazole 20mg,D0003,52,แคปซูล,156.0,77.43,OPD-PED,ชำระเงินเอง,UC-Standard
+Vitamin B Complex,D0015,48,เม็ด,38.4,19.67,OPD-OBGYN,สิทธิข้าราชการ กทม.,UC-Standard
+Dexamethasone 0.5mg,D0013,8,เม็ด,8.8,4.64,ER,นักศึกษา (สปสช.),UC-Standard
+Metformin 500mg,D0004,51,เม็ด,61.2,25.81,OPD-PED,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
+Amoxicillin 500mg,D0002,14,แคปซูล,35.0,23.29,OPD-OBGYN,ประชาชน (สปสช.),SSS-Standard
+Paracetamol 500mg,D0001,58,เม็ด,58.0,28.57,OPD-EYE,ชำระเงินเอง,UC-Standard
+Vitamin B Complex,D0015,39,เม็ด,31.2,21.5,OPD-DERM,สิทธิข้าราชการ,UC-Standard
+Salbutamol Inhaler,D0014,22,หลอด,2640.0,1609.39,OPD-OBGYN,ชำระเงินเอง,UC-Standard
+Paracetamol 500mg,D0001,22,เม็ด,22.0,11.58,OPD-ORTHO,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Enalapril 5mg,D0012,3,เม็ด,4.8,2.1,OPD-MED,ค่าใช้จ่ายของแผนก,Private-A
+Vitamin B Complex,D0015,27,เม็ด,21.6,9.01,OPD-SURG,ประชาชน (สปสช.),SSS-Standard
+Metformin 500mg,D0004,33,เม็ด,39.6,27.01,OPD-MED,ชำระเงินเอง,SSS-Standard
+Ibuprofen 400mg,D0009,39,เม็ด,50.7,22.24,OPD-MED,สิทธิข้าราชการ,UC-Standard
+Paracetamol 500mg,D0001,7,เม็ด,7.0,4.08,OPD-PED,ชำระเงินเอง,Cash
+Enalapril 5mg,D0012,35,เม็ด,56.0,38.66,OPD-OBGYN,สิทธิข้าราชการ,UC-Standard
+Simvastatin 20mg,D0006,34,เม็ด,68.0,30.71,OPD-DERM,ประชาชน (สปสช.),CSMBS-Standard
+Simvastatin 20mg,D0006,50,เม็ด,100.0,66.16,OPD-ENT,บุคลากร (สปสช.),UC-Standard
+Salbutamol Inhaler,D0014,60,หลอด,7200.0,3250.9,OPD-ENT,ชำระเงินเอง,CSMBS-Standard
+Metformin 500mg,D0004,58,เม็ด,69.6,41.77,OPD-EYE,ประชาชน (สปสช.),Private-B
+Ibuprofen 400mg,D0009,25,เม็ด,32.5,20.38,OPD-DERM,นักศึกษา (สวัสดิการ สจล.),CSMBS-Standard
+Dexamethasone 0.5mg,D0013,22,เม็ด,24.2,13.24,OPD-SURG,ประชาชน (สปสช.),Cash
+Metformin 500mg,D0004,9,เม็ด,10.8,5.87,OPD-ENT,ชำระเงินเอง,CSMBS-Standard
+Amlodipine 5mg,D0005,46,เม็ด,69.0,30.77,OPD-ENT,ประชาชน (สปสช.),Cash
+Vitamin B Complex,D0015,11,เม็ด,8.8,4.57,OPD-DERM,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Loratadine 10mg,D0011,43,เม็ด,94.6,52.48,OPD-OBGYN,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),SSS-Standard
+Simvastatin 20mg,D0006,26,เม็ด,52.0,32.31,OPD-SURG,ประชาชน (สปสช.),Cash
+Enalapril 5mg,D0012,26,เม็ด,41.6,21.57,ER,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",Cash
+Salbutamol Inhaler,D0014,28,หลอด,3360.0,1490.61,OPD-EYE,ประชาชน (สปสช.),CSMBS-Standard
+Loratadine 10mg,D0011,18,เม็ด,39.6,25.7,OPD-MED,สิทธิข้าราชการ,UC-Standard
+Omeprazole 20mg,D0003,42,แคปซูล,126.0,52.31,OPD-ORTHO,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),SSS-Standard
+Metformin 500mg,D0004,54,เม็ด,64.8,28.68,OPD-ENT,บุคลากร (สปสช.),UC-Standard
+Cetirizine 10mg,D0007,56,เม็ด,100.8,48.2,OPD-PED,นักศึกษา (สปสช.),UC-Standard
+Simvastatin 20mg,D0006,10,เม็ด,20.0,9.88,OPD-MED,สิทธิข้าราชการ,SSS-Standard
+Paracetamol 500mg,D0001,20,เม็ด,20.0,8.04,OPD-SURG,นักศึกษา (สวัสดิการ สจล.),UC-Standard
+Dexamethasone 0.5mg,D0013,7,เม็ด,7.7,4.68,OPD-DERM,สิทธิข้าราชการ กทม.,SSS-Standard
+Amlodipine 5mg,D0005,16,เม็ด,24.0,16.78,OPD-ENT,บุคลากร (สปสช.),UC-Standard
+Dexamethasone 0.5mg,D0013,1,เม็ด,1.1,0.76,ER,ชำระเงินเอง,CSMBS-Standard
+Amlodipine 5mg,D0005,54,เม็ด,81.0,48.35,OPD-ENT,ประชาชน (สปสช.),SSS-Standard
+Vitamin B Complex,D0015,46,เม็ด,36.8,23.62,ER,ต้นสังกัด,SSS-Standard
+Paracetamol 500mg,D0001,43,เม็ด,43.0,28.86,OPD-SURG,ชำระเงินเอง,CSMBS-Standard
+Dexamethasone 0.5mg,D0013,58,เม็ด,63.8,34.28,OPD-PED,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),Cash
+Amlodipine 5mg,D0005,39,เม็ด,58.5,24.31,OPD-DERM,ชำระเงินเอง,SSS-Standard
+Vitamin B Complex,D0015,15,เม็ด,12.0,6.4,OPD-MED,นักศึกษา (สปสช.),UC-Standard
+Loratadine 10mg,D0011,37,เม็ด,81.4,33.35,OPD-PED,นักศึกษา (สปสช.),UC-Standard
+Vitamin B Complex,D0015,9,เม็ด,7.2,3.36,OPD-MED,ประชาชน (สปสช.),UC-Standard
+Metformin 500mg,D0004,48,เม็ด,57.6,29.15,ER,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Amoxicillin 500mg,D0002,52,แคปซูล,130.0,76.41,ER,ต้นสังกัด,UC-Standard
+Paracetamol 500mg,D0001,23,เม็ด,23.0,14.89,OPD-ORTHO,ต้นสังกัด,Private-A
+Amlodipine 5mg,D0005,16,เม็ด,24.0,10.84,OPD-MED,ประชาชน (สปสช.),UC-Standard
+Dexamethasone 0.5mg,D0013,15,เม็ด,16.5,8.08,OPD-PED,บุคลากร (สปสช.),Private-A
+Amlodipine 5mg,D0005,3,เม็ด,4.5,2.03,OPD-ENT,นักศึกษา (สวัสดิการ สจล.),UC-Standard
+Ibuprofen 400mg,D0009,27,เม็ด,35.1,18.08,OPD-SURG,นักศึกษา (สวัสดิการ สจล.),CSMBS-Standard
+Enalapril 5mg,D0012,7,เม็ด,11.2,7.37,OPD-ORTHO,บุคคลผู้พิการ,UC-Standard
+Cetirizine 10mg,D0007,8,เม็ด,14.4,8.84,OPD-PED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Cetirizine 10mg,D0007,17,เม็ด,30.6,21.19,OPD-ENT,นักศึกษา (สปสช.),CSMBS-Standard
+Amoxicillin 500mg,D0002,4,แคปซูล,10.0,6.52,OPD-DERM,ประชาชน (สปสช.),SSS-Standard
+Cetirizine 10mg,D0007,26,เม็ด,46.8,27.58,OPD-EYE,นักศึกษา (สวัสดิการ สจล.),SSS-Standard
+Cetirizine 10mg,D0007,50,เม็ด,90.0,61.26,OPD-DERM,ชำระเงินเอง,CSMBS-Standard
+Normal Saline 0.9% 1000mL,D0010,7,ถุง,315.0,218.37,OPD-ORTHO,ชำระเงินเอง,SSS-Standard
+Amoxicillin 500mg,D0002,49,แคปซูล,122.5,71.52,ER,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
+Amoxicillin 500mg,D0002,2,แคปซูล,5.0,3.15,OPD-DERM,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
+Cetirizine 10mg,D0007,30,เม็ด,54.0,33.13,OPD-SURG,ประชาชน (สปสช.),CSMBS-Standard
+Omeprazole 20mg,D0003,30,แคปซูล,90.0,41.6,ER,ประชาชน (สปสช.),UC-Standard
+Amoxicillin 500mg,D0002,44,แคปซูล,110.0,47.3,ER,ชำระเงินเอง,UC-Standard
+Normal Saline 0.9% 1000mL,D0010,58,ถุง,2610.0,1230.49,OPD-DERM,ประชาชน (สปสช.),CSMBS-Standard
+Normal Saline 0.9% 1000mL,D0010,57,ถุง,2565.0,1450.22,OPD-ORTHO,ชำระเงินเอง,UC-Standard
+Omeprazole 20mg,D0003,15,แคปซูล,45.0,30.8,OPD-PED,นักศึกษา (สปสช.),CSMBS-Standard
+Omeprazole 20mg,D0003,5,แคปซูล,15.0,6.12,OPD-MED,ชำระเงินเอง,UC-Standard
+Loratadine 10mg,D0011,12,เม็ด,26.4,16.36,OPD-SURG,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
+Enalapril 5mg,D0012,38,เม็ด,60.8,34.26,OPD-MED,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,SSS-Standard
+Omeprazole 20mg,D0003,5,แคปซูล,15.0,8.57,OPD-ENT,บุคคลผู้พิการ,UC-Standard
+Oral Rehydration Salt,D0008,18,ซอง,90.0,54.56,OPD-MED,บุคคลผู้พิการ,Private-B
+Vitamin B Complex,D0015,34,เม็ด,27.2,12.15,OPD-OBGYN,ประชาชน (สปสช.),SSS-Standard
+Amlodipine 5mg,D0005,23,เม็ด,34.5,17.43,OPD-ORTHO,สิทธิข้าราชการ กทม.,Private-A
+Loratadine 10mg,D0011,55,เม็ด,121.0,80.08,OPD-MED,บุคลากร (สปสช.),UC-Standard
+Loratadine 10mg,D0011,4,เม็ด,8.8,4.02,OPD-EYE,สิทธิข้าราชการ,CSMBS-Standard
+Paracetamol 500mg,D0001,45,เม็ด,45.0,23.07,OPD-SURG,นักศึกษา (สปสช.),UC-Standard
+Simvastatin 20mg,D0006,56,เม็ด,112.0,63.43,OPD-SURG,สิทธิข้าราชการ,UC-Standard
+Amoxicillin 500mg,D0002,11,แคปซูล,27.5,15.81,ER,นักศึกษา (สวัสดิการ สจล.),UC-Standard
+Dexamethasone 0.5mg,D0013,41,เม็ด,45.1,28.94,OPD-PED,ค่าใช้จ่ายของแผนก,Cash
+Omeprazole 20mg,D0003,48,แคปซูล,144.0,91.32,OPD-MED,ชำระเงินเอง,UC-Standard
+Omeprazole 20mg,D0003,60,แคปซูล,180.0,112.26,OPD-SURG,บุคลากร (สปสช.),UC-Standard
+Cetirizine 10mg,D0007,15,เม็ด,27.0,17.93,OPD-ORTHO,บุคคลผู้พิการ,SSS-Standard
+Ibuprofen 400mg,D0009,27,เม็ด,35.1,19.94,OPD-OBGYN,ต้นสังกัด,SSS-Standard
+Metformin 500mg,D0004,33,เม็ด,39.6,23.57,OPD-ORTHO,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,Cash
+Salbutamol Inhaler,D0014,31,หลอด,3720.0,1855.5,OPD-DERM,นักศึกษา (สวัสดิการ สจล.),Private-A
+Vitamin B Complex,D0015,6,เม็ด,4.8,2.27,OPD-MED,สิทธิข้าราชการ,UC-Standard
+Cetirizine 10mg,D0007,26,เม็ด,46.8,31.59,OPD-PED,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,SSS-Standard
+Enalapril 5mg,D0012,3,เม็ด,4.8,2.35,OPD-EYE,ชำระเงินเอง,UC-Standard
+Simvastatin 20mg,D0006,45,เม็ด,90.0,37.19,OPD-DERM,ประชาชน (สปสช.),CSMBS-Standard
+Ibuprofen 400mg,D0009,38,เม็ด,49.4,33.13,OPD-ENT,นักศึกษา (สปสช.),UC-Standard
+Loratadine 10mg,D0011,40,เม็ด,88.0,50.45,OPD-MED,ชำระเงินเอง,CSMBS-Standard
+Simvastatin 20mg,D0006,9,เม็ด,18.0,9.76,OPD-DERM,ชำระเงินเอง,UC-Standard
+Paracetamol 500mg,D0001,17,เม็ด,17.0,10.18,OPD-SURG,ชำระเงินเอง,CSMBS-Standard
+Loratadine 10mg,D0011,12,เม็ด,26.4,11.06,OPD-DERM,บุคลากร (สวัสดิการ สจล.),SSS-Standard
+Paracetamol 500mg,D0001,59,เม็ด,59.0,34.36,OPD-DERM,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",CSMBS-Standard
+Paracetamol 500mg,D0001,8,เม็ด,8.0,4.23,OPD-EYE,สิทธิข้าราชการ,Private-A
+Enalapril 5mg,D0012,10,เม็ด,16.0,10.66,OPD-MED,VIP/ผู้มีอุปการะคุณ,SSS-Standard
+Simvastatin 20mg,D0006,31,เม็ด,62.0,40.46,OPD-OBGYN,สิทธิข้าราชการ กทม.,CSMBS-Standard
+Loratadine 10mg,D0011,39,เม็ด,85.8,47.31,OPD-ENT,ประชาชน (สปสช.),Cash
+Loratadine 10mg,D0011,5,เม็ด,11.0,6.47,OPD-EYE,บุคลากร (สวัสดิการ สจล.),UC-Standard
+Dexamethasone 0.5mg,D0013,56,เม็ด,61.6,42.84,ER,สิทธิข้าราชการ,UC-Standard
+Omeprazole 20mg,D0003,30,แคปซูล,90.0,62.3,OPD-ORTHO,นักศึกษา (สวัสดิการ สจล.),UC-Standard
+Simvastatin 20mg,D0006,34,เม็ด,68.0,46.85,OPD-ORTHO,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
+Amoxicillin 500mg,D0002,39,แคปซูล,97.5,56.95,OPD-PED,ชำระเงินเอง,SSS-Standard
+Simvastatin 20mg,D0006,45,เม็ด,90.0,55.07,OPD-PED,ประชาชน (สปสช.),SSS-Standard
+Dexamethasone 0.5mg,D0013,46,เม็ด,50.6,33.92,OPD-EYE,สิทธิข้าราชการ กทม.,UC-Standard
+Ibuprofen 400mg,D0009,58,เม็ด,75.4,33.75,OPD-MED,บุคลากร (สวัสดิการ สจล.),Private-B
+Amoxicillin 500mg,D0002,47,แคปซูล,117.5,74.95,OPD-SURG,ต้นสังกัด,UC-Standard
+Salbutamol Inhaler,D0014,31,หลอด,3720.0,2369.97,OPD-MED,บุคคลผู้พิการ,SSS-Standard
+Simvastatin 20mg,D0006,39,เม็ด,78.0,50.17,OPD-ORTHO,ประชาชน (สปสช.),UC-Standard
+Omeprazole 20mg,D0003,34,แคปซูล,102.0,60.46,ER,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",SSS-Standard
+Salbutamol Inhaler,D0014,54,หลอด,6480.0,4509.02,OPD-MED,นักศึกษา (สปสช.),Private-A
+Omeprazole 20mg,D0003,1,แคปซูล,3.0,1.61,OPD-OBGYN,ประชาชน (สปสช.),UC-Standard
+Oral Rehydration Salt,D0008,8,ซอง,40.0,18.2,OPD-DERM,VIP/ผู้มีอุปการะคุณ,UC-Standard
+Dexamethasone 0.5mg,D0013,50,เม็ด,55.0,38.48,OPD-EYE,ประชาชน (สปสช.),Private-B
+Amoxicillin 500mg,D0002,51,แคปซูล,127.5,57.17,ER,ประชาชน (สปสช.),UC-Standard
+Normal Saline 0.9% 1000mL,D0010,31,ถุง,1395.0,878.03,OPD-OBGYN,สิทธิข้าราชการ,UC-Standard
+Oral Rehydration Salt,D0008,22,ซอง,110.0,76.93,OPD-ENT,สิทธิข้าราชการ,SSS-Standard
+Loratadine 10mg,D0011,4,เม็ด,8.8,4.12,OPD-PED,ชำระเงินเอง,UC-Standard
+Amlodipine 5mg,D0005,18,เม็ด,27.0,17.53,OPD-ORTHO,สิทธิข้าราชการ กทม.,SSS-Standard
+Salbutamol Inhaler,D0014,9,หลอด,1080.0,561.86,OPD-SURG,ชำระเงินเอง,SSS-Standard
+Dexamethasone 0.5mg,D0013,9,เม็ด,9.9,6.06,OPD-SURG,บุคลากร (สปสช.),UC-Standard
+Enalapril 5mg,D0012,56,เม็ด,89.6,57.07,OPD-ORTHO,VIP/ผู้มีอุปการะคุณ,SSS-Standard
+Salbutamol Inhaler,D0014,7,หลอด,840.0,476.09,OPD-MED,ประชาชน (สปสช.),SSS-Standard
+Dexamethasone 0.5mg,D0013,4,เม็ด,4.4,2.93,OPD-PED,ประชาชน (สปสช.),SSS-Standard
+Oral Rehydration Salt,D0008,28,ซอง,140.0,65.61,OPD-SURG,นักศึกษา (สวัสดิการ สจล.),CSMBS-Standard
+Enalapril 5mg,D0012,11,เม็ด,17.6,11.51,OPD-DERM,นักศึกษา (สวัสดิการ สจล.),Private-A
+Amlodipine 5mg,D0005,7,เม็ด,10.5,4.94,OPD-SURG,ประชาชน (สปสช.),UC-Standard
+Loratadine 10mg,D0011,15,เม็ด,33.0,13.98,OPD-SURG,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",CSMBS-Standard
+Amoxicillin 500mg,D0002,16,แคปซูล,40.0,23.8,OPD-PED,สิทธิข้าราชการ,UC-Standard
+Cetirizine 10mg,D0007,37,เม็ด,66.6,40.71,OPD-EYE,ชำระเงินเอง,UC-Standard
+Enalapril 5mg,D0012,2,เม็ด,3.2,1.92,OPD-SURG,สิทธิข้าราชการ,UC-Standard
+Dexamethasone 0.5mg,D0013,22,เม็ด,24.2,10.49,OPD-DERM,บุคคลผู้พิการ,UC-Standard
+Simvastatin 20mg,D0006,15,เม็ด,30.0,16.31,OPD-ORTHO,ประชาชน (สปสช.),UC-Standard
+Paracetamol 500mg,D0001,58,เม็ด,58.0,30.52,OPD-DERM,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",Private-A
+Amoxicillin 500mg,D0002,21,แคปซูล,52.5,25.36,OPD-DERM,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Simvastatin 20mg,D0006,32,เม็ด,64.0,29.68,OPD-EYE,ประชาชน (สปสช.),UC-Standard
+Amoxicillin 500mg,D0002,60,แคปซูล,150.0,88.16,OPD-OBGYN,บุคลากร (สวัสดิการ สจล.),UC-Standard
+Ibuprofen 400mg,D0009,38,เม็ด,49.4,27.9,OPD-ORTHO,บุคลากร (สปสช.),UC-Standard
+Cetirizine 10mg,D0007,53,เม็ด,95.4,58.58,ER,บุคลากร (สปสช.),SSS-Standard
+Loratadine 10mg,D0011,5,เม็ด,11.0,7.18,OPD-DERM,สิทธิข้าราชการ,SSS-Standard
+Metformin 500mg,D0004,28,เม็ด,33.6,13.47,ER,นักศึกษา (สปสช.),SSS-Standard
+Salbutamol Inhaler,D0014,54,หลอด,6480.0,3577.43,OPD-ORTHO,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Amlodipine 5mg,D0005,31,เม็ด,46.5,30.58,OPD-ENT,ประชาชน (สปสช.),Private-A
+Oral Rehydration Salt,D0008,44,ซอง,220.0,137.24,OPD-PED,ประชาชน (สปสช.),Cash
+Enalapril 5mg,D0012,53,เม็ด,84.8,36.8,OPD-ENT,สิทธิข้าราชการ,CSMBS-Standard
+Oral Rehydration Salt,D0008,49,ซอง,245.0,105.68,OPD-SURG,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),UC-Standard
+Dexamethasone 0.5mg,D0013,45,เม็ด,49.5,26.99,OPD-PED,ค่าใช้จ่ายของแผนก,CSMBS-Standard
+Omeprazole 20mg,D0003,47,แคปซูล,141.0,81.87,OPD-MED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Normal Saline 0.9% 1000mL,D0010,22,ถุง,990.0,401.45,OPD-ORTHO,ประชาชน (สปสช.),UC-Standard
+Paracetamol 500mg,D0001,29,เม็ด,29.0,11.69,ER,ค่าใช้จ่ายของแผนก,CSMBS-Standard
+Paracetamol 500mg,D0001,25,เม็ด,25.0,16.09,OPD-MED,ประชาชน (สปสช.),Cash
+Dexamethasone 0.5mg,D0013,11,เม็ด,12.1,7.87,ER,ชำระเงินเอง,Cash
+Cetirizine 10mg,D0007,6,เม็ด,10.8,5.97,OPD-PED,สิทธิข้าราชการ,SSS-Standard
+Oral Rehydration Salt,D0008,37,ซอง,185.0,78.3,OPD-ENT,นักศึกษา (สวัสดิการ สจล.),CSMBS-Standard
+Loratadine 10mg,D0011,51,เม็ด,112.2,73.87,OPD-DERM,สิทธิข้าราชการ,UC-Standard
+Normal Saline 0.9% 1000mL,D0010,50,ถุง,2250.0,1521.58,OPD-ENT,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),SSS-Standard
+Ibuprofen 400mg,D0009,2,เม็ด,2.6,1.43,OPD-EYE,VIP/ผู้มีอุปการะคุณ,UC-Standard
+Loratadine 10mg,D0011,27,เม็ด,59.4,39.5,ER,ประชาชน (สปสช.),CSMBS-Standard
+Enalapril 5mg,D0012,3,เม็ด,4.8,2.63,OPD-MED,นักศึกษา (สปสช.),SSS-Standard
+Amlodipine 5mg,D0005,1,เม็ด,1.5,0.92,OPD-EYE,ชำระเงินเอง,UC-Standard
+Enalapril 5mg,D0012,26,เม็ด,41.6,24.71,OPD-OBGYN,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Enalapril 5mg,D0012,23,เม็ด,36.8,23.55,OPD-MED,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,Private-A
+Omeprazole 20mg,D0003,5,แคปซูล,15.0,8.79,OPD-MED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",SSS-Standard
+Ibuprofen 400mg,D0009,3,เม็ด,3.9,1.65,ER,สิทธิสังคมสงเคราะห์,Private-B
+Metformin 500mg,D0004,36,เม็ด,43.2,28.61,OPD-MED,ประชาชน (สปสช.),UC-Standard
+Paracetamol 500mg,D0001,59,เม็ด,59.0,29.16,OPD-MED,ประชาชน (สปสช.),SSS-Standard
+Loratadine 10mg,D0011,20,เม็ด,44.0,23.91,OPD-OBGYN,ประชาชน (สปสช.),UC-Standard
+Vitamin B Complex,D0015,3,เม็ด,2.4,1.4,OPD-PED,ชำระเงินเอง,SSS-Standard
+Loratadine 10mg,D0011,28,เม็ด,61.6,32.3,OPD-DERM,ประชาชน (สปสช.),UC-Standard
+Cetirizine 10mg,D0007,11,เม็ด,19.8,13.3,ER,สิทธิข้าราชการ,UC-Standard
+Oral Rehydration Salt,D0008,21,ซอง,105.0,66.62,OPD-SURG,ชำระเงินเอง,CSMBS-Standard
+Oral Rehydration Salt,D0008,32,ซอง,160.0,102.06,ER,สิทธิข้าราชการ กทม.,CSMBS-Standard
+Normal Saline 0.9% 1000mL,D0010,24,ถุง,1080.0,702.55,OPD-SURG,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",Private-A
+Dexamethasone 0.5mg,D0013,33,เม็ด,36.3,16.35,OPD-EYE,ชำระเงินเอง,UC-Standard
+Dexamethasone 0.5mg,D0013,23,เม็ด,25.3,12.65,ER,VIP/ผู้มีอุปการะคุณ,CSMBS-Standard
+Paracetamol 500mg,D0001,21,เม็ด,21.0,11.68,OPD-PED,บุคลากร (สวัสดิการ สจล.),UC-Standard
+Oral Rehydration Salt,D0008,53,ซอง,265.0,141.95,OPD-ENT,นักศึกษา (สวัสดิการ สจล.),UC-Standard
+Metformin 500mg,D0004,49,เม็ด,58.8,36.45,OPD-SURG,VIP/ผู้มีอุปการะคุณ,UC-Standard
+Ibuprofen 400mg,D0009,17,เม็ด,22.1,12.78,OPD-ORTHO,ประชาชน (สปสช.),SSS-Standard
+Enalapril 5mg,D0012,52,เม็ด,83.2,54.31,OPD-MED,ประชาชน (สปสช.),SSS-Standard
+Ibuprofen 400mg,D0009,2,เม็ด,2.6,1.76,OPD-OBGYN,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Amoxicillin 500mg,D0002,14,แคปซูล,35.0,15.63,OPD-EYE,นักศึกษา (สปสช.),UC-Standard
+Loratadine 10mg,D0011,57,เม็ด,125.4,67.16,OPD-SURG,นักศึกษา (สปสช.),UC-Standard
+Omeprazole 20mg,D0003,40,แคปซูล,120.0,57.49,ER,บุคลากร (สวัสดิการ สจล.),UC-Standard
+Simvastatin 20mg,D0006,51,เม็ด,102.0,64.07,OPD-ORTHO,ชำระเงินเอง,UC-Standard
+Ibuprofen 400mg,D0009,46,เม็ด,59.8,33.22,OPD-DERM,สิทธิข้าราชการ กทม.,UC-Standard
+Vitamin B Complex,D0015,19,เม็ด,15.2,6.22,OPD-PED,สิทธิข้าราชการ,UC-Standard
+Enalapril 5mg,D0012,39,เม็ด,62.4,29.61,OPD-EYE,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
+Ibuprofen 400mg,D0009,36,เม็ด,46.8,26.81,OPD-DERM,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),UC-Standard
+Loratadine 10mg,D0011,7,เม็ด,15.4,7.28,OPD-ORTHO,สิทธิข้าราชการ กทม.,CSMBS-Standard
+Metformin 500mg,D0004,52,เม็ด,62.4,40.87,OPD-MED,บุคลากร (สปสช.),UC-Standard
+Normal Saline 0.9% 1000mL,D0010,14,ถุง,630.0,440.7,OPD-PED,สิทธิข้าราชการ กทม.,UC-Standard
+Normal Saline 0.9% 1000mL,D0010,10,ถุง,450.0,297.41,OPD-SURG,บุคลากร (สปสช.),Private-A
+Dexamethasone 0.5mg,D0013,3,เม็ด,3.3,1.79,ER,สิทธิข้าราชการ กทม.,CSMBS-Standard
+Dexamethasone 0.5mg,D0013,22,เม็ด,24.2,12.26,OPD-EYE,ชำระเงินเอง,Private-B
+Loratadine 10mg,D0011,57,เม็ด,125.4,61.29,OPD-MED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Oral Rehydration Salt,D0008,39,ซอง,195.0,82.91,OPD-ENT,ประชาชน (สปสช.),SSS-Standard
+Loratadine 10mg,D0011,53,เม็ด,116.6,70.17,OPD-PED,สิทธิสังคมสงเคราะห์,UC-Standard
+Loratadine 10mg,D0011,19,เม็ด,41.8,16.9,OPD-PED,ชำระเงินเอง,CSMBS-Standard
+Salbutamol Inhaler,D0014,50,หลอด,6000.0,2509.19,OPD-SURG,สิทธิข้าราชการ,Cash
+Dexamethasone 0.5mg,D0013,35,เม็ด,38.5,23.52,OPD-SURG,ประชาชน (สปสช.),UC-Standard
+Metformin 500mg,D0004,49,เม็ด,58.8,24.6,OPD-MED,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,Cash
+Paracetamol 500mg,D0001,19,เม็ด,19.0,13.09,OPD-DERM,บุคลากร (สวัสดิการ สจล.),SSS-Standard
+Metformin 500mg,D0004,10,เม็ด,12.0,4.93,OPD-ORTHO,บุคลากร (สวัสดิการ สจล.),UC-Standard
+Paracetamol 500mg,D0001,19,เม็ด,19.0,10.72,OPD-PED,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),Cash
+Amlodipine 5mg,D0005,49,เม็ด,73.5,37.27,OPD-ENT,บุคคลผู้พิการ,UC-Standard
+Omeprazole 20mg,D0003,4,แคปซูล,12.0,6.77,OPD-PED,ประชาชน (สปสช.),UC-Standard
+Oral Rehydration Salt,D0008,7,ซอง,35.0,17.26,OPD-MED,นักศึกษา (สวัสดิการ สจล.),SSS-Standard
+Paracetamol 500mg,D0001,37,เม็ด,37.0,18.07,OPD-OBGYN,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",Private-A
+Metformin 500mg,D0004,40,เม็ด,48.0,30.51,OPD-ENT,ชำระเงินเอง,CSMBS-Standard
+Amlodipine 5mg,D0005,4,เม็ด,6.0,4.08,OPD-PED,สิทธิข้าราชการ,Cash
+Enalapril 5mg,D0012,4,เม็ด,6.4,3.13,OPD-PED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Amoxicillin 500mg,D0002,25,แคปซูล,62.5,30.52,OPD-PED,ประชาชน (สปสช.),UC-Standard
+Simvastatin 20mg,D0006,44,เม็ด,88.0,60.63,OPD-OBGYN,ประชาชน (สปสช.),SSS-Standard
+Normal Saline 0.9% 1000mL,D0010,20,ถุง,900.0,510.28,OPD-ENT,ประชาชน (สปสช.),UC-Standard
+Metformin 500mg,D0004,42,เม็ด,50.4,33.83,OPD-OBGYN,สิทธิข้าราชการ,UC-Standard
+Ibuprofen 400mg,D0009,25,เม็ด,32.5,21.07,OPD-MED,บุคลากร (สวัสดิการ สจล.),UC-Standard
+Normal Saline 0.9% 1000mL,D0010,29,ถุง,1305.0,705.81,OPD-ORTHO,บุคลากร (สวัสดิการ สจล.),UC-Standard
+Amlodipine 5mg,D0005,37,เม็ด,55.5,23.94,OPD-DERM,ประชาชน (สปสช.),UC-Standard
+Ibuprofen 400mg,D0009,53,เม็ด,68.9,34.31,OPD-ORTHO,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
+Paracetamol 500mg,D0001,44,เม็ด,44.0,27.19,OPD-MED,ประชาชน (สปสช.),CSMBS-Standard
+Cetirizine 10mg,D0007,1,เม็ด,1.8,1.07,OPD-DERM,สิทธิสังคมสงเคราะห์,SSS-Standard
+Amoxicillin 500mg,D0002,1,แคปซูล,2.5,1.36,ER,นักศึกษา (สวัสดิการ สจล.),UC-Standard
+Normal Saline 0.9% 1000mL,D0010,3,ถุง,135.0,92.84,OPD-SURG,ต้นสังกัด,SSS-Standard
+Omeprazole 20mg,D0003,36,แคปซูล,108.0,44.57,ER,บุคคลผู้พิการ,SSS-Standard
+Amoxicillin 500mg,D0002,45,แคปซูล,112.5,53.72,OPD-DERM,ชำระเงินเอง,SSS-Standard
+Normal Saline 0.9% 1000mL,D0010,18,ถุง,810.0,338.15,ER,ชำระเงินเอง,UC-Standard
+Enalapril 5mg,D0012,27,เม็ด,43.2,23.6,OPD-MED,ชำระเงินเอง,Private-A
+Amlodipine 5mg,D0005,10,เม็ด,15.0,7.85,OPD-PED,ประชาชน (สปสช.),CSMBS-Standard
+Dexamethasone 0.5mg,D0013,54,เม็ด,59.4,39.1,OPD-ENT,ประชาชน (สปสช.),Private-A
+Paracetamol 500mg,D0001,50,เม็ด,50.0,25.44,OPD-EYE,ประชาชน (สปสช.),UC-Standard
+Ibuprofen 400mg,D0009,47,เม็ด,61.1,38.28,OPD-SURG,นักศึกษา (สปสช.),SSS-Standard
+Omeprazole 20mg,D0003,24,แคปซูล,72.0,35.49,OPD-PED,ชำระเงินเอง,UC-Standard
+Dexamethasone 0.5mg,D0013,26,เม็ด,28.6,12.28,OPD-DERM,บุคลากร (สวัสดิการ สจล.),UC-Standard
+Paracetamol 500mg,D0001,11,เม็ด,11.0,6.22,OPD-DERM,ประชาชน (สปสช.),CSMBS-Standard
+Enalapril 5mg,D0012,54,เม็ด,86.4,40.02,OPD-PED,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),Cash
+Ibuprofen 400mg,D0009,3,เม็ด,3.9,2.49,OPD-OBGYN,ชำระเงินเอง,SSS-Standard
+Ibuprofen 400mg,D0009,54,เม็ด,70.2,45.94,OPD-ORTHO,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Amlodipine 5mg,D0005,41,เม็ด,61.5,38.71,OPD-ORTHO,ชำระเงินเอง,Private-B
+Enalapril 5mg,D0012,43,เม็ด,68.8,37.31,OPD-DERM,ประชาชน (สปสช.),SSS-Standard
+Enalapril 5mg,D0012,43,เม็ด,68.8,32.28,OPD-DERM,ชำระเงินเอง,SSS-Standard
+Dexamethasone 0.5mg,D0013,47,เม็ด,51.7,29.69,OPD-DERM,ประชาชน (สปสช.),UC-Standard
+Salbutamol Inhaler,D0014,60,หลอด,7200.0,4985.15,OPD-DERM,ประชาชน (สปสช.),UC-Standard
+Metformin 500mg,D0004,56,เม็ด,67.2,45.35,OPD-ENT,ประชาชน (สปสช.),SSS-Standard
+Amoxicillin 500mg,D0002,21,แคปซูล,52.5,33.29,OPD-EYE,นักศึกษา (สวัสดิการ สจล.),CSMBS-Standard
+Metformin 500mg,D0004,40,เม็ด,48.0,22.61,OPD-SURG,บุคลากร (สปสช.),SSS-Standard
+Paracetamol 500mg,D0001,12,เม็ด,12.0,6.82,OPD-ENT,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",CSMBS-Standard
+Cetirizine 10mg,D0007,16,เม็ด,28.8,14.95,OPD-OBGYN,นักศึกษา (สปสช.),UC-Standard
+Normal Saline 0.9% 1000mL,D0010,4,ถุง,180.0,100.32,OPD-ENT,ต้นสังกัด,UC-Standard
+Cetirizine 10mg,D0007,41,เม็ด,73.8,37.35,OPD-PED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",Cash
+Omeprazole 20mg,D0003,26,แคปซูล,78.0,37.39,ER,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Metformin 500mg,D0004,8,เม็ด,9.6,4.97,OPD-SURG,ชำระเงินเอง,SSS-Standard
+Salbutamol Inhaler,D0014,54,หลอด,6480.0,3733.03,OPD-EYE,สิทธิข้าราชการ,Private-A
+Ibuprofen 400mg,D0009,35,เม็ด,45.5,20.39,OPD-ENT,ประชาชน (สปสช.),CSMBS-Standard
+Enalapril 5mg,D0012,43,เม็ด,68.8,37.42,OPD-EYE,ประชาชน (สปสช.),UC-Standard
+Vitamin B Complex,D0015,47,เม็ด,37.6,18.95,OPD-ENT,VIP/ผู้มีอุปการะคุณ,SSS-Standard
+Amoxicillin 500mg,D0002,17,แคปซูล,42.5,24.79,OPD-EYE,บุคลากร (สปสช.),UC-Standard
+Normal Saline 0.9% 1000mL,D0010,29,ถุง,1305.0,733.55,OPD-EYE,ประชาชน (สปสช.),CSMBS-Standard
+Simvastatin 20mg,D0006,51,เม็ด,102.0,51.21,OPD-EYE,VIP/ผู้มีอุปการะคุณ,UC-Standard
+Oral Rehydration Salt,D0008,43,ซอง,215.0,113.76,OPD-ENT,ประชาชน (สปสช.),CSMBS-Standard
+Ibuprofen 400mg,D0009,41,เม็ด,53.3,35.09,OPD-EYE,ชำระเงินเอง,UC-Standard
+Amlodipine 5mg,D0005,31,เม็ด,46.5,26.41,OPD-SURG,ชำระเงินเอง,SSS-Standard
+Oral Rehydration Salt,D0008,42,ซอง,210.0,114.75,OPD-PED,ประชาชน (สปสช.),Cash
+Oral Rehydration Salt,D0008,53,ซอง,265.0,155.51,OPD-EYE,ประชาชน (สปสช.),UC-Standard
+Amoxicillin 500mg,D0002,23,แคปซูล,57.5,28.27,OPD-EYE,บุคคลผู้พิการ,UC-Standard
+Ibuprofen 400mg,D0009,49,เม็ด,63.7,35.05,OPD-MED,บุคลากร (สปสช.),UC-Standard
+Ibuprofen 400mg,D0009,43,เม็ด,55.9,30.38,OPD-ORTHO,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",SSS-Standard
+Loratadine 10mg,D0011,20,เม็ด,44.0,24.64,ER,ประชาชน (สปสช.),Cash
+Oral Rehydration Salt,D0008,48,ซอง,240.0,156.22,OPD-OBGYN,บุคลากร (สวัสดิการ สจล.),SSS-Standard
+Metformin 500mg,D0004,42,เม็ด,50.4,22.72,OPD-EYE,ประชาชน (สปสช.),UC-Standard
+Amlodipine 5mg,D0005,19,เม็ด,28.5,18.45,OPD-DERM,ประชาชน (สปสช.),Private-A
+Normal Saline 0.9% 1000mL,D0010,45,ถุง,2025.0,1401.59,OPD-ENT,ต้นสังกัด,SSS-Standard
+Oral Rehydration Salt,D0008,24,ซอง,120.0,62.05,OPD-SURG,บุคลากร (สปสช.),Private-A
+Omeprazole 20mg,D0003,13,แคปซูล,39.0,17.81,OPD-OBGYN,ชำระเงินเอง,UC-Standard
+Dexamethasone 0.5mg,D0013,35,เม็ด,38.5,22.7,OPD-MED,บุคลากร (สปสช.),Private-A
+Metformin 500mg,D0004,22,เม็ด,26.4,18.2,OPD-OBGYN,บุคลากร (สปสช.),UC-Standard
+Amlodipine 5mg,D0005,25,เม็ด,37.5,15.24,OPD-ENT,ชำระเงินเอง,UC-Standard
+Salbutamol Inhaler,D0014,50,หลอด,6000.0,2496.24,OPD-EYE,ชำระเงินเอง,UC-Standard
+Salbutamol Inhaler,D0014,32,หลอด,3840.0,1778.79,OPD-ORTHO,ชำระเงินเอง,Private-B
+Amlodipine 5mg,D0005,60,เม็ด,90.0,60.59,OPD-EYE,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),UC-Standard
+Vitamin B Complex,D0015,49,เม็ด,39.2,21.17,OPD-MED,สิทธิข้าราชการ,UC-Standard
+Dexamethasone 0.5mg,D0013,37,เม็ด,40.7,26.79,ER,บุคลากร (สวัสดิการ สจล.),Cash
+Oral Rehydration Salt,D0008,2,ซอง,10.0,4.91,OPD-ENT,สิทธิข้าราชการ กทม.,UC-Standard
+Normal Saline 0.9% 1000mL,D0010,46,ถุง,2070.0,1180.25,OPD-EYE,ประชาชน (สปสช.),UC-Standard
+Loratadine 10mg,D0011,2,เม็ด,4.4,2.06,OPD-EYE,สิทธิข้าราชการ,SSS-Standard
+Simvastatin 20mg,D0006,10,เม็ด,20.0,9.74,OPD-DERM,ชำระเงินเอง,Cash
+Metformin 500mg,D0004,2,เม็ด,2.4,1.62,OPD-EYE,บุคลากร (สวัสดิการ สจล.),CSMBS-Standard
+Omeprazole 20mg,D0003,37,แคปซูล,111.0,53.08,OPD-DERM,สิทธิข้าราชการ กทม.,SSS-Standard
+Metformin 500mg,D0004,8,เม็ด,9.6,4.92,OPD-EYE,สิทธิข้าราชการ กทม.,CSMBS-Standard
+Metformin 500mg,D0004,40,เม็ด,48.0,20.75,OPD-PED,VIP/ผู้มีอุปการะคุณ,UC-Standard
+Salbutamol Inhaler,D0014,20,หลอด,2400.0,1552.66,OPD-EYE,ชำระเงินเอง,UC-Standard
+Vitamin B Complex,D0015,60,เม็ด,48.0,25.77,OPD-OBGYN,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",Private-A
+Metformin 500mg,D0004,2,เม็ด,2.4,1.48,OPD-SURG,ค่าใช้จ่ายของแผนก,CSMBS-Standard
+Paracetamol 500mg,D0001,56,เม็ด,56.0,25.79,OPD-MED,ชำระเงินเอง,Private-B
+Oral Rehydration Salt,D0008,19,ซอง,95.0,52.98,OPD-DERM,ชำระเงินเอง,SSS-Standard
+Salbutamol Inhaler,D0014,21,หลอด,2520.0,1702.18,OPD-PED,นักศึกษา (สปสช.),UC-Standard
+Oral Rehydration Salt,D0008,29,ซอง,145.0,65.86,OPD-DERM,สิทธิข้าราชการ,Cash
+Salbutamol Inhaler,D0014,8,หลอด,960.0,629.72,OPD-PED,สิทธิสังคมสงเคราะห์,UC-Standard
+Salbutamol Inhaler,D0014,29,หลอด,3480.0,2392.6,OPD-DERM,สิทธิข้าราชการ กทม.,Cash
+Oral Rehydration Salt,D0008,50,ซอง,250.0,165.11,OPD-PED,ต้นสังกัด,UC-Standard
+Salbutamol Inhaler,D0014,19,หลอด,2280.0,1360.82,ER,สิทธิสังคมสงเคราะห์,UC-Standard
+Cetirizine 10mg,D0007,54,เม็ด,97.2,53.37,OPD-PED,สิทธิสังคมสงเคราะห์,SSS-Standard
+Ibuprofen 400mg,D0009,54,เม็ด,70.2,49.03,ER,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Enalapril 5mg,D0012,39,เม็ด,62.4,30.09,ER,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,CSMBS-Standard
+Dexamethasone 0.5mg,D0013,22,เม็ด,24.2,12.52,OPD-MED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Paracetamol 500mg,D0001,10,เม็ด,10.0,6.36,OPD-OBGYN,ชำระเงินเอง,UC-Standard
+Cetirizine 10mg,D0007,23,เม็ด,41.4,25.99,OPD-EYE,สิทธิสังคมสงเคราะห์,SSS-Standard
+Salbutamol Inhaler,D0014,52,หลอด,6240.0,3973.76,OPD-OBGYN,บุคลากร (สวัสดิการ สจล.),UC-Standard
+Simvastatin 20mg,D0006,2,เม็ด,4.0,2.29,OPD-EYE,ประชาชน (สปสช.),UC-Standard
+Cetirizine 10mg,D0007,47,เม็ด,84.6,51.36,OPD-DERM,สิทธิสังคมสงเคราะห์,Private-A
+Loratadine 10mg,D0011,9,เม็ด,19.8,11.15,OPD-EYE,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Amlodipine 5mg,D0005,46,เม็ด,69.0,45.17,OPD-ORTHO,บุคลากร (สวัสดิการ สจล.),CSMBS-Standard
+Cetirizine 10mg,D0007,50,เม็ด,90.0,61.63,OPD-EYE,ชำระเงินเอง,SSS-Standard
+Enalapril 5mg,D0012,47,เม็ด,75.2,35.75,OPD-EYE,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),SSS-Standard
+Normal Saline 0.9% 1000mL,D0010,16,ถุง,720.0,432.35,OPD-DERM,ประชาชน (สปสช.),UC-Standard
+Oral Rehydration Salt,D0008,14,ซอง,70.0,38.26,OPD-DERM,ชำระเงินเอง,UC-Standard
+Amoxicillin 500mg,D0002,30,แคปซูล,75.0,48.33,OPD-MED,สิทธิข้าราชการ กทม.,Cash
+Simvastatin 20mg,D0006,12,เม็ด,24.0,14.3,ER,สิทธิสังคมสงเคราะห์,UC-Standard
+Salbutamol Inhaler,D0014,42,หลอด,5040.0,3455.44,OPD-SURG,ประชาชน (สปสช.),UC-Standard
+Loratadine 10mg,D0011,27,เม็ด,59.4,38.66,OPD-PED,สิทธิข้าราชการ,Private-A
+Loratadine 10mg,D0011,56,เม็ด,123.2,82.19,OPD-ORTHO,ประชาชน (สปสช.),UC-Standard
+Vitamin B Complex,D0015,44,เม็ด,35.2,21.67,ER,บุคลากร (สปสช.),Private-B
+Amoxicillin 500mg,D0002,40,แคปซูล,100.0,48.7,OPD-DERM,ประชาชน (สปสช.),CSMBS-Standard
+Normal Saline 0.9% 1000mL,D0010,7,ถุง,315.0,171.18,OPD-OBGYN,สิทธิข้าราชการ กทม.,UC-Standard
+Vitamin B Complex,D0015,3,เม็ด,2.4,1.1,OPD-MED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",CSMBS-Standard
+Paracetamol 500mg,D0001,52,เม็ด,52.0,31.85,OPD-OBGYN,ประชาชน (สปสช.),UC-Standard
+Paracetamol 500mg,D0001,60,เม็ด,60.0,42.0,OPD-SURG,นักศึกษา (สปสช.),SSS-Standard
+Simvastatin 20mg,D0006,3,เม็ด,6.0,2.78,OPD-PED,สิทธิข้าราชการ,CSMBS-Standard
+Oral Rehydration Salt,D0008,35,ซอง,175.0,71.9,OPD-EYE,ชำระเงินเอง,CSMBS-Standard
+Simvastatin 20mg,D0006,2,เม็ด,4.0,2.35,OPD-EYE,ค่าใช้จ่ายของแผนก,Cash
+Normal Saline 0.9% 1000mL,D0010,34,ถุง,1530.0,987.47,OPD-OBGYN,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
+Amoxicillin 500mg,D0002,23,แคปซูล,57.5,32.79,ER,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",CSMBS-Standard
+Amlodipine 5mg,D0005,13,เม็ด,19.5,9.55,OPD-ENT,ชำระเงินเอง,UC-Standard
+Amlodipine 5mg,D0005,37,เม็ด,55.5,37.38,OPD-ENT,ประชาชน (สปสช.),SSS-Standard
+Dexamethasone 0.5mg,D0013,16,เม็ด,17.6,8.84,ER,ชำระเงินเอง,Cash
+Dexamethasone 0.5mg,D0013,32,เม็ด,35.2,21.09,OPD-SURG,ประชาชน (สปสช.),CSMBS-Standard
+Simvastatin 20mg,D0006,30,เม็ด,60.0,30.93,OPD-OBGYN,ชำระเงินเอง,UC-Standard
+Loratadine 10mg,D0011,8,เม็ด,17.6,10.42,OPD-ORTHO,ชำระเงินเอง,Private-A
+Loratadine 10mg,D0011,44,เม็ด,96.8,40.23,ER,ประชาชน (สปสช.),SSS-Standard
+Oral Rehydration Salt,D0008,54,ซอง,270.0,188.58,OPD-SURG,บุคลากร (สปสช.),UC-Standard
+Paracetamol 500mg,D0001,57,เม็ด,57.0,32.5,OPD-PED,ประชาชน (สปสช.),CSMBS-Standard
+Cetirizine 10mg,D0007,12,เม็ด,21.6,11.02,OPD-ENT,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Ibuprofen 400mg,D0009,21,เม็ด,27.3,17.78,OPD-EYE,ชำระเงินเอง,UC-Standard
+Paracetamol 500mg,D0001,35,เม็ด,35.0,20.37,OPD-PED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Cetirizine 10mg,D0007,34,เม็ด,61.2,37.0,OPD-OBGYN,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Cetirizine 10mg,D0007,33,เม็ด,59.4,32.83,OPD-EYE,ค่าใช้จ่ายของแผนก,UC-Standard
+Enalapril 5mg,D0012,35,เม็ด,56.0,30.75,OPD-EYE,นักศึกษา (สวัสดิการ สจล.),SSS-Standard
+Amlodipine 5mg,D0005,39,เม็ด,58.5,27.91,OPD-SURG,ประชาชน (สปสช.),UC-Standard
+Cetirizine 10mg,D0007,49,เม็ด,88.2,51.65,ER,สิทธิข้าราชการ,Cash
+Amoxicillin 500mg,D0002,21,แคปซูล,52.5,32.2,OPD-EYE,นักศึกษา (สปสช.),UC-Standard
+Salbutamol Inhaler,D0014,4,หลอด,480.0,295.21,OPD-ORTHO,ชำระเงินเอง,UC-Standard
+Amoxicillin 500mg,D0002,23,แคปซูล,57.5,29.1,ER,ชำระเงินเอง,Cash
+Loratadine 10mg,D0011,12,เม็ด,26.4,11.06,OPD-OBGYN,สิทธิข้าราชการ กทม.,UC-Standard
+Vitamin B Complex,D0015,29,เม็ด,23.2,13.37,OPD-SURG,ประชาชน (สปสช.),Private-B
+Vitamin B Complex,D0015,58,เม็ด,46.4,28.85,OPD-MED,สิทธิข้าราชการ กทม.,SSS-Standard
+Paracetamol 500mg,D0001,58,เม็ด,58.0,33.31,OPD-OBGYN,สิทธิข้าราชการ,SSS-Standard
+Paracetamol 500mg,D0001,39,เม็ด,39.0,20.19,OPD-PED,ประชาชน (สปสช.),UC-Standard
+Paracetamol 500mg,D0001,14,เม็ด,14.0,6.42,ER,ประชาชน (สปสช.),Private-B
+Vitamin B Complex,D0015,59,เม็ด,47.2,24.39,ER,ชำระเงินเอง,Private-A
+Simvastatin 20mg,D0006,40,เม็ด,80.0,49.31,OPD-MED,บุคลากร (สปสช.),UC-Standard
+Metformin 500mg,D0004,37,เม็ด,44.4,19.17,OPD-SURG,ชำระเงินเอง,UC-Standard
+Amlodipine 5mg,D0005,55,เม็ด,82.5,39.29,ER,นักศึกษา (สวัสดิการ สจล.),UC-Standard
+Vitamin B Complex,D0015,34,เม็ด,27.2,12.19,OPD-MED,บุคลากร (สปสช.),SSS-Standard
+Loratadine 10mg,D0011,36,เม็ด,79.2,52.44,OPD-SURG,ชำระเงินเอง,CSMBS-Standard
+Paracetamol 500mg,D0001,45,เม็ด,45.0,28.19,OPD-ORTHO,ประชาชน (สปสช.),CSMBS-Standard
+Salbutamol Inhaler,D0014,26,หลอด,3120.0,1427.09,OPD-ORTHO,VIP/ผู้มีอุปการะคุณ,SSS-Standard
+Paracetamol 500mg,D0001,41,เม็ด,41.0,22.96,OPD-OBGYN,ชำระเงินเอง,UC-Standard
+Omeprazole 20mg,D0003,27,แคปซูล,81.0,56.18,OPD-EYE,บุคลากร (สปสช.),CSMBS-Standard
+Normal Saline 0.9% 1000mL,D0010,23,ถุง,1035.0,645.43,OPD-OBGYN,สิทธิข้าราชการ,Private-A
+Metformin 500mg,D0004,45,เม็ด,54.0,27.58,OPD-SURG,สิทธิข้าราชการ,CSMBS-Standard
+Salbutamol Inhaler,D0014,53,หลอด,6360.0,2614.2,OPD-ENT,บุคลากร (สปสช.),UC-Standard
+Simvastatin 20mg,D0006,10,เม็ด,20.0,13.6,OPD-OBGYN,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),CSMBS-Standard
+Paracetamol 500mg,D0001,9,เม็ด,9.0,4.63,OPD-ENT,บุคลากร (สปสช.),CSMBS-Standard
+Cetirizine 10mg,D0007,49,เม็ด,88.2,45.93,OPD-PED,นักศึกษา (สปสช.),CSMBS-Standard
+Normal Saline 0.9% 1000mL,D0010,16,ถุง,720.0,346.44,OPD-PED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Paracetamol 500mg,D0001,41,เม็ด,41.0,26.09,OPD-DERM,ชำระเงินเอง,CSMBS-Standard
+Salbutamol Inhaler,D0014,23,หลอด,2760.0,1532.78,OPD-EYE,ประชาชน (สปสช.),Cash
+Salbutamol Inhaler,D0014,27,หลอด,3240.0,2017.76,OPD-DERM,ประชาชน (สปสช.),Cash
+Omeprazole 20mg,D0003,55,แคปซูล,165.0,82.83,OPD-OBGYN,ประชาชน (สปสช.),Cash
+Cetirizine 10mg,D0007,3,เม็ด,5.4,3.76,OPD-EYE,สิทธิข้าราชการ,CSMBS-Standard
+Loratadine 10mg,D0011,53,เม็ด,116.6,63.61,OPD-SURG,นักศึกษา (สปสช.),UC-Standard
+Dexamethasone 0.5mg,D0013,19,เม็ด,20.9,10.28,ER,ประชาชน (สปสช.),UC-Standard
+Amoxicillin 500mg,D0002,5,แคปซูล,12.5,6.55,OPD-SURG,ชำระเงินเอง,UC-Standard
+Vitamin B Complex,D0015,41,เม็ด,32.8,17.06,OPD-ORTHO,สิทธิข้าราชการ,SSS-Standard
+Omeprazole 20mg,D0003,60,แคปซูล,180.0,95.42,OPD-DERM,ชำระเงินเอง,UC-Standard
+Normal Saline 0.9% 1000mL,D0010,52,ถุง,2340.0,1239.06,OPD-MED,นักศึกษา (สปสช.),UC-Standard
+Vitamin B Complex,D0015,52,เม็ด,41.6,24.88,OPD-OBGYN,สิทธิข้าราชการ กทม.,Private-A
+Paracetamol 500mg,D0001,52,เม็ด,52.0,22.2,OPD-ENT,ประชาชน (สปสช.),Cash
+Amoxicillin 500mg,D0002,3,แคปซูล,7.5,3.63,OPD-MED,สิทธิข้าราชการ,UC-Standard
+Dexamethasone 0.5mg,D0013,50,เม็ด,55.0,22.6,OPD-PED,บุคลากร (สปสช.),Private-B
+Oral Rehydration Salt,D0008,8,ซอง,40.0,23.51,OPD-SURG,สิทธิข้าราชการ,UC-Standard
+Oral Rehydration Salt,D0008,37,ซอง,185.0,124.02,OPD-SURG,ชำระเงินเอง,SSS-Standard
+Dexamethasone 0.5mg,D0013,20,เม็ด,22.0,10.97,ER,ประชาชน (สปสช.),UC-Standard
+Normal Saline 0.9% 1000mL,D0010,56,ถุง,2520.0,1382.69,OPD-ORTHO,นักศึกษา (สวัสดิการ สจล.),Private-A
+Amoxicillin 500mg,D0002,34,แคปซูล,85.0,35.46,OPD-DERM,ชำระเงินเอง,UC-Standard
+Salbutamol Inhaler,D0014,47,หลอด,5640.0,3907.21,ER,ประชาชน (สปสช.),UC-Standard
+Ibuprofen 400mg,D0009,10,เม็ด,13.0,8.55,OPD-EYE,สิทธิข้าราชการ กทม.,UC-Standard
+Cetirizine 10mg,D0007,25,เม็ด,45.0,27.25,OPD-DERM,สิทธิข้าราชการ กทม.,Private-B
+Cetirizine 10mg,D0007,14,เม็ด,25.2,10.14,OPD-PED,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
+Metformin 500mg,D0004,1,เม็ด,1.2,0.67,OPD-EYE,ประชาชน (สปสช.),CSMBS-Standard
+Cetirizine 10mg,D0007,27,เม็ด,48.6,28.18,OPD-PED,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),UC-Standard
+Omeprazole 20mg,D0003,15,แคปซูล,45.0,29.07,OPD-PED,ประชาชน (สปสช.),SSS-Standard
+Dexamethasone 0.5mg,D0013,20,เม็ด,22.0,9.2,OPD-MED,ค่าใช้จ่ายของแผนก,SSS-Standard
+Amlodipine 5mg,D0005,6,เม็ด,9.0,4.91,OPD-MED,ประชาชน (สปสช.),Cash
+Loratadine 10mg,D0011,40,เม็ด,88.0,47.17,OPD-SURG,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",Private-B
+Normal Saline 0.9% 1000mL,D0010,20,ถุง,900.0,626.99,OPD-OBGYN,สิทธิข้าราชการ,CSMBS-Standard
+Salbutamol Inhaler,D0014,13,หลอด,1560.0,668.83,OPD-MED,สิทธิสังคมสงเคราะห์,UC-Standard
+Simvastatin 20mg,D0006,1,เม็ด,2.0,1.28,OPD-ORTHO,สิทธิข้าราชการ,Cash
+Enalapril 5mg,D0012,8,เม็ด,12.8,8.45,OPD-MED,ชำระเงินเอง,UC-Standard
+Vitamin B Complex,D0015,25,เม็ด,20.0,11.01,OPD-ENT,ค่าใช้จ่ายของแผนก,CSMBS-Standard
+Simvastatin 20mg,D0006,24,เม็ด,48.0,26.24,OPD-ORTHO,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,SSS-Standard
+Loratadine 10mg,D0011,13,เม็ด,28.6,15.42,OPD-PED,ชำระเงินเอง,SSS-Standard
+Salbutamol Inhaler,D0014,9,หลอด,1080.0,471.27,OPD-ORTHO,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Amoxicillin 500mg,D0002,56,แคปซูล,140.0,73.94,OPD-MED,ชำระเงินเอง,CSMBS-Standard
+Amoxicillin 500mg,D0002,50,แคปซูล,125.0,83.95,OPD-MED,ประชาชน (สปสช.),UC-Standard
+Salbutamol Inhaler,D0014,45,หลอด,5400.0,3245.01,OPD-ENT,บุคลากร (สวัสดิการ สจล.),CSMBS-Standard
+Amlodipine 5mg,D0005,49,เม็ด,73.5,42.76,OPD-ENT,บุคลากร (สปสช.),UC-Standard
+Normal Saline 0.9% 1000mL,D0010,2,ถุง,90.0,60.07,OPD-OBGYN,สิทธิสังคมสงเคราะห์,CSMBS-Standard
+Enalapril 5mg,D0012,53,เม็ด,84.8,50.29,OPD-SURG,ประชาชน (สปสช.),CSMBS-Standard
+Normal Saline 0.9% 1000mL,D0010,15,ถุง,675.0,278.33,OPD-DERM,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),SSS-Standard
+Cetirizine 10mg,D0007,21,เม็ด,37.8,21.3,OPD-PED,ค่าใช้จ่ายของแผนก,UC-Standard
+Normal Saline 0.9% 1000mL,D0010,47,ถุง,2115.0,1172.56,OPD-ORTHO,สิทธิข้าราชการ กทม.,UC-Standard
+Salbutamol Inhaler,D0014,25,หลอด,3000.0,1599.62,OPD-ORTHO,ประชาชน (สปสช.),UC-Standard
+Vitamin B Complex,D0015,23,เม็ด,18.4,8.51,OPD-OBGYN,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),CSMBS-Standard
+Salbutamol Inhaler,D0014,18,หลอด,2160.0,1335.02,OPD-DERM,บุคคลผู้พิการ,Cash
+Omeprazole 20mg,D0003,57,แคปซูล,171.0,105.78,OPD-SURG,ประชาชน (สปสช.),CSMBS-Standard
+Vitamin B Complex,D0015,55,เม็ด,44.0,27.77,OPD-OBGYN,ชำระเงินเอง,UC-Standard
+Amoxicillin 500mg,D0002,57,แคปซูล,142.5,58.08,OPD-OBGYN,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),CSMBS-Standard
+Loratadine 10mg,D0011,34,เม็ด,74.8,37.22,OPD-OBGYN,สิทธิข้าราชการ,SSS-Standard
+Normal Saline 0.9% 1000mL,D0010,11,ถุง,495.0,301.99,OPD-DERM,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Amlodipine 5mg,D0005,51,เม็ด,76.5,39.92,OPD-ORTHO,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,SSS-Standard
+Vitamin B Complex,D0015,35,เม็ด,28.0,13.79,OPD-ORTHO,ประชาชน (สปสช.),UC-Standard
+Paracetamol 500mg,D0001,44,เม็ด,44.0,18.79,OPD-ENT,ประชาชน (สปสช.),UC-Standard
+Dexamethasone 0.5mg,D0013,20,เม็ด,22.0,14.3,OPD-ENT,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Amlodipine 5mg,D0005,19,เม็ด,28.5,13.21,OPD-ORTHO,บุคคลผู้พิการ,UC-Standard
+Metformin 500mg,D0004,11,เม็ด,13.2,5.36,OPD-ENT,VIP/ผู้มีอุปการะคุณ,Cash
+Salbutamol Inhaler,D0014,59,หลอด,7080.0,3139.22,OPD-DERM,ชำระเงินเอง,Private-A
+Amoxicillin 500mg,D0002,28,แคปซูล,70.0,38.65,OPD-PED,สิทธิข้าราชการ,Private-A
+Normal Saline 0.9% 1000mL,D0010,34,ถุง,1530.0,724.35,OPD-DERM,ชำระเงินเอง,UC-Standard
+Dexamethasone 0.5mg,D0013,1,เม็ด,1.1,0.75,OPD-SURG,บุคลากร (สวัสดิการ สจล.),CSMBS-Standard
+Salbutamol Inhaler,D0014,54,หลอด,6480.0,4103.34,OPD-MED,ชำระเงินเอง,Cash
+Omeprazole 20mg,D0003,44,แคปซูล,132.0,91.44,OPD-EYE,ประชาชน (สปสช.),SSS-Standard
+Amlodipine 5mg,D0005,53,เม็ด,79.5,41.39,ER,ค่าใช้จ่ายของแผนก,UC-Standard
+Amlodipine 5mg,D0005,21,เม็ด,31.5,16.3,OPD-DERM,ประชาชน (สปสช.),CSMBS-Standard
+Simvastatin 20mg,D0006,44,เม็ด,88.0,59.21,ER,ชำระเงินเอง,UC-Standard
+Amoxicillin 500mg,D0002,47,แคปซูล,117.5,54.94,OPD-DERM,สิทธิสังคมสงเคราะห์,UC-Standard
+Omeprazole 20mg,D0003,35,แคปซูล,105.0,62.26,OPD-PED,ประชาชน (สปสช.),SSS-Standard
+Salbutamol Inhaler,D0014,34,หลอด,4080.0,2769.96,OPD-EYE,สิทธิข้าราชการ กทม.,UC-Standard
+Salbutamol Inhaler,D0014,56,หลอด,6720.0,3302.99,OPD-DERM,ประชาชน (สปสช.),Private-A
+Paracetamol 500mg,D0001,21,เม็ด,21.0,13.23,OPD-DERM,บุคลากร (สวัสดิการ สจล.),UC-Standard
+Vitamin B Complex,D0015,18,เม็ด,14.4,6.09,OPD-PED,สิทธิข้าราชการ,Private-A
+Oral Rehydration Salt,D0008,8,ซอง,40.0,27.35,OPD-ORTHO,ชำระเงินเอง,CSMBS-Standard
+Omeprazole 20mg,D0003,58,แคปซูล,174.0,74.07,OPD-SURG,ประชาชน (สปสช.),Private-B
+Ibuprofen 400mg,D0009,13,เม็ด,16.9,11.2,OPD-MED,ประชาชน (สปสช.),CSMBS-Standard
+Metformin 500mg,D0004,39,เม็ด,46.8,27.55,ER,ประชาชน (สปสช.),SSS-Standard
+Normal Saline 0.9% 1000mL,D0010,38,ถุง,1710.0,695.34,OPD-OBGYN,ประชาชน (สปสช.),UC-Standard
+Salbutamol Inhaler,D0014,12,หลอด,1440.0,778.43,ER,ประชาชน (สปสช.),SSS-Standard
+Simvastatin 20mg,D0006,25,เม็ด,50.0,31.55,OPD-ENT,ประชาชน (สปสช.),SSS-Standard
+Loratadine 10mg,D0011,17,เม็ด,37.4,21.39,OPD-SURG,บุคลากร (สปสช.),Private-A
+Paracetamol 500mg,D0001,9,เม็ด,9.0,4.67,OPD-OBGYN,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
+Metformin 500mg,D0004,9,เม็ด,10.8,7.47,OPD-EYE,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Dexamethasone 0.5mg,D0013,5,เม็ด,5.5,2.98,OPD-MED,ชำระเงินเอง,UC-Standard
+Dexamethasone 0.5mg,D0013,53,เม็ด,58.3,24.05,OPD-ENT,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Vitamin B Complex,D0015,54,เม็ด,43.2,25.39,OPD-ORTHO,ชำระเงินเอง,UC-Standard
+Dexamethasone 0.5mg,D0013,47,เม็ด,51.7,26.68,OPD-OBGYN,สิทธิข้าราชการ,CSMBS-Standard
+Oral Rehydration Salt,D0008,6,ซอง,30.0,16.5,OPD-SURG,ประชาชน (สปสช.),SSS-Standard
+Dexamethasone 0.5mg,D0013,8,เม็ด,8.8,4.84,OPD-DERM,ประชาชน (สปสช.),Private-A
+Omeprazole 20mg,D0003,35,แคปซูล,105.0,46.2,ER,ประชาชน (สปสช.),CSMBS-Standard
+Amoxicillin 500mg,D0002,56,แคปซูล,140.0,67.55,OPD-ORTHO,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",Cash
+Metformin 500mg,D0004,29,เม็ด,34.8,21.31,ER,บุคลากร (สปสช.),SSS-Standard
+Vitamin B Complex,D0015,59,เม็ด,47.2,23.49,ER,ชำระเงินเอง,Private-A
+Salbutamol Inhaler,D0014,14,หลอด,1680.0,861.78,OPD-DERM,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,SSS-Standard
+Oral Rehydration Salt,D0008,34,ซอง,170.0,109.89,OPD-PED,นักศึกษา (สปสช.),UC-Standard
+Cetirizine 10mg,D0007,34,เม็ด,61.2,29.8,OPD-MED,สิทธิสังคมสงเคราะห์,UC-Standard
+Enalapril 5mg,D0012,42,เม็ด,67.2,30.29,OPD-SURG,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",SSS-Standard
+Oral Rehydration Salt,D0008,7,ซอง,35.0,19.9,OPD-MED,ชำระเงินเอง,UC-Standard
+Salbutamol Inhaler,D0014,10,หลอด,1200.0,589.38,OPD-ENT,ประชาชน (สปสช.),Private-A
+Salbutamol Inhaler,D0014,10,หลอด,1200.0,669.85,OPD-ENT,บุคลากร (สวัสดิการ สจล.),Private-A
+Omeprazole 20mg,D0003,7,แคปซูล,21.0,11.08,OPD-ORTHO,ประชาชน (สปสช.),UC-Standard
+Normal Saline 0.9% 1000mL,D0010,21,ถุง,945.0,426.34,OPD-MED,ต้นสังกัด,UC-Standard
+Vitamin B Complex,D0015,54,เม็ด,43.2,19.44,ER,VIP/ผู้มีอุปการะคุณ,UC-Standard
+Enalapril 5mg,D0012,43,เม็ด,68.8,46.6,OPD-SURG,ประชาชน (สปสช.),Private-A
+Oral Rehydration Salt,D0008,25,ซอง,125.0,56.73,OPD-MED,ประชาชน (สปสช.),UC-Standard
+Omeprazole 20mg,D0003,26,แคปซูล,78.0,38.21,OPD-ORTHO,ชำระเงินเอง,CSMBS-Standard
+Salbutamol Inhaler,D0014,6,หลอด,720.0,409.71,OPD-DERM,สิทธิข้าราชการ กทม.,UC-Standard
+Vitamin B Complex,D0015,31,เม็ด,24.8,15.47,OPD-EYE,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Salbutamol Inhaler,D0014,22,หลอด,2640.0,1239.81,OPD-MED,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
+Paracetamol 500mg,D0001,43,เม็ด,43.0,20.4,OPD-DERM,ประชาชน (สปสช.),UC-Standard
+Metformin 500mg,D0004,27,เม็ด,32.4,17.87,OPD-ORTHO,นักศึกษา (สวัสดิการ สจล.),CSMBS-Standard
+Vitamin B Complex,D0015,21,เม็ด,16.8,8.98,OPD-DERM,ชำระเงินเอง,UC-Standard
+Loratadine 10mg,D0011,23,เม็ด,50.6,22.96,OPD-SURG,บุคลากร (สวัสดิการ สจล.),UC-Standard
+Normal Saline 0.9% 1000mL,D0010,52,ถุง,2340.0,1224.88,OPD-PED,ประชาชน (สปสช.),UC-Standard
+Loratadine 10mg,D0011,57,เม็ด,125.4,68.11,OPD-ORTHO,นักศึกษา (สปสช.),Cash
+Amlodipine 5mg,D0005,36,เม็ด,54.0,29.44,OPD-SURG,ชำระเงินเอง,UC-Standard
+Amoxicillin 500mg,D0002,36,แคปซูล,90.0,57.09,ER,ประชาชน (สปสช.),CSMBS-Standard
+Oral Rehydration Salt,D0008,49,ซอง,245.0,155.28,OPD-PED,ประชาชน (สปสช.),UC-Standard
+Vitamin B Complex,D0015,5,เม็ด,4.0,2.57,OPD-EYE,สิทธิข้าราชการ กทม.,UC-Standard
+Metformin 500mg,D0004,43,เม็ด,51.6,33.11,OPD-ORTHO,บุคลากร (สปสช.),Cash
+Simvastatin 20mg,D0006,12,เม็ด,24.0,10.14,OPD-EYE,ประชาชน (สปสช.),UC-Standard
+Metformin 500mg,D0004,46,เม็ด,55.2,34.58,OPD-ENT,บุคลากร (สปสช.),SSS-Standard
+Paracetamol 500mg,D0001,41,เม็ด,41.0,23.95,OPD-ENT,สิทธิข้าราชการ กทม.,UC-Standard
+Loratadine 10mg,D0011,51,เม็ด,112.2,65.35,OPD-OBGYN,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),SSS-Standard
+Ibuprofen 400mg,D0009,40,เม็ด,52.0,25.91,OPD-SURG,ชำระเงินเอง,UC-Standard
+Metformin 500mg,D0004,48,เม็ด,57.6,33.88,OPD-MED,VIP/ผู้มีอุปการะคุณ,SSS-Standard
+Omeprazole 20mg,D0003,43,แคปซูล,129.0,56.31,OPD-DERM,บุคลากร (สปสช.),UC-Standard
+Salbutamol Inhaler,D0014,16,หลอด,1920.0,1081.06,ER,สิทธิข้าราชการ กทม.,UC-Standard
+Normal Saline 0.9% 1000mL,D0010,3,ถุง,135.0,87.48,OPD-DERM,สิทธิข้าราชการ,Private-A
+Vitamin B Complex,D0015,15,เม็ด,12.0,5.39,OPD-SURG,VIP/ผู้มีอุปการะคุณ,UC-Standard
+Vitamin B Complex,D0015,1,เม็ด,0.8,0.45,OPD-ENT,ชำระเงินเอง,UC-Standard
+Enalapril 5mg,D0012,9,เม็ด,14.4,8.84,OPD-SURG,ชำระเงินเอง,CSMBS-Standard
+Paracetamol 500mg,D0001,34,เม็ด,34.0,14.87,ER,สิทธิข้าราชการ กทม.,UC-Standard
+Normal Saline 0.9% 1000mL,D0010,42,ถุง,1890.0,951.12,OPD-ORTHO,ประชาชน (สปสช.),Private-B
+Enalapril 5mg,D0012,1,เม็ด,1.6,1.0,ER,ประชาชน (สปสช.),SSS-Standard
+Normal Saline 0.9% 1000mL,D0010,56,ถุง,2520.0,1576.71,OPD-DERM,นักศึกษา (สปสช.),UC-Standard
+Enalapril 5mg,D0012,17,เม็ด,27.2,16.49,OPD-EYE,นักศึกษา (สปสช.),UC-Standard
+Paracetamol 500mg,D0001,26,เม็ด,26.0,12.65,OPD-EYE,ชำระเงินเอง,UC-Standard
+Enalapril 5mg,D0012,42,เม็ด,67.2,34.43,OPD-PED,ประชาชน (สปสช.),Private-A
+Simvastatin 20mg,D0006,15,เม็ด,30.0,17.79,OPD-PED,สิทธิข้าราชการ กทม.,Private-A
+Normal Saline 0.9% 1000mL,D0010,19,ถุง,855.0,505.72,ER,ประชาชน (สปสช.),CSMBS-Standard
+Metformin 500mg,D0004,22,เม็ด,26.4,11.57,OPD-OBGYN,ค่าใช้จ่ายของแผนก,SSS-Standard
+Omeprazole 20mg,D0003,44,แคปซูล,132.0,90.19,OPD-SURG,สิทธิข้าราชการ กทม.,SSS-Standard
+Amlodipine 5mg,D0005,24,เม็ด,36.0,22.86,OPD-SURG,นักศึกษา (สวัสดิการ สจล.),UC-Standard
+Salbutamol Inhaler,D0014,38,หลอด,4560.0,2504.66,OPD-OBGYN,ประชาชน (สปสช.),SSS-Standard
+Normal Saline 0.9% 1000mL,D0010,36,ถุง,1620.0,720.34,OPD-ORTHO,บุคคลผู้พิการ,CSMBS-Standard
+Metformin 500mg,D0004,21,เม็ด,25.2,10.41,OPD-SURG,ประชาชน (สปสช.),Private-B
+Amoxicillin 500mg,D0002,21,แคปซูล,52.5,35.85,OPD-ORTHO,ประชาชน (สปสช.),SSS-Standard
+Amoxicillin 500mg,D0002,8,แคปซูล,20.0,10.04,OPD-PED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",CSMBS-Standard
+Amlodipine 5mg,D0005,37,เม็ด,55.5,25.03,ER,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Dexamethasone 0.5mg,D0013,35,เม็ด,38.5,25.37,OPD-MED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",CSMBS-Standard
+Dexamethasone 0.5mg,D0013,56,เม็ด,61.6,35.93,OPD-SURG,นักศึกษา (สวัสดิการ สจล.),CSMBS-Standard
+Dexamethasone 0.5mg,D0013,57,เม็ด,62.7,29.99,OPD-DERM,ชำระเงินเอง,SSS-Standard
+Amoxicillin 500mg,D0002,17,แคปซูล,42.5,17.71,OPD-EYE,นักศึกษา (สปสช.),UC-Standard
+Ibuprofen 400mg,D0009,40,เม็ด,52.0,32.89,OPD-DERM,บุคคลผู้พิการ,SSS-Standard
+Loratadine 10mg,D0011,35,เม็ด,77.0,35.15,OPD-PED,สิทธิสังคมสงเคราะห์,UC-Standard
+Paracetamol 500mg,D0001,4,เม็ด,4.0,2.19,OPD-DERM,ประชาชน (สปสช.),SSS-Standard
+Paracetamol 500mg,D0001,18,เม็ด,18.0,7.86,OPD-ENT,ประชาชน (สปสช.),Cash
+Ibuprofen 400mg,D0009,19,เม็ด,24.7,11.91,OPD-DERM,สิทธิข้าราชการ กทม.,Cash
+Paracetamol 500mg,D0001,60,เม็ด,60.0,34.79,OPD-SURG,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Dexamethasone 0.5mg,D0013,37,เม็ด,40.7,25.18,OPD-PED,ต้นสังกัด,Cash
+Oral Rehydration Salt,D0008,51,ซอง,255.0,170.83,OPD-ORTHO,ประชาชน (สปสช.),SSS-Standard
+Paracetamol 500mg,D0001,18,เม็ด,18.0,10.77,OPD-MED,ชำระเงินเอง,UC-Standard
+Amoxicillin 500mg,D0002,22,แคปซูล,55.0,31.18,OPD-EYE,ชำระเงินเอง,CSMBS-Standard
+Vitamin B Complex,D0015,20,เม็ด,16.0,9.03,OPD-EYE,VIP/ผู้มีอุปการะคุณ,CSMBS-Standard
+Enalapril 5mg,D0012,58,เม็ด,92.8,48.56,OPD-MED,สิทธิสังคมสงเคราะห์,SSS-Standard
+Vitamin B Complex,D0015,13,เม็ด,10.4,6.8,OPD-ORTHO,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Normal Saline 0.9% 1000mL,D0010,44,ถุง,1980.0,1185.76,OPD-EYE,สิทธิสังคมสงเคราะห์,Private-A
+Amoxicillin 500mg,D0002,8,แคปซูล,20.0,11.71,ER,บุคคลผู้พิการ,SSS-Standard
+Enalapril 5mg,D0012,29,เม็ด,46.4,20.69,OPD-ORTHO,ประชาชน (สปสช.),Private-B
+Amlodipine 5mg,D0005,18,เม็ด,27.0,13.75,OPD-DERM,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,SSS-Standard
+Cetirizine 10mg,D0007,52,เม็ด,93.6,37.48,OPD-EYE,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
+Amlodipine 5mg,D0005,47,เม็ด,70.5,37.82,OPD-ENT,สิทธิข้าราชการ กทม.,UC-Standard
+Ibuprofen 400mg,D0009,47,เม็ด,61.1,41.65,OPD-MED,นักศึกษา (สปสช.),Private-A
+Cetirizine 10mg,D0007,57,เม็ด,102.6,52.69,OPD-PED,สิทธิข้าราชการ,SSS-Standard
+Amlodipine 5mg,D0005,38,เม็ด,57.0,35.17,OPD-PED,ชำระเงินเอง,UC-Standard
+Vitamin B Complex,D0015,22,เม็ด,17.6,9.26,OPD-ORTHO,ชำระเงินเอง,UC-Standard
+Omeprazole 20mg,D0003,32,แคปซูล,96.0,64.15,OPD-PED,VIP/ผู้มีอุปการะคุณ,UC-Standard
+Omeprazole 20mg,D0003,7,แคปซูล,21.0,11.38,OPD-ORTHO,สิทธิข้าราชการ กทม.,UC-Standard
+Ibuprofen 400mg,D0009,39,เม็ด,50.7,23.77,OPD-SURG,ชำระเงินเอง,UC-Standard
+Paracetamol 500mg,D0001,14,เม็ด,14.0,9.03,OPD-ORTHO,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Vitamin B Complex,D0015,47,เม็ด,37.6,20.38,OPD-EYE,บุคลากร (สวัสดิการ สจล.),UC-Standard
+Vitamin B Complex,D0015,45,เม็ด,36.0,21.21,OPD-ORTHO,ประชาชน (สปสช.),UC-Standard
+Amlodipine 5mg,D0005,29,เม็ด,43.5,17.59,OPD-DERM,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",CSMBS-Standard
+Amlodipine 5mg,D0005,51,เม็ด,76.5,52.75,OPD-SURG,บุคลากร (สปสช.),SSS-Standard
+Amoxicillin 500mg,D0002,8,แคปซูล,20.0,13.85,OPD-DERM,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Loratadine 10mg,D0011,9,เม็ด,19.8,12.81,OPD-EYE,บุคลากร (สปสช.),SSS-Standard
+Salbutamol Inhaler,D0014,23,หลอด,2760.0,1502.97,ER,ประชาชน (สปสช.),UC-Standard
+Enalapril 5mg,D0012,23,เม็ด,36.8,19.46,OPD-EYE,สิทธิข้าราชการ กทม.,Private-A
+Normal Saline 0.9% 1000mL,D0010,50,ถุง,2250.0,1365.67,OPD-OBGYN,บุคลากร (สวัสดิการ สจล.),UC-Standard
+Simvastatin 20mg,D0006,2,เม็ด,4.0,2.49,OPD-OBGYN,ชำระเงินเอง,UC-Standard
+Amoxicillin 500mg,D0002,55,แคปซูล,137.5,62.15,OPD-DERM,ประชาชน (สปสช.),Private-B
+Enalapril 5mg,D0012,19,เม็ด,30.4,15.81,OPD-SURG,สิทธิข้าราชการ,SSS-Standard
+Cetirizine 10mg,D0007,44,เม็ด,79.2,54.56,OPD-PED,ประชาชน (สปสช.),SSS-Standard
+Loratadine 10mg,D0011,39,เม็ด,85.8,47.71,OPD-OBGYN,ประชาชน (สปสช.),UC-Standard
+Omeprazole 20mg,D0003,8,แคปซูล,24.0,14.07,OPD-PED,สิทธิข้าราชการ,SSS-Standard
+Simvastatin 20mg,D0006,11,เม็ด,22.0,12.31,OPD-SURG,VIP/ผู้มีอุปการะคุณ,UC-Standard
+Dexamethasone 0.5mg,D0013,15,เม็ด,16.5,7.04,OPD-SURG,สิทธิข้าราชการ,UC-Standard
+Cetirizine 10mg,D0007,12,เม็ด,21.6,14.64,OPD-ORTHO,สิทธิข้าราชการ,UC-Standard
+Metformin 500mg,D0004,13,เม็ด,15.6,7.94,OPD-ENT,ประชาชน (สปสช.),CSMBS-Standard
+Dexamethasone 0.5mg,D0013,6,เม็ด,6.6,3.48,OPD-SURG,ประชาชน (สปสช.),CSMBS-Standard
+Normal Saline 0.9% 1000mL,D0010,52,ถุง,2340.0,1306.52,OPD-MED,ประชาชน (สปสช.),CSMBS-Standard
+Cetirizine 10mg,D0007,15,เม็ด,27.0,15.37,OPD-SURG,ประชาชน (สปสช.),Cash
+Paracetamol 500mg,D0001,4,เม็ด,4.0,2.31,OPD-DERM,สิทธิข้าราชการ,Cash
+Metformin 500mg,D0004,11,เม็ด,13.2,7.08,OPD-PED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Cetirizine 10mg,D0007,23,เม็ด,41.4,17.28,OPD-OBGYN,ชำระเงินเอง,CSMBS-Standard
+Normal Saline 0.9% 1000mL,D0010,10,ถุง,450.0,189.27,OPD-EYE,ประชาชน (สปสช.),SSS-Standard
+Salbutamol Inhaler,D0014,51,หลอด,6120.0,3603.08,OPD-DERM,สิทธิข้าราชการ,UC-Standard
+Enalapril 5mg,D0012,38,เม็ด,60.8,30.64,OPD-EYE,ประชาชน (สปสช.),SSS-Standard
+Omeprazole 20mg,D0003,45,แคปซูล,135.0,81.01,OPD-OBGYN,ประชาชน (สปสช.),UC-Standard
+Normal Saline 0.9% 1000mL,D0010,8,ถุง,360.0,158.1,OPD-PED,ชำระเงินเอง,UC-Standard
+Amoxicillin 500mg,D0002,2,แคปซูล,5.0,2.06,OPD-SURG,สิทธิข้าราชการ,Cash
+Salbutamol Inhaler,D0014,20,หลอด,2400.0,1095.63,ER,ชำระเงินเอง,SSS-Standard
+Metformin 500mg,D0004,44,เม็ด,52.8,22.8,OPD-SURG,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",Cash
+Normal Saline 0.9% 1000mL,D0010,38,ถุง,1710.0,1079.09,OPD-DERM,ประชาชน (สปสช.),UC-Standard
+Ibuprofen 400mg,D0009,41,เม็ด,53.3,33.55,OPD-PED,สิทธิข้าราชการ,Private-A
+Dexamethasone 0.5mg,D0013,18,เม็ด,19.8,11.07,ER,สิทธิข้าราชการ,UC-Standard
+Salbutamol Inhaler,D0014,18,หลอด,2160.0,972.2,ER,ประชาชน (สปสช.),UC-Standard
+Salbutamol Inhaler,D0014,16,หลอด,1920.0,1114.82,OPD-ENT,บุคคลผู้พิการ,SSS-Standard
+Normal Saline 0.9% 1000mL,D0010,53,ถุง,2385.0,1003.38,OPD-EYE,ประชาชน (สปสช.),Private-B
+Omeprazole 20mg,D0003,53,แคปซูล,159.0,85.4,OPD-SURG,นักศึกษา (สปสช.),CSMBS-Standard
+Omeprazole 20mg,D0003,32,แคปซูล,96.0,39.26,OPD-ENT,ชำระเงินเอง,Private-A
+Simvastatin 20mg,D0006,58,เม็ด,116.0,60.1,ER,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Enalapril 5mg,D0012,12,เม็ด,19.2,8.92,OPD-SURG,สิทธิข้าราชการ กทม.,SSS-Standard
+Cetirizine 10mg,D0007,22,เม็ด,39.6,16.46,OPD-ENT,นักศึกษา (สวัสดิการ สจล.),UC-Standard
+Cetirizine 10mg,D0007,2,เม็ด,3.6,1.9,OPD-PED,ชำระเงินเอง,UC-Standard
+Enalapril 5mg,D0012,43,เม็ด,68.8,29.57,OPD-DERM,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
+Omeprazole 20mg,D0003,20,แคปซูล,60.0,41.43,OPD-ENT,สิทธิข้าราชการ,SSS-Standard
+Loratadine 10mg,D0011,51,เม็ด,112.2,68.97,OPD-ENT,ประชาชน (สปสช.),UC-Standard
+Enalapril 5mg,D0012,23,เม็ด,36.8,23.83,OPD-DERM,ประชาชน (สปสช.),SSS-Standard
+Normal Saline 0.9% 1000mL,D0010,26,ถุง,1170.0,551.54,OPD-ENT,ชำระเงินเอง,UC-Standard
+Vitamin B Complex,D0015,13,เม็ด,10.4,5.49,OPD-MED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",SSS-Standard
+Amlodipine 5mg,D0005,5,เม็ด,7.5,4.95,OPD-EYE,สิทธิข้าราชการ,Private-B
+Dexamethasone 0.5mg,D0013,51,เม็ด,56.1,37.6,OPD-ORTHO,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",Private-A
+Oral Rehydration Salt,D0008,52,ซอง,260.0,132.88,OPD-DERM,บุคลากร (สวัสดิการ สจล.),Private-B
+Cetirizine 10mg,D0007,8,เม็ด,14.4,8.81,OPD-MED,สิทธิข้าราชการ กทม.,CSMBS-Standard
+Simvastatin 20mg,D0006,19,เม็ด,38.0,22.33,OPD-DERM,ประชาชน (สปสช.),CSMBS-Standard
+Salbutamol Inhaler,D0014,56,หลอด,6720.0,3069.36,OPD-SURG,นักศึกษา (สวัสดิการ สจล.),Cash
+Simvastatin 20mg,D0006,42,เม็ด,84.0,34.2,OPD-MED,ประชาชน (สปสช.),SSS-Standard
+Enalapril 5mg,D0012,3,เม็ด,4.8,2.04,OPD-OBGYN,บุคลากร (สปสช.),Private-B
+Amlodipine 5mg,D0005,24,เม็ด,36.0,20.55,OPD-ENT,ประชาชน (สปสช.),UC-Standard
+Cetirizine 10mg,D0007,45,เม็ด,81.0,51.36,OPD-MED,ประชาชน (สปสช.),SSS-Standard
+Omeprazole 20mg,D0003,54,แคปซูล,162.0,77.75,OPD-ENT,บุคลากร (สวัสดิการ สจล.),UC-Standard
+Vitamin B Complex,D0015,36,เม็ด,28.8,16.16,OPD-ENT,ประชาชน (สปสช.),UC-Standard
+Oral Rehydration Salt,D0008,42,ซอง,210.0,86.31,OPD-MED,สิทธิข้าราชการ,SSS-Standard
+Ibuprofen 400mg,D0009,47,เม็ด,61.1,42.62,ER,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),SSS-Standard
+Normal Saline 0.9% 1000mL,D0010,47,ถุง,2115.0,1150.61,ER,สิทธิสังคมสงเคราะห์,UC-Standard
+Vitamin B Complex,D0015,35,เม็ด,28.0,12.37,OPD-EYE,ประชาชน (สปสช.),UC-Standard
+Enalapril 5mg,D0012,59,เม็ด,94.4,57.71,OPD-EYE,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",Cash
+Loratadine 10mg,D0011,4,เม็ด,8.8,5.46,OPD-EYE,นักศึกษา (สวัสดิการ สจล.),SSS-Standard
+Omeprazole 20mg,D0003,52,แคปซูล,156.0,79.42,OPD-MED,ประชาชน (สปสช.),Cash
+Paracetamol 500mg,D0001,21,เม็ด,21.0,9.67,OPD-ORTHO,ค่าใช้จ่ายของแผนก,UC-Standard
+Dexamethasone 0.5mg,D0013,32,เม็ด,35.2,19.49,OPD-ORTHO,ชำระเงินเอง,SSS-Standard
+Salbutamol Inhaler,D0014,25,หลอด,3000.0,1523.92,OPD-OBGYN,สิทธิข้าราชการ,UC-Standard
+Vitamin B Complex,D0015,48,เม็ด,38.4,25.21,OPD-MED,สิทธิข้าราชการ,Private-A
+Oral Rehydration Salt,D0008,30,ซอง,150.0,85.24,OPD-MED,ชำระเงินเอง,Cash
+Salbutamol Inhaler,D0014,43,หลอด,5160.0,3003.14,OPD-SURG,สิทธิข้าราชการ กทม.,CSMBS-Standard
+Paracetamol 500mg,D0001,21,เม็ด,21.0,10.85,OPD-OBGYN,ชำระเงินเอง,CSMBS-Standard
+Dexamethasone 0.5mg,D0013,24,เม็ด,26.4,17.76,OPD-MED,ชำระเงินเอง,CSMBS-Standard
+Vitamin B Complex,D0015,43,เม็ด,34.4,15.7,OPD-ORTHO,บุคลากร (สปสช.),Private-B
+Normal Saline 0.9% 1000mL,D0010,32,ถุง,1440.0,623.39,OPD-SURG,บุคลากร (สปสช.),SSS-Standard
+Enalapril 5mg,D0012,7,เม็ด,11.2,6.78,OPD-DERM,บุคคลผู้พิการ,SSS-Standard
+Normal Saline 0.9% 1000mL,D0010,49,ถุง,2205.0,985.16,OPD-PED,ประชาชน (สปสช.),CSMBS-Standard
+Amlodipine 5mg,D0005,49,เม็ด,73.5,50.93,OPD-SURG,VIP/ผู้มีอุปการะคุณ,Private-B
+Amoxicillin 500mg,D0002,13,แคปซูล,32.5,13.76,OPD-EYE,ประชาชน (สปสช.),SSS-Standard
+Amlodipine 5mg,D0005,32,เม็ด,48.0,33.21,OPD-SURG,ประชาชน (สปสช.),UC-Standard
+Paracetamol 500mg,D0001,42,เม็ด,42.0,28.64,ER,ประชาชน (สปสช.),SSS-Standard
+Amlodipine 5mg,D0005,13,เม็ด,19.5,9.35,OPD-EYE,สิทธิสังคมสงเคราะห์,UC-Standard
+Enalapril 5mg,D0012,40,เม็ด,64.0,27.51,OPD-PED,ชำระเงินเอง,Private-A
+Salbutamol Inhaler,D0014,42,หลอด,5040.0,2605.41,OPD-EYE,ชำระเงินเอง,Private-A
+Loratadine 10mg,D0011,45,เม็ด,99.0,68.67,ER,ชำระเงินเอง,Private-B
+Loratadine 10mg,D0011,10,เม็ด,22.0,11.35,OPD-PED,ชำระเงินเอง,SSS-Standard
+Amoxicillin 500mg,D0002,1,แคปซูล,2.5,1.09,OPD-OBGYN,นักศึกษา (สปสช.),Cash
+Metformin 500mg,D0004,23,เม็ด,27.6,16.68,OPD-OBGYN,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,SSS-Standard
+Omeprazole 20mg,D0003,54,แคปซูล,162.0,67.45,OPD-EYE,บุคลากร (สวัสดิการ สจล.),SSS-Standard
+Metformin 500mg,D0004,37,เม็ด,44.4,24.87,OPD-EYE,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),CSMBS-Standard
+Dexamethasone 0.5mg,D0013,14,เม็ด,15.4,8.15,OPD-ORTHO,VIP/ผู้มีอุปการะคุณ,UC-Standard
+Normal Saline 0.9% 1000mL,D0010,33,ถุง,1485.0,610.17,OPD-PED,นักศึกษา (สวัสดิการ สจล.),Cash
+Loratadine 10mg,D0011,17,เม็ด,37.4,20.09,OPD-PED,ประชาชน (สปสช.),CSMBS-Standard
+Salbutamol Inhaler,D0014,56,หลอด,6720.0,4217.7,OPD-SURG,สิทธิข้าราชการ,UC-Standard
+Ibuprofen 400mg,D0009,57,เม็ด,74.1,42.2,OPD-SURG,สิทธิสังคมสงเคราะห์,UC-Standard
+Amlodipine 5mg,D0005,49,เม็ด,73.5,44.98,OPD-EYE,บุคลากร (สวัสดิการ สจล.),UC-Standard
+Simvastatin 20mg,D0006,48,เม็ด,96.0,54.8,OPD-MED,ประชาชน (สปสช.),Private-A
+Simvastatin 20mg,D0006,30,เม็ด,60.0,24.15,OPD-EYE,สิทธิสังคมสงเคราะห์,SSS-Standard
+Normal Saline 0.9% 1000mL,D0010,15,ถุง,675.0,401.24,OPD-PED,VIP/ผู้มีอุปการะคุณ,Cash
+Amoxicillin 500mg,D0002,55,แคปซูล,137.5,86.12,OPD-PED,สิทธิข้าราชการ,UC-Standard
+Enalapril 5mg,D0012,7,เม็ด,11.2,6.81,OPD-ENT,ประชาชน (สปสช.),Cash
+Loratadine 10mg,D0011,28,เม็ด,61.6,39.72,OPD-PED,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
+Oral Rehydration Salt,D0008,8,ซอง,40.0,22.77,OPD-PED,ประชาชน (สปสช.),UC-Standard
+Enalapril 5mg,D0012,28,เม็ด,44.8,31.33,OPD-DERM,ชำระเงินเอง,SSS-Standard
+Amlodipine 5mg,D0005,16,เม็ด,24.0,13.03,OPD-EYE,ชำระเงินเอง,Cash
+Vitamin B Complex,D0015,55,เม็ด,44.0,19.38,OPD-EYE,บุคลากร (สปสช.),UC-Standard
+Omeprazole 20mg,D0003,20,แคปซูล,60.0,37.74,ER,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
+Amoxicillin 500mg,D0002,52,แคปซูล,130.0,90.89,OPD-ENT,ชำระเงินเอง,Private-B
+Ibuprofen 400mg,D0009,36,เม็ด,46.8,27.86,OPD-ENT,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Omeprazole 20mg,D0003,33,แคปซูล,99.0,45.57,OPD-MED,ประชาชน (สปสช.),UC-Standard
+Normal Saline 0.9% 1000mL,D0010,29,ถุง,1305.0,799.56,OPD-EYE,บุคลากร (สปสช.),SSS-Standard
+Vitamin B Complex,D0015,32,เม็ด,25.6,14.13,OPD-MED,บุคลากร (สปสช.),UC-Standard
+Ibuprofen 400mg,D0009,35,เม็ด,45.5,25.38,OPD-ENT,นักศึกษา (สวัสดิการ สจล.),CSMBS-Standard
+Dexamethasone 0.5mg,D0013,19,เม็ด,20.9,14.29,OPD-MED,ค่าใช้จ่ายของแผนก,UC-Standard
+Paracetamol 500mg,D0001,50,เม็ด,50.0,29.83,OPD-ENT,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),Cash
+Amoxicillin 500mg,D0002,47,แคปซูล,117.5,68.94,OPD-DERM,ประชาชน (สปสช.),UC-Standard
+Salbutamol Inhaler,D0014,24,หลอด,2880.0,1334.93,OPD-ORTHO,นักศึกษา (สวัสดิการ สจล.),UC-Standard
+Normal Saline 0.9% 1000mL,D0010,43,ถุง,1935.0,869.18,ER,VIP/ผู้มีอุปการะคุณ,SSS-Standard
+Metformin 500mg,D0004,11,เม็ด,13.2,7.47,OPD-EYE,นักศึกษา (สปสช.),UC-Standard
+Loratadine 10mg,D0011,4,เม็ด,8.8,4.9,OPD-DERM,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",Cash
+Vitamin B Complex,D0015,10,เม็ด,8.0,5.43,OPD-OBGYN,ชำระเงินเอง,UC-Standard
+Cetirizine 10mg,D0007,42,เม็ด,75.6,48.12,OPD-ORTHO,บุคคลผู้พิการ,SSS-Standard
+Ibuprofen 400mg,D0009,44,เม็ด,57.2,31.67,OPD-EYE,บุคลากร (สปสช.),CSMBS-Standard
+Salbutamol Inhaler,D0014,35,หลอด,4200.0,2076.68,OPD-PED,สิทธิข้าราชการ,CSMBS-Standard
+Loratadine 10mg,D0011,9,เม็ด,19.8,8.64,OPD-ORTHO,ประชาชน (สปสช.),UC-Standard
+Paracetamol 500mg,D0001,58,เม็ด,58.0,38.14,OPD-MED,ชำระเงินเอง,UC-Standard
+Dexamethasone 0.5mg,D0013,26,เม็ด,28.6,15.34,OPD-DERM,บุคลากร (สวัสดิการ สจล.),UC-Standard
+Metformin 500mg,D0004,29,เม็ด,34.8,18.19,OPD-MED,ชำระเงินเอง,Private-B
+Dexamethasone 0.5mg,D0013,38,เม็ด,41.8,25.22,OPD-SURG,บุคลากร (สปสช.),UC-Standard
+Vitamin B Complex,D0015,13,เม็ด,10.4,5.48,OPD-ORTHO,นักศึกษา (สปสช.),UC-Standard
+Amoxicillin 500mg,D0002,29,แคปซูล,72.5,35.72,OPD-OBGYN,สิทธิข้าราชการ,SSS-Standard
+Amoxicillin 500mg,D0002,46,แคปซูล,115.0,78.87,OPD-SURG,ประชาชน (สปสช.),UC-Standard
+Omeprazole 20mg,D0003,58,แคปซูล,174.0,101.41,OPD-ENT,ประชาชน (สปสช.),UC-Standard
+Omeprazole 20mg,D0003,6,แคปซูล,18.0,11.4,OPD-PED,ชำระเงินเอง,Cash
+Omeprazole 20mg,D0003,7,แคปซูล,21.0,12.36,OPD-PED,สิทธิข้าราชการ,Private-A
+Cetirizine 10mg,D0007,5,เม็ด,9.0,5.0,OPD-MED,สิทธิข้าราชการ,UC-Standard
+Amlodipine 5mg,D0005,9,เม็ด,13.5,9.41,OPD-EYE,สิทธิข้าราชการ กทม.,SSS-Standard
+Omeprazole 20mg,D0003,31,แคปซูล,93.0,62.52,OPD-EYE,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",CSMBS-Standard
+Loratadine 10mg,D0011,50,เม็ด,110.0,71.05,ER,นักศึกษา (สปสช.),Private-B
+Amlodipine 5mg,D0005,49,เม็ด,73.5,45.46,OPD-ORTHO,ชำระเงินเอง,SSS-Standard
+Omeprazole 20mg,D0003,6,แคปซูล,18.0,7.74,OPD-OBGYN,ชำระเงินเอง,CSMBS-Standard
+Ibuprofen 400mg,D0009,1,เม็ด,1.3,0.61,OPD-ORTHO,สิทธิข้าราชการ,SSS-Standard
+Vitamin B Complex,D0015,18,เม็ด,14.4,7.72,OPD-OBGYN,ชำระเงินเอง,UC-Standard
+Amlodipine 5mg,D0005,6,เม็ด,9.0,4.29,OPD-EYE,ประชาชน (สปสช.),UC-Standard
+Dexamethasone 0.5mg,D0013,33,เม็ด,36.3,19.87,OPD-EYE,ต้นสังกัด,SSS-Standard
+Amlodipine 5mg,D0005,41,เม็ด,61.5,31.7,OPD-DERM,บุคลากร (สปสช.),UC-Standard
+Vitamin B Complex,D0015,12,เม็ด,9.6,5.28,OPD-ENT,ประชาชน (สปสช.),SSS-Standard
+Amlodipine 5mg,D0005,53,เม็ด,79.5,36.38,ER,บุคลากร (สปสช.),UC-Standard
+Omeprazole 20mg,D0003,6,แคปซูล,18.0,9.6,OPD-PED,ต้นสังกัด,CSMBS-Standard
+Vitamin B Complex,D0015,31,เม็ด,24.8,11.17,OPD-PED,ประชาชน (สปสช.),SSS-Standard
+Salbutamol Inhaler,D0014,55,หลอด,6600.0,4553.32,OPD-SURG,ค่าใช้จ่ายของแผนก,Cash
+Cetirizine 10mg,D0007,18,เม็ด,32.4,15.12,OPD-MED,นักศึกษา (สวัสดิการ สจล.),SSS-Standard
+Amoxicillin 500mg,D0002,39,แคปซูล,97.5,52.62,OPD-OBGYN,นักศึกษา (สวัสดิการ สจล.),UC-Standard
+Metformin 500mg,D0004,59,เม็ด,70.8,36.99,OPD-ORTHO,ประชาชน (สปสช.),SSS-Standard
+Metformin 500mg,D0004,28,เม็ด,33.6,16.33,OPD-MED,นักศึกษา (สปสช.),SSS-Standard
+Ibuprofen 400mg,D0009,16,เม็ด,20.8,12.43,OPD-SURG,ชำระเงินเอง,Cash
+Omeprazole 20mg,D0003,24,แคปซูล,72.0,48.49,OPD-DERM,ชำระเงินเอง,UC-Standard
+Paracetamol 500mg,D0001,30,เม็ด,30.0,16.65,OPD-DERM,ประชาชน (สปสช.),Cash
+Salbutamol Inhaler,D0014,59,หลอด,7080.0,3266.58,OPD-OBGYN,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,CSMBS-Standard
+Cetirizine 10mg,D0007,23,เม็ด,41.4,21.56,ER,ประชาชน (สปสช.),Cash
+Vitamin B Complex,D0015,29,เม็ด,23.2,14.65,OPD-ENT,สิทธิข้าราชการ,SSS-Standard
+Dexamethasone 0.5mg,D0013,3,เม็ด,3.3,1.55,OPD-PED,บุคลากร (สวัสดิการ สจล.),SSS-Standard
+Metformin 500mg,D0004,56,เม็ด,67.2,42.46,OPD-ORTHO,ชำระเงินเอง,Private-A
+Omeprazole 20mg,D0003,58,แคปซูล,174.0,93.63,OPD-DERM,สิทธิข้าราชการ กทม.,SSS-Standard
+Cetirizine 10mg,D0007,25,เม็ด,45.0,18.19,OPD-MED,บุคลากร (สปสช.),CSMBS-Standard
+Normal Saline 0.9% 1000mL,D0010,53,ถุง,2385.0,978.61,OPD-ENT,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),SSS-Standard
+Amlodipine 5mg,D0005,29,เม็ด,43.5,26.84,OPD-ORTHO,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",SSS-Standard
+Cetirizine 10mg,D0007,16,เม็ด,28.8,13.05,OPD-ENT,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Vitamin B Complex,D0015,54,เม็ด,43.2,24.98,OPD-MED,สิทธิข้าราชการ กทม.,CSMBS-Standard
+Paracetamol 500mg,D0001,41,เม็ด,41.0,28.63,OPD-MED,ชำระเงินเอง,UC-Standard
+Amlodipine 5mg,D0005,53,เม็ด,79.5,54.87,ER,ชำระเงินเอง,SSS-Standard
+Oral Rehydration Salt,D0008,53,ซอง,265.0,157.47,OPD-OBGYN,ประชาชน (สปสช.),UC-Standard
+Amlodipine 5mg,D0005,58,เม็ด,87.0,56.33,OPD-ENT,บุคลากร (สปสช.),UC-Standard
+Amoxicillin 500mg,D0002,45,แคปซูล,112.5,70.49,OPD-DERM,ประชาชน (สปสช.),SSS-Standard
+Paracetamol 500mg,D0001,25,เม็ด,25.0,14.75,OPD-ORTHO,ประชาชน (สปสช.),UC-Standard
+Cetirizine 10mg,D0007,52,เม็ด,93.6,38.03,ER,สิทธิสังคมสงเคราะห์,CSMBS-Standard
+Simvastatin 20mg,D0006,58,เม็ด,116.0,58.49,OPD-MED,ชำระเงินเอง,UC-Standard
+Salbutamol Inhaler,D0014,40,หลอด,4800.0,2238.51,OPD-ENT,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Ibuprofen 400mg,D0009,51,เม็ด,66.3,39.73,OPD-MED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",SSS-Standard
+Oral Rehydration Salt,D0008,33,ซอง,165.0,93.1,OPD-DERM,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",SSS-Standard
+Salbutamol Inhaler,D0014,18,หลอด,2160.0,1352.79,OPD-PED,ประชาชน (สปสช.),CSMBS-Standard
+Dexamethasone 0.5mg,D0013,10,เม็ด,11.0,4.71,OPD-EYE,ชำระเงินเอง,Private-A
+Metformin 500mg,D0004,21,เม็ด,25.2,16.2,OPD-SURG,นักศึกษา (สปสช.),Private-A
+Vitamin B Complex,D0015,31,เม็ด,24.8,12.02,OPD-SURG,สิทธิข้าราชการ กทม.,SSS-Standard
+Dexamethasone 0.5mg,D0013,43,เม็ด,47.3,29.61,OPD-EYE,ประชาชน (สปสช.),UC-Standard
+Amoxicillin 500mg,D0002,46,แคปซูล,115.0,65.36,OPD-SURG,ชำระเงินเอง,SSS-Standard
+Enalapril 5mg,D0012,54,เม็ด,86.4,52.61,OPD-EYE,ค่าใช้จ่ายของแผนก,UC-Standard
+Oral Rehydration Salt,D0008,21,ซอง,105.0,70.54,OPD-MED,บุคลากร (สปสช.),UC-Standard
+Enalapril 5mg,D0012,23,เม็ด,36.8,25.74,OPD-EYE,ประชาชน (สปสช.),SSS-Standard
+Enalapril 5mg,D0012,21,เม็ด,33.6,21.16,ER,นักศึกษา (สปสช.),UC-Standard
+Simvastatin 20mg,D0006,11,เม็ด,22.0,13.15,OPD-SURG,นักศึกษา (สปสช.),UC-Standard
+Oral Rehydration Salt,D0008,49,ซอง,245.0,142.41,OPD-MED,นักศึกษา (สปสช.),CSMBS-Standard
+Dexamethasone 0.5mg,D0013,19,เม็ด,20.9,12.5,OPD-PED,ชำระเงินเอง,Private-A
+Omeprazole 20mg,D0003,20,แคปซูล,60.0,38.49,OPD-PED,สิทธิข้าราชการ กทม.,UC-Standard
+Amlodipine 5mg,D0005,15,เม็ด,22.5,15.13,OPD-EYE,ชำระเงินเอง,Private-A
+Ibuprofen 400mg,D0009,38,เม็ด,49.4,24.6,OPD-MED,ประชาชน (สปสช.),UC-Standard
+Oral Rehydration Salt,D0008,34,ซอง,170.0,97.63,OPD-OBGYN,สิทธิข้าราชการ,UC-Standard
+Simvastatin 20mg,D0006,59,เม็ด,118.0,50.89,OPD-ENT,สิทธิข้าราชการ กทม.,UC-Standard
+Enalapril 5mg,D0012,55,เม็ด,88.0,47.62,OPD-DERM,ประชาชน (สปสช.),UC-Standard
+Salbutamol Inhaler,D0014,41,หลอด,4920.0,2665.74,OPD-EYE,บุคคลผู้พิการ,UC-Standard
+Normal Saline 0.9% 1000mL,D0010,21,ถุง,945.0,508.44,OPD-MED,ประชาชน (สปสช.),UC-Standard
+Metformin 500mg,D0004,60,เม็ด,72.0,36.21,OPD-SURG,สิทธิสังคมสงเคราะห์,UC-Standard
+Amoxicillin 500mg,D0002,19,แคปซูล,47.5,25.13,OPD-OBGYN,ประชาชน (สปสช.),CSMBS-Standard
+Loratadine 10mg,D0011,7,เม็ด,15.4,8.36,OPD-OBGYN,สิทธิสังคมสงเคราะห์,Private-A
+Amoxicillin 500mg,D0002,35,แคปซูล,87.5,43.76,OPD-ENT,สิทธิข้าราชการ,SSS-Standard
+Normal Saline 0.9% 1000mL,D0010,57,ถุง,2565.0,1601.16,ER,ประชาชน (สปสช.),CSMBS-Standard
+Amlodipine 5mg,D0005,31,เม็ด,46.5,22.34,OPD-EYE,ประชาชน (สปสช.),Private-A
+Omeprazole 20mg,D0003,10,แคปซูล,30.0,15.08,OPD-ENT,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,SSS-Standard
+Amoxicillin 500mg,D0002,22,แคปซูล,55.0,24.67,OPD-ENT,สิทธิข้าราชการ,SSS-Standard
+Paracetamol 500mg,D0001,32,เม็ด,32.0,14.19,OPD-ORTHO,ประชาชน (สปสช.),Cash
+Dexamethasone 0.5mg,D0013,4,เม็ด,4.4,2.49,OPD-EYE,ชำระเงินเอง,UC-Standard
+Amoxicillin 500mg,D0002,40,แคปซูล,100.0,64.55,OPD-EYE,ชำระเงินเอง,UC-Standard
+Paracetamol 500mg,D0001,43,เม็ด,43.0,28.29,OPD-PED,ประชาชน (สปสช.),UC-Standard
+Dexamethasone 0.5mg,D0013,44,เม็ด,48.4,30.41,ER,ประชาชน (สปสช.),UC-Standard
+Dexamethasone 0.5mg,D0013,26,เม็ด,28.6,13.58,OPD-PED,ชำระเงินเอง,UC-Standard
+Oral Rehydration Salt,D0008,9,ซอง,45.0,25.26,OPD-EYE,บุคลากร (สวัสดิการ สจล.),UC-Standard
+Normal Saline 0.9% 1000mL,D0010,30,ถุง,1350.0,593.53,OPD-OBGYN,ประชาชน (สปสช.),SSS-Standard
+Salbutamol Inhaler,D0014,12,หลอด,1440.0,699.35,OPD-EYE,ชำระเงินเอง,UC-Standard
+Paracetamol 500mg,D0001,28,เม็ด,28.0,17.81,OPD-ENT,นักศึกษา (สวัสดิการ สจล.),UC-Standard
+Ibuprofen 400mg,D0009,16,เม็ด,20.8,8.77,OPD-ORTHO,ชำระเงินเอง,UC-Standard
+Metformin 500mg,D0004,31,เม็ด,37.2,22.08,OPD-PED,VIP/ผู้มีอุปการะคุณ,CSMBS-Standard
+Salbutamol Inhaler,D0014,2,หลอด,240.0,145.58,OPD-EYE,ประชาชน (สปสช.),UC-Standard
+Cetirizine 10mg,D0007,16,เม็ด,28.8,19.04,OPD-ORTHO,ประชาชน (สปสช.),CSMBS-Standard
+Dexamethasone 0.5mg,D0013,16,เม็ด,17.6,10.79,OPD-OBGYN,นักศึกษา (สวัสดิการ สจล.),CSMBS-Standard
+Dexamethasone 0.5mg,D0013,22,เม็ด,24.2,15.67,OPD-MED,สิทธิข้าราชการ,SSS-Standard
+Cetirizine 10mg,D0007,34,เม็ด,61.2,24.74,ER,สิทธิข้าราชการ กทม.,UC-Standard
+Paracetamol 500mg,D0001,21,เม็ด,21.0,13.34,OPD-PED,ประชาชน (สปสช.),UC-Standard
+Metformin 500mg,D0004,51,เม็ด,61.2,40.13,OPD-ORTHO,ประชาชน (สปสช.),Private-B
+Amoxicillin 500mg,D0002,13,แคปซูล,32.5,20.93,OPD-OBGYN,บุคลากร (สปสช.),UC-Standard
+Oral Rehydration Salt,D0008,1,ซอง,5.0,2.64,OPD-SURG,บุคลากร (สปสช.),Cash
+Metformin 500mg,D0004,41,เม็ด,49.2,32.34,OPD-DERM,สิทธิข้าราชการ,UC-Standard
+Normal Saline 0.9% 1000mL,D0010,12,ถุง,540.0,227.34,ER,สิทธิสังคมสงเคราะห์,Private-A
+Amoxicillin 500mg,D0002,42,แคปซูล,105.0,72.55,OPD-DERM,ประชาชน (สปสช.),Cash
+Oral Rehydration Salt,D0008,49,ซอง,245.0,144.15,OPD-EYE,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",Private-B
+Amlodipine 5mg,D0005,47,เม็ด,70.5,37.27,ER,นักศึกษา (สปสช.),CSMBS-Standard
+Simvastatin 20mg,D0006,42,เม็ด,84.0,41.39,OPD-ENT,บุคลากร (สวัสดิการ สจล.),SSS-Standard
+Ibuprofen 400mg,D0009,18,เม็ด,23.4,12.11,OPD-ORTHO,ประชาชน (สปสช.),UC-Standard
+Cetirizine 10mg,D0007,16,เม็ด,28.8,11.89,OPD-MED,สิทธิข้าราชการ,UC-Standard
+Ibuprofen 400mg,D0009,52,เม็ด,67.6,43.15,OPD-EYE,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",SSS-Standard
+Oral Rehydration Salt,D0008,15,ซอง,75.0,35.66,OPD-PED,สิทธิสังคมสงเคราะห์,UC-Standard
+Ibuprofen 400mg,D0009,1,เม็ด,1.3,0.87,OPD-OBGYN,ชำระเงินเอง,Private-A
+Omeprazole 20mg,D0003,52,แคปซูล,156.0,94.0,ER,บุคลากร (สปสช.),SSS-Standard
+Salbutamol Inhaler,D0014,27,หลอด,3240.0,1636.32,OPD-ENT,สิทธิข้าราชการ,UC-Standard
+Salbutamol Inhaler,D0014,42,หลอด,5040.0,2832.13,OPD-MED,ประชาชน (สปสช.),SSS-Standard
+Normal Saline 0.9% 1000mL,D0010,35,ถุง,1575.0,1018.87,ER,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",SSS-Standard
+Normal Saline 0.9% 1000mL,D0010,33,ถุง,1485.0,869.59,OPD-MED,ชำระเงินเอง,CSMBS-Standard
+Amoxicillin 500mg,D0002,31,แคปซูล,77.5,40.99,OPD-MED,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),UC-Standard
+Ibuprofen 400mg,D0009,51,เม็ด,66.3,26.77,OPD-SURG,ประชาชน (สปสช.),UC-Standard
+Vitamin B Complex,D0015,41,เม็ด,32.8,19.67,OPD-DERM,ประชาชน (สปสช.),SSS-Standard
+Ibuprofen 400mg,D0009,32,เม็ด,41.6,26.69,OPD-PED,สิทธิข้าราชการ,CSMBS-Standard
+Vitamin B Complex,D0015,57,เม็ด,45.6,26.14,OPD-PED,VIP/ผู้มีอุปการะคุณ,UC-Standard
+Vitamin B Complex,D0015,57,เม็ด,45.6,22.04,OPD-OBGYN,ประชาชน (สปสช.),UC-Standard
+Metformin 500mg,D0004,27,เม็ด,32.4,22.22,OPD-OBGYN,ชำระเงินเอง,UC-Standard
+Vitamin B Complex,D0015,34,เม็ด,27.2,12.11,OPD-OBGYN,บุคลากร (สปสช.),UC-Standard
+Ibuprofen 400mg,D0009,41,เม็ด,53.3,35.45,OPD-PED,นักศึกษา (สปสช.),UC-Standard
+Dexamethasone 0.5mg,D0013,6,เม็ด,6.6,4.17,OPD-ORTHO,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",SSS-Standard
+Salbutamol Inhaler,D0014,24,หลอด,2880.0,1454.38,OPD-SURG,สิทธิข้าราชการ,UC-Standard
+Amlodipine 5mg,D0005,2,เม็ด,3.0,2.06,OPD-ENT,ประชาชน (สปสช.),SSS-Standard
+Amoxicillin 500mg,D0002,11,แคปซูล,27.5,15.73,OPD-OBGYN,ประชาชน (สปสช.),Private-B
+Amlodipine 5mg,D0005,52,เม็ด,78.0,47.63,OPD-OBGYN,สิทธิข้าราชการ,UC-Standard
+Vitamin B Complex,D0015,60,เม็ด,48.0,21.45,OPD-MED,สิทธิข้าราชการ กทม.,UC-Standard
+Amlodipine 5mg,D0005,33,เม็ด,49.5,23.22,OPD-ENT,สิทธิข้าราชการ กทม.,UC-Standard
+Omeprazole 20mg,D0003,53,แคปซูล,159.0,80.7,OPD-DERM,ชำระเงินเอง,UC-Standard
+Oral Rehydration Salt,D0008,15,ซอง,75.0,48.04,OPD-OBGYN,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",CSMBS-Standard
+Oral Rehydration Salt,D0008,16,ซอง,80.0,38.85,OPD-ORTHO,ประชาชน (สปสช.),SSS-Standard
+Amoxicillin 500mg,D0002,35,แคปซูล,87.5,38.69,OPD-EYE,ชำระเงินเอง,Cash
+Vitamin B Complex,D0015,38,เม็ด,30.4,13.43,OPD-DERM,ประชาชน (สปสช.),UC-Standard
+Salbutamol Inhaler,D0014,7,หลอด,840.0,402.62,OPD-OBGYN,สิทธิข้าราชการ,UC-Standard
+Amlodipine 5mg,D0005,10,เม็ด,15.0,9.23,OPD-ENT,ประชาชน (สปสช.),UC-Standard
+Omeprazole 20mg,D0003,29,แคปซูล,87.0,44.2,ER,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",Private-A
+Simvastatin 20mg,D0006,41,เม็ด,82.0,56.61,OPD-MED,ประชาชน (สปสช.),Cash
+Normal Saline 0.9% 1000mL,D0010,16,ถุง,720.0,423.07,OPD-SURG,ชำระเงินเอง,SSS-Standard
+Ibuprofen 400mg,D0009,60,เม็ด,78.0,40.75,OPD-ORTHO,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,SSS-Standard
+Dexamethasone 0.5mg,D0013,47,เม็ด,51.7,25.42,OPD-MED,สิทธิข้าราชการ กทม.,Private-B
+Loratadine 10mg,D0011,57,เม็ด,125.4,50.27,OPD-EYE,ประชาชน (สปสช.),CSMBS-Standard
+Normal Saline 0.9% 1000mL,D0010,47,ถุง,2115.0,1136.21,ER,ประชาชน (สปสช.),SSS-Standard
+Simvastatin 20mg,D0006,1,เม็ด,2.0,1.11,OPD-MED,สิทธิข้าราชการ,Private-A
+Omeprazole 20mg,D0003,14,แคปซูล,42.0,23.24,OPD-EYE,ชำระเงินเอง,UC-Standard
+Dexamethasone 0.5mg,D0013,13,เม็ด,14.3,6.95,OPD-MED,ประชาชน (สปสช.),SSS-Standard
+Vitamin B Complex,D0015,47,เม็ด,37.6,18.65,OPD-ENT,ประชาชน (สปสช.),UC-Standard
+Amlodipine 5mg,D0005,27,เม็ด,40.5,22.32,OPD-SURG,ประชาชน (สปสช.),CSMBS-Standard
+Normal Saline 0.9% 1000mL,D0010,2,ถุง,90.0,62.31,ER,สิทธิข้าราชการ,UC-Standard
+Dexamethasone 0.5mg,D0013,22,เม็ด,24.2,16.28,OPD-OBGYN,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),CSMBS-Standard
+Paracetamol 500mg,D0001,30,เม็ด,30.0,16.85,OPD-SURG,ประชาชน (สปสช.),UC-Standard
+Enalapril 5mg,D0012,33,เม็ด,52.8,22.93,OPD-ORTHO,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Dexamethasone 0.5mg,D0013,19,เม็ด,20.9,12.1,ER,สิทธิข้าราชการ กทม.,SSS-Standard
+Vitamin B Complex,D0015,60,เม็ด,48.0,27.19,OPD-OBGYN,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",Private-B
+Oral Rehydration Salt,D0008,16,ซอง,80.0,52.53,OPD-ENT,บุคคลผู้พิการ,Private-B
+Enalapril 5mg,D0012,27,เม็ด,43.2,28.19,OPD-SURG,ชำระเงินเอง,CSMBS-Standard
+Amoxicillin 500mg,D0002,36,แคปซูล,90.0,57.47,OPD-ORTHO,สิทธิข้าราชการ กทม.,UC-Standard
+Cetirizine 10mg,D0007,11,เม็ด,19.8,11.73,OPD-MED,VIP/ผู้มีอุปการะคุณ,SSS-Standard
+Amlodipine 5mg,D0005,47,เม็ด,70.5,39.38,OPD-DERM,ประชาชน (สปสช.),CSMBS-Standard
+Vitamin B Complex,D0015,26,เม็ด,20.8,9.64,OPD-EYE,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,Private-B
+Normal Saline 0.9% 1000mL,D0010,15,ถุง,675.0,338.44,OPD-ENT,ชำระเงินเอง,UC-Standard
+Salbutamol Inhaler,D0014,2,หลอด,240.0,135.07,OPD-MED,บุคลากร (สวัสดิการ สจล.),SSS-Standard
+Enalapril 5mg,D0012,29,เม็ด,46.4,21.47,OPD-EYE,VIP/ผู้มีอุปการะคุณ,UC-Standard
+Loratadine 10mg,D0011,19,เม็ด,41.8,23.61,OPD-MED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",SSS-Standard
+Metformin 500mg,D0004,56,เม็ด,67.2,34.7,OPD-PED,ประชาชน (สปสช.),SSS-Standard
+Amoxicillin 500mg,D0002,10,แคปซูล,25.0,16.43,OPD-SURG,ชำระเงินเอง,SSS-Standard
+Enalapril 5mg,D0012,25,เม็ด,40.0,26.01,OPD-MED,สิทธิข้าราชการ กทม.,UC-Standard
+Cetirizine 10mg,D0007,37,เม็ด,66.6,46.59,OPD-ORTHO,สิทธิข้าราชการ กทม.,UC-Standard
+Cetirizine 10mg,D0007,31,เม็ด,55.8,26.88,OPD-SURG,สิทธิข้าราชการ,UC-Standard
+Paracetamol 500mg,D0001,13,เม็ด,13.0,5.64,OPD-ENT,VIP/ผู้มีอุปการะคุณ,UC-Standard
+Dexamethasone 0.5mg,D0013,4,เม็ด,4.4,2.89,OPD-MED,ชำระเงินเอง,UC-Standard
+Simvastatin 20mg,D0006,16,เม็ด,32.0,12.94,ER,ประชาชน (สปสช.),Cash
+Amoxicillin 500mg,D0002,44,แคปซูล,110.0,51.93,OPD-OBGYN,ประชาชน (สปสช.),Private-B
+Dexamethasone 0.5mg,D0013,39,เม็ด,42.9,23.84,OPD-ENT,ชำระเงินเอง,UC-Standard
+Paracetamol 500mg,D0001,55,เม็ด,55.0,34.65,OPD-DERM,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Ibuprofen 400mg,D0009,16,เม็ด,20.8,8.85,OPD-PED,ประชาชน (สปสช.),CSMBS-Standard
+Vitamin B Complex,D0015,47,เม็ด,37.6,15.09,OPD-MED,ต้นสังกัด,SSS-Standard
+Amlodipine 5mg,D0005,17,เม็ด,25.5,17.02,OPD-SURG,นักศึกษา (สปสช.),UC-Standard
+Simvastatin 20mg,D0006,39,เม็ด,78.0,31.26,ER,นักศึกษา (สวัสดิการ สจล.),Cash
+Ibuprofen 400mg,D0009,44,เม็ด,57.2,33.84,OPD-SURG,นักศึกษา (สปสช.),UC-Standard
+Amoxicillin 500mg,D0002,59,แคปซูล,147.5,89.67,OPD-MED,ประชาชน (สปสช.),CSMBS-Standard
+Loratadine 10mg,D0011,36,เม็ด,79.2,44.41,OPD-EYE,ประชาชน (สปสช.),CSMBS-Standard
+Simvastatin 20mg,D0006,15,เม็ด,30.0,16.56,OPD-MED,ประชาชน (สปสช.),UC-Standard
+Simvastatin 20mg,D0006,41,เม็ด,82.0,56.54,OPD-EYE,ประชาชน (สปสช.),UC-Standard
+Loratadine 10mg,D0011,36,เม็ด,79.2,47.56,OPD-SURG,บุคลากร (สปสช.),SSS-Standard
+Normal Saline 0.9% 1000mL,D0010,49,ถุง,2205.0,914.59,OPD-OBGYN,ชำระเงินเอง,SSS-Standard
+Amlodipine 5mg,D0005,15,เม็ด,22.5,13.11,OPD-EYE,สิทธิข้าราชการ,UC-Standard
+Normal Saline 0.9% 1000mL,D0010,24,ถุง,1080.0,723.99,OPD-DERM,ประชาชน (สปสช.),CSMBS-Standard
+Cetirizine 10mg,D0007,49,เม็ด,88.2,53.87,OPD-ENT,บุคลากร (สวัสดิการ สจล.),CSMBS-Standard
+Amoxicillin 500mg,D0002,2,แคปซูล,5.0,2.59,OPD-MED,นักศึกษา (สวัสดิการ สจล.),UC-Standard
+Ibuprofen 400mg,D0009,1,เม็ด,1.3,0.73,OPD-MED,บุคลากร (สวัสดิการ สจล.),CSMBS-Standard
+Loratadine 10mg,D0011,26,เม็ด,57.2,28.43,OPD-OBGYN,บุคลากร (สวัสดิการ สจล.),UC-Standard
+Enalapril 5mg,D0012,1,เม็ด,1.6,0.84,OPD-OBGYN,ชำระเงินเอง,UC-Standard
+Normal Saline 0.9% 1000mL,D0010,25,ถุง,1125.0,693.92,OPD-SURG,สิทธิข้าราชการ กทม.,Private-B
+Amoxicillin 500mg,D0002,18,แคปซูล,45.0,20.95,OPD-MED,ประชาชน (สปสช.),UC-Standard
+Oral Rehydration Salt,D0008,20,ซอง,100.0,46.2,OPD-ENT,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",CSMBS-Standard
+Loratadine 10mg,D0011,13,เม็ด,28.6,19.83,OPD-PED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Dexamethasone 0.5mg,D0013,15,เม็ด,16.5,9.93,OPD-OBGYN,ประชาชน (สปสช.),SSS-Standard
+Cetirizine 10mg,D0007,13,เม็ด,23.4,11.34,OPD-DERM,บุคลากร (สวัสดิการ สจล.),UC-Standard
+Cetirizine 10mg,D0007,26,เม็ด,46.8,26.08,OPD-OBGYN,นักศึกษา (สปสช.),UC-Standard
+Omeprazole 20mg,D0003,28,แคปซูล,84.0,52.1,OPD-PED,บุคคลผู้พิการ,SSS-Standard
+Loratadine 10mg,D0011,17,เม็ด,37.4,15.96,OPD-MED,ประชาชน (สปสช.),Private-B
+Salbutamol Inhaler,D0014,60,หลอด,7200.0,4123.47,OPD-SURG,สิทธิข้าราชการ กทม.,Cash
+Amoxicillin 500mg,D0002,21,แคปซูล,52.5,28.7,OPD-SURG,ประชาชน (สปสช.),Private-A
+Amlodipine 5mg,D0005,41,เม็ด,61.5,39.67,OPD-SURG,ประชาชน (สปสช.),UC-Standard
+Loratadine 10mg,D0011,10,เม็ด,22.0,12.98,OPD-PED,สิทธิข้าราชการ,SSS-Standard
+Oral Rehydration Salt,D0008,53,ซอง,265.0,177.67,OPD-MED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",SSS-Standard
+Ibuprofen 400mg,D0009,54,เม็ด,70.2,32.18,ER,ประชาชน (สปสช.),Private-A
+Salbutamol Inhaler,D0014,37,หลอด,4440.0,2317.2,ER,ประชาชน (สปสช.),UC-Standard
+Paracetamol 500mg,D0001,28,เม็ด,28.0,11.63,ER,ประชาชน (สปสช.),UC-Standard
+Metformin 500mg,D0004,5,เม็ด,6.0,3.22,ER,สิทธิข้าราชการ,UC-Standard
+Loratadine 10mg,D0011,9,เม็ด,19.8,9.56,OPD-ORTHO,สิทธิข้าราชการ,Cash
+Salbutamol Inhaler,D0014,54,หลอด,6480.0,4226.99,ER,ประชาชน (สปสช.),SSS-Standard
+Dexamethasone 0.5mg,D0013,54,เม็ด,59.4,28.04,OPD-ORTHO,VIP/ผู้มีอุปการะคุณ,UC-Standard
+Cetirizine 10mg,D0007,22,เม็ด,39.6,21.4,OPD-OBGYN,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,CSMBS-Standard
+Loratadine 10mg,D0011,32,เม็ด,70.4,34.82,OPD-MED,บุคคลผู้พิการ,SSS-Standard
+Enalapril 5mg,D0012,28,เม็ด,44.8,18.78,OPD-SURG,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,Cash
+Salbutamol Inhaler,D0014,6,หลอด,720.0,475.69,ER,บุคลากร (สปสช.),SSS-Standard
+Oral Rehydration Salt,D0008,25,ซอง,125.0,86.92,OPD-ORTHO,บุคคลผู้พิการ,Private-B
+Amlodipine 5mg,D0005,8,เม็ด,12.0,5.55,OPD-EYE,บุคคลผู้พิการ,UC-Standard
+Amlodipine 5mg,D0005,40,เม็ด,60.0,40.22,OPD-OBGYN,บุคลากร (สปสช.),UC-Standard
+Amlodipine 5mg,D0005,11,เม็ด,16.5,8.2,OPD-DERM,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),UC-Standard
+Paracetamol 500mg,D0001,52,เม็ด,52.0,29.04,OPD-MED,ชำระเงินเอง,UC-Standard
+Ibuprofen 400mg,D0009,9,เม็ด,11.7,7.8,OPD-MED,บุคลากร (สวัสดิการ สจล.),Cash
+Loratadine 10mg,D0011,36,เม็ด,79.2,53.44,OPD-DERM,ชำระเงินเอง,UC-Standard
+Ibuprofen 400mg,D0009,42,เม็ด,54.6,35.8,OPD-MED,สิทธิข้าราชการ,UC-Standard
+Dexamethasone 0.5mg,D0013,54,เม็ด,59.4,34.48,OPD-EYE,สิทธิข้าราชการ,UC-Standard
+Cetirizine 10mg,D0007,3,เม็ด,5.4,3.39,OPD-ORTHO,ชำระเงินเอง,CSMBS-Standard
+Loratadine 10mg,D0011,45,เม็ด,99.0,68.32,OPD-DERM,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,CSMBS-Standard
+Amoxicillin 500mg,D0002,37,แคปซูล,92.5,57.53,OPD-ENT,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Loratadine 10mg,D0011,50,เม็ด,110.0,63.48,OPD-SURG,ชำระเงินเอง,CSMBS-Standard
+Dexamethasone 0.5mg,D0013,22,เม็ด,24.2,15.93,ER,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Vitamin B Complex,D0015,26,เม็ด,20.8,13.47,ER,ชำระเงินเอง,Cash
+Amoxicillin 500mg,D0002,27,แคปซูล,67.5,39.31,OPD-ORTHO,ชำระเงินเอง,Cash
+Enalapril 5mg,D0012,14,เม็ด,22.4,13.31,OPD-OBGYN,สิทธิข้าราชการ กทม.,UC-Standard
+Vitamin B Complex,D0015,51,เม็ด,40.8,21.59,OPD-MED,สิทธิข้าราชการ,UC-Standard
+Loratadine 10mg,D0011,27,เม็ด,59.4,38.79,OPD-EYE,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",Private-B
+Amoxicillin 500mg,D0002,60,แคปซูล,150.0,77.98,ER,ชำระเงินเอง,Private-B
+Oral Rehydration Salt,D0008,20,ซอง,100.0,56.17,OPD-EYE,ชำระเงินเอง,CSMBS-Standard
+Normal Saline 0.9% 1000mL,D0010,15,ถุง,675.0,306.81,OPD-EYE,บุคลากร (สปสช.),SSS-Standard
+Cetirizine 10mg,D0007,30,เม็ด,54.0,23.19,OPD-ORTHO,นักศึกษา (สวัสดิการ สจล.),UC-Standard
+Cetirizine 10mg,D0007,56,เม็ด,100.8,65.14,ER,บุคลากร (สปสช.),SSS-Standard
+Vitamin B Complex,D0015,30,เม็ด,24.0,12.12,OPD-PED,ประชาชน (สปสช.),Cash
+Ibuprofen 400mg,D0009,12,เม็ด,15.6,8.07,OPD-OBGYN,ประชาชน (สปสช.),SSS-Standard
+Loratadine 10mg,D0011,12,เม็ด,26.4,18.14,OPD-DERM,ประชาชน (สปสช.),UC-Standard
+Salbutamol Inhaler,D0014,9,หลอด,1080.0,664.2,OPD-ENT,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Amlodipine 5mg,D0005,41,เม็ด,61.5,32.39,OPD-ORTHO,บุคลากร (สปสช.),UC-Standard
+Metformin 500mg,D0004,41,เม็ด,49.2,24.48,OPD-ENT,ประชาชน (สปสช.),UC-Standard
+Simvastatin 20mg,D0006,45,เม็ด,90.0,46.39,OPD-OBGYN,นักศึกษา (สวัสดิการ สจล.),UC-Standard
+Paracetamol 500mg,D0001,8,เม็ด,8.0,3.88,OPD-ORTHO,ชำระเงินเอง,SSS-Standard
+Simvastatin 20mg,D0006,27,เม็ด,54.0,28.2,OPD-MED,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
+Amlodipine 5mg,D0005,41,เม็ด,61.5,28.34,OPD-ENT,ชำระเงินเอง,UC-Standard
+Ibuprofen 400mg,D0009,41,เม็ด,53.3,37.22,OPD-PED,ประชาชน (สปสช.),SSS-Standard
+Enalapril 5mg,D0012,27,เม็ด,43.2,20.4,OPD-PED,ชำระเงินเอง,Private-B
+Simvastatin 20mg,D0006,25,เม็ด,50.0,32.58,OPD-ENT,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",Cash
+Metformin 500mg,D0004,59,เม็ด,70.8,30.62,OPD-PED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Simvastatin 20mg,D0006,3,เม็ด,6.0,2.89,OPD-OBGYN,สิทธิข้าราชการ,UC-Standard
+Omeprazole 20mg,D0003,50,แคปซูล,150.0,85.4,OPD-EYE,บุคคลผู้พิการ,Cash
+Normal Saline 0.9% 1000mL,D0010,49,ถุง,2205.0,1017.32,OPD-EYE,สิทธิข้าราชการ,UC-Standard
+Amoxicillin 500mg,D0002,2,แคปซูล,5.0,2.67,OPD-PED,ชำระเงินเอง,UC-Standard
+Amoxicillin 500mg,D0002,38,แคปซูล,95.0,59.15,OPD-OBGYN,ประชาชน (สปสช.),SSS-Standard
+Vitamin B Complex,D0015,51,เม็ด,40.8,16.72,OPD-ENT,ประชาชน (สปสช.),UC-Standard
+Oral Rehydration Salt,D0008,49,ซอง,245.0,107.02,OPD-EYE,ชำระเงินเอง,UC-Standard
+Cetirizine 10mg,D0007,6,เม็ด,10.8,6.57,OPD-SURG,สิทธิข้าราชการ,SSS-Standard
+Enalapril 5mg,D0012,2,เม็ด,3.2,1.71,ER,ชำระเงินเอง,SSS-Standard
+Cetirizine 10mg,D0007,44,เม็ด,79.2,34.27,OPD-SURG,สิทธิข้าราชการ,UC-Standard
+Cetirizine 10mg,D0007,46,เม็ด,82.8,42.05,OPD-PED,สิทธิข้าราชการ,SSS-Standard
+Cetirizine 10mg,D0007,52,เม็ด,93.6,56.83,ER,ประชาชน (สปสช.),UC-Standard
+Salbutamol Inhaler,D0014,22,หลอด,2640.0,1152.68,OPD-OBGYN,ชำระเงินเอง,Private-B
+Simvastatin 20mg,D0006,23,เม็ด,46.0,29.21,OPD-ORTHO,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,SSS-Standard
+Metformin 500mg,D0004,45,เม็ด,54.0,34.25,ER,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),UC-Standard
+Normal Saline 0.9% 1000mL,D0010,5,ถุง,225.0,122.22,OPD-DERM,สิทธิข้าราชการ กทม.,Cash
+Salbutamol Inhaler,D0014,22,หลอด,2640.0,1173.65,OPD-ENT,ประชาชน (สปสช.),Private-A
+Salbutamol Inhaler,D0014,59,หลอด,7080.0,3951.45,OPD-ORTHO,ประชาชน (สปสช.),UC-Standard
+Omeprazole 20mg,D0003,10,แคปซูล,30.0,15.4,OPD-DERM,สิทธิข้าราชการ กทม.,UC-Standard
+Cetirizine 10mg,D0007,42,เม็ด,75.6,38.88,OPD-ORTHO,บุคลากร (สวัสดิการ สจล.),UC-Standard
+Omeprazole 20mg,D0003,32,แคปซูล,96.0,43.1,ER,ชำระเงินเอง,CSMBS-Standard
+Vitamin B Complex,D0015,23,เม็ด,18.4,9.12,OPD-ORTHO,VIP/ผู้มีอุปการะคุณ,UC-Standard
+Ibuprofen 400mg,D0009,35,เม็ด,45.5,25.34,OPD-ENT,ประชาชน (สปสช.),UC-Standard
+Ibuprofen 400mg,D0009,5,เม็ด,6.5,3.96,OPD-OBGYN,บุคลากร (สวัสดิการ สจล.),Private-A
+Metformin 500mg,D0004,59,เม็ด,70.8,48.66,OPD-OBGYN,ชำระเงินเอง,SSS-Standard
+Dexamethasone 0.5mg,D0013,2,เม็ด,2.2,1.5,OPD-SURG,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
+Paracetamol 500mg,D0001,48,เม็ด,48.0,19.63,ER,สิทธิข้าราชการ,UC-Standard
+Omeprazole 20mg,D0003,43,แคปซูล,129.0,59.78,OPD-PED,นักศึกษา (สปสช.),Cash
+Oral Rehydration Salt,D0008,56,ซอง,280.0,160.93,OPD-PED,นักศึกษา (สวัสดิการ สจล.),SSS-Standard
+Paracetamol 500mg,D0001,34,เม็ด,34.0,14.01,OPD-MED,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,CSMBS-Standard
+Dexamethasone 0.5mg,D0013,39,เม็ด,42.9,25.34,OPD-ENT,ประชาชน (สปสช.),Private-B
+Simvastatin 20mg,D0006,52,เม็ด,104.0,70.07,OPD-DERM,ประชาชน (สปสช.),UC-Standard
+Amoxicillin 500mg,D0002,32,แคปซูล,80.0,36.76,OPD-EYE,ชำระเงินเอง,UC-Standard
+Simvastatin 20mg,D0006,1,เม็ด,2.0,0.96,OPD-EYE,สิทธิสังคมสงเคราะห์,CSMBS-Standard
+Ibuprofen 400mg,D0009,15,เม็ด,19.5,12.93,OPD-DERM,ชำระเงินเอง,UC-Standard
+Enalapril 5mg,D0012,45,เม็ด,72.0,37.05,OPD-PED,สิทธิข้าราชการ,UC-Standard
+Cetirizine 10mg,D0007,27,เม็ด,48.6,20.34,OPD-OBGYN,นักศึกษา (สปสช.),UC-Standard
+Metformin 500mg,D0004,30,เม็ด,36.0,22.62,OPD-DERM,สิทธิข้าราชการ กทม.,Private-B
+Salbutamol Inhaler,D0014,11,หลอด,1320.0,558.91,OPD-MED,ชำระเงินเอง,SSS-Standard
+Ibuprofen 400mg,D0009,19,เม็ด,24.7,17.19,OPD-ORTHO,ประชาชน (สปสช.),UC-Standard
+Dexamethasone 0.5mg,D0013,7,เม็ด,7.7,3.21,OPD-EYE,ค่าใช้จ่ายของแผนก,UC-Standard
+Normal Saline 0.9% 1000mL,D0010,58,ถุง,2610.0,1381.34,OPD-EYE,สิทธิข้าราชการ,UC-Standard
+Simvastatin 20mg,D0006,56,เม็ด,112.0,64.36,OPD-ENT,ชำระเงินเอง,UC-Standard
+Metformin 500mg,D0004,53,เม็ด,63.6,32.92,OPD-ORTHO,นักศึกษา (สปสช.),CSMBS-Standard
+Normal Saline 0.9% 1000mL,D0010,46,ถุง,2070.0,1367.23,ER,ประชาชน (สปสช.),Cash
+Metformin 500mg,D0004,58,เม็ด,69.6,45.96,OPD-DERM,ชำระเงินเอง,CSMBS-Standard
+Omeprazole 20mg,D0003,58,แคปซูล,174.0,92.81,OPD-ORTHO,ชำระเงินเอง,UC-Standard
+Dexamethasone 0.5mg,D0013,4,เม็ด,4.4,2.13,OPD-EYE,ประชาชน (สปสช.),CSMBS-Standard
+Dexamethasone 0.5mg,D0013,29,เม็ด,31.9,17.56,OPD-ORTHO,ประชาชน (สปสช.),UC-Standard
+Dexamethasone 0.5mg,D0013,38,เม็ด,41.8,20.37,OPD-SURG,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Salbutamol Inhaler,D0014,11,หลอด,1320.0,908.41,ER,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,SSS-Standard
+Metformin 500mg,D0004,35,เม็ด,42.0,28.39,OPD-OBGYN,นักศึกษา (สปสช.),UC-Standard
+Amlodipine 5mg,D0005,10,เม็ด,15.0,8.1,ER,ชำระเงินเอง,UC-Standard
+Cetirizine 10mg,D0007,18,เม็ด,32.4,18.32,ER,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Vitamin B Complex,D0015,13,เม็ด,10.4,6.44,OPD-OBGYN,ชำระเงินเอง,Cash
+Ibuprofen 400mg,D0009,43,เม็ด,55.9,27.9,OPD-SURG,ชำระเงินเอง,UC-Standard
+Loratadine 10mg,D0011,43,เม็ด,94.6,38.06,OPD-OBGYN,ประชาชน (สปสช.),UC-Standard
+Enalapril 5mg,D0012,3,เม็ด,4.8,2.17,OPD-DERM,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),CSMBS-Standard
+Simvastatin 20mg,D0006,4,เม็ด,8.0,4.17,OPD-OBGYN,สิทธิข้าราชการ กทม.,UC-Standard
+Amlodipine 5mg,D0005,56,เม็ด,84.0,54.73,OPD-OBGYN,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,Cash
+Salbutamol Inhaler,D0014,52,หลอด,6240.0,4150.26,OPD-MED,บุคลากร (สวัสดิการ สจล.),UC-Standard
+Omeprazole 20mg,D0003,56,แคปซูล,168.0,101.5,OPD-OBGYN,VIP/ผู้มีอุปการะคุณ,UC-Standard
+Amoxicillin 500mg,D0002,28,แคปซูล,70.0,34.33,OPD-MED,นักศึกษา (สวัสดิการ สจล.),UC-Standard
+Simvastatin 20mg,D0006,53,เม็ด,106.0,71.65,OPD-DERM,นักศึกษา (สปสช.),SSS-Standard
+Dexamethasone 0.5mg,D0013,24,เม็ด,26.4,17.68,OPD-DERM,บุคลากร (สปสช.),Cash
+Cetirizine 10mg,D0007,5,เม็ด,9.0,5.5,OPD-MED,สิทธิข้าราชการ,SSS-Standard
+Ibuprofen 400mg,D0009,9,เม็ด,11.7,7.36,OPD-ENT,สิทธิข้าราชการ กทม.,UC-Standard
+Vitamin B Complex,D0015,59,เม็ด,47.2,27.79,OPD-SURG,สิทธิสังคมสงเคราะห์,CSMBS-Standard
+Amlodipine 5mg,D0005,58,เม็ด,87.0,51.88,OPD-ENT,นักศึกษา (สปสช.),UC-Standard
+Omeprazole 20mg,D0003,60,แคปซูล,180.0,104.09,ER,ชำระเงินเอง,SSS-Standard
+Amlodipine 5mg,D0005,8,เม็ด,12.0,7.62,OPD-OBGYN,ชำระเงินเอง,CSMBS-Standard
+Amlodipine 5mg,D0005,12,เม็ด,18.0,7.51,OPD-DERM,ชำระเงินเอง,UC-Standard
+Ibuprofen 400mg,D0009,18,เม็ด,23.4,13.4,OPD-EYE,สิทธิข้าราชการ,UC-Standard
+Simvastatin 20mg,D0006,49,เม็ด,98.0,52.0,OPD-MED,ชำระเงินเอง,Cash
+Cetirizine 10mg,D0007,59,เม็ด,106.2,66.64,ER,ชำระเงินเอง,UC-Standard
+Oral Rehydration Salt,D0008,53,ซอง,265.0,163.01,OPD-OBGYN,ประชาชน (สปสช.),UC-Standard
+Cetirizine 10mg,D0007,57,เม็ด,102.6,65.9,OPD-SURG,นักศึกษา (สปสช.),Private-A
+Cetirizine 10mg,D0007,7,เม็ด,12.6,6.94,OPD-PED,ประชาชน (สปสช.),SSS-Standard
+Normal Saline 0.9% 1000mL,D0010,3,ถุง,135.0,68.2,OPD-OBGYN,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Amoxicillin 500mg,D0002,36,แคปซูล,90.0,60.24,OPD-ENT,ประชาชน (สปสช.),Private-B
+Enalapril 5mg,D0012,3,เม็ด,4.8,2.86,OPD-ENT,สิทธิข้าราชการ,SSS-Standard
+Paracetamol 500mg,D0001,49,เม็ด,49.0,20.68,OPD-DERM,ประชาชน (สปสช.),CSMBS-Standard
+Vitamin B Complex,D0015,26,เม็ด,20.8,10.21,OPD-ENT,สิทธิข้าราชการ กทม.,UC-Standard
+Loratadine 10mg,D0011,7,เม็ด,15.4,9.57,OPD-PED,ชำระเงินเอง,CSMBS-Standard
+Omeprazole 20mg,D0003,41,แคปซูล,123.0,77.22,OPD-PED,สิทธิข้าราชการ,UC-Standard
+Simvastatin 20mg,D0006,39,เม็ด,78.0,42.36,OPD-ENT,บุคลากร (สปสช.),UC-Standard
+Normal Saline 0.9% 1000mL,D0010,46,ถุง,2070.0,1000.17,OPD-DERM,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,CSMBS-Standard
+Amoxicillin 500mg,D0002,47,แคปซูล,117.5,51.22,OPD-ENT,สิทธิข้าราชการ,UC-Standard
+Salbutamol Inhaler,D0014,13,หลอด,1560.0,1003.2,OPD-OBGYN,สิทธิข้าราชการ กทม.,UC-Standard
+Dexamethasone 0.5mg,D0013,14,เม็ด,15.4,8.29,OPD-ORTHO,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",SSS-Standard
+Simvastatin 20mg,D0006,10,เม็ด,20.0,8.13,ER,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",Cash
+Dexamethasone 0.5mg,D0013,41,เม็ด,45.1,31.03,ER,สิทธิข้าราชการ,UC-Standard
+Paracetamol 500mg,D0001,9,เม็ด,9.0,4.81,OPD-ORTHO,สิทธิข้าราชการ กทม.,UC-Standard
+Amoxicillin 500mg,D0002,47,แคปซูล,117.5,70.64,OPD-EYE,สิทธิข้าราชการ,CSMBS-Standard
+Loratadine 10mg,D0011,46,เม็ด,101.2,62.18,OPD-ORTHO,สิทธิสังคมสงเคราะห์,CSMBS-Standard
+Dexamethasone 0.5mg,D0013,13,เม็ด,14.3,6.15,OPD-MED,สิทธิข้าราชการ,CSMBS-Standard
+Cetirizine 10mg,D0007,49,เม็ด,88.2,40.89,ER,ประชาชน (สปสช.),CSMBS-Standard
+Dexamethasone 0.5mg,D0013,7,เม็ด,7.7,3.64,ER,สิทธิข้าราชการ,SSS-Standard
+Cetirizine 10mg,D0007,20,เม็ด,36.0,19.53,OPD-EYE,สิทธิข้าราชการ,CSMBS-Standard
+Oral Rehydration Salt,D0008,1,ซอง,5.0,3.13,OPD-DERM,สิทธิข้าราชการ กทม.,UC-Standard
+Amlodipine 5mg,D0005,24,เม็ด,36.0,18.51,OPD-SURG,ประชาชน (สปสช.),CSMBS-Standard
+Dexamethasone 0.5mg,D0013,25,เม็ด,27.5,12.4,OPD-ENT,บุคลากร (สปสช.),UC-Standard
+Loratadine 10mg,D0011,55,เม็ด,121.0,75.21,OPD-PED,ชำระเงินเอง,SSS-Standard
+Vitamin B Complex,D0015,5,เม็ด,4.0,2.74,ER,บุคลากร (สวัสดิการ สจล.),CSMBS-Standard
+Paracetamol 500mg,D0001,40,เม็ด,40.0,22.25,ER,บุคคลผู้พิการ,UC-Standard
+Metformin 500mg,D0004,33,เม็ด,39.6,25.44,OPD-MED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Salbutamol Inhaler,D0014,45,หลอด,5400.0,2294.75,OPD-OBGYN,นักศึกษา (สปสช.),UC-Standard
+Omeprazole 20mg,D0003,34,แคปซูล,102.0,68.68,ER,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Simvastatin 20mg,D0006,29,เม็ด,58.0,29.2,OPD-MED,บุคลากร (สปสช.),SSS-Standard
+Enalapril 5mg,D0012,38,เม็ด,60.8,34.24,OPD-ENT,นักศึกษา (สปสช.),Private-A
+Salbutamol Inhaler,D0014,41,หลอด,4920.0,3144.22,OPD-OBGYN,บุคลากร (สวัสดิการ สจล.),UC-Standard
+Simvastatin 20mg,D0006,24,เม็ด,48.0,25.45,OPD-EYE,ชำระเงินเอง,Private-B
+Vitamin B Complex,D0015,56,เม็ด,44.8,28.24,OPD-PED,นักศึกษา (สปสช.),Private-A
+Oral Rehydration Salt,D0008,16,ซอง,80.0,52.39,OPD-MED,ประชาชน (สปสช.),CSMBS-Standard
+Paracetamol 500mg,D0001,43,เม็ด,43.0,29.5,OPD-MED,สิทธิข้าราชการ,Private-A
+Vitamin B Complex,D0015,52,เม็ด,41.6,21.29,OPD-PED,นักศึกษา (สวัสดิการ สจล.),CSMBS-Standard
+Vitamin B Complex,D0015,26,เม็ด,20.8,13.37,OPD-SURG,นักศึกษา (สปสช.),SSS-Standard
+Enalapril 5mg,D0012,26,เม็ด,41.6,23.47,OPD-MED,ค่าใช้จ่ายของแผนก,UC-Standard
+Simvastatin 20mg,D0006,40,เม็ด,80.0,32.91,OPD-MED,บุคคลผู้พิการ,CSMBS-Standard
+Enalapril 5mg,D0012,53,เม็ด,84.8,45.27,OPD-ENT,สิทธิข้าราชการ,Private-A
+Vitamin B Complex,D0015,31,เม็ด,24.8,11.87,OPD-OBGYN,ค่าใช้จ่ายของแผนก,UC-Standard
+Amlodipine 5mg,D0005,36,เม็ด,54.0,31.47,OPD-PED,ชำระเงินเอง,Private-A
+Ibuprofen 400mg,D0009,26,เม็ด,33.8,23.65,OPD-MED,ประชาชน (สปสช.),CSMBS-Standard
+Ibuprofen 400mg,D0009,27,เม็ด,35.1,21.83,OPD-ORTHO,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",CSMBS-Standard
+Vitamin B Complex,D0015,47,เม็ด,37.6,21.39,OPD-EYE,สิทธิข้าราชการ,Private-A
+Vitamin B Complex,D0015,20,เม็ด,16.0,7.27,OPD-OBGYN,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Cetirizine 10mg,D0007,33,เม็ด,59.4,34.58,OPD-PED,สิทธิข้าราชการ กทม.,Private-A
+Metformin 500mg,D0004,52,เม็ด,62.4,26.08,OPD-DERM,นักศึกษา (สปสช.),UC-Standard
+Normal Saline 0.9% 1000mL,D0010,1,ถุง,45.0,29.59,OPD-ORTHO,ประชาชน (สปสช.),CSMBS-Standard
+Amoxicillin 500mg,D0002,26,แคปซูล,65.0,43.74,OPD-DERM,ชำระเงินเอง,UC-Standard
+Dexamethasone 0.5mg,D0013,6,เม็ด,6.6,3.02,OPD-ORTHO,ประชาชน (สปสช.),UC-Standard
+Simvastatin 20mg,D0006,60,เม็ด,120.0,71.89,ER,สิทธิข้าราชการ,SSS-Standard
+Metformin 500mg,D0004,44,เม็ด,52.8,36.35,OPD-EYE,ประชาชน (สปสช.),Private-B
+Amoxicillin 500mg,D0002,22,แคปซูล,55.0,37.03,OPD-EYE,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",Private-B
+Metformin 500mg,D0004,13,เม็ด,15.6,10.91,OPD-ORTHO,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,Cash
+Salbutamol Inhaler,D0014,33,หลอด,3960.0,2630.23,OPD-ORTHO,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Dexamethasone 0.5mg,D0013,44,เม็ด,48.4,24.32,OPD-EYE,ชำระเงินเอง,CSMBS-Standard
+Normal Saline 0.9% 1000mL,D0010,5,ถุง,225.0,92.66,OPD-DERM,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Enalapril 5mg,D0012,4,เม็ด,6.4,4.29,ER,ประชาชน (สปสช.),CSMBS-Standard
+Ibuprofen 400mg,D0009,19,เม็ด,24.7,16.83,OPD-SURG,สิทธิข้าราชการ กทม.,UC-Standard
+Oral Rehydration Salt,D0008,18,ซอง,90.0,41.76,OPD-ORTHO,บุคลากร (สปสช.),UC-Standard
+Loratadine 10mg,D0011,42,เม็ด,92.4,39.0,OPD-OBGYN,บุคคลผู้พิการ,Private-B
+Vitamin B Complex,D0015,26,เม็ด,20.8,9.48,OPD-OBGYN,สิทธิข้าราชการ,SSS-Standard
+Dexamethasone 0.5mg,D0013,22,เม็ด,24.2,10.3,OPD-DERM,สิทธิข้าราชการ,UC-Standard
+Amlodipine 5mg,D0005,1,เม็ด,1.5,0.97,OPD-ENT,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),UC-Standard
+Enalapril 5mg,D0012,38,เม็ด,60.8,26.66,OPD-MED,ประชาชน (สปสช.),CSMBS-Standard
+Omeprazole 20mg,D0003,36,แคปซูล,108.0,68.68,OPD-DERM,สิทธิสังคมสงเคราะห์,UC-Standard
+Cetirizine 10mg,D0007,21,เม็ด,37.8,20.67,OPD-ORTHO,ชำระเงินเอง,CSMBS-Standard
+Enalapril 5mg,D0012,50,เม็ด,80.0,32.89,OPD-OBGYN,ประชาชน (สปสช.),CSMBS-Standard
+Paracetamol 500mg,D0001,12,เม็ด,12.0,5.43,OPD-DERM,นักศึกษา (สปสช.),Cash
+Omeprazole 20mg,D0003,15,แคปซูล,45.0,27.17,OPD-EYE,นักศึกษา (สวัสดิการ สจล.),CSMBS-Standard
+Cetirizine 10mg,D0007,47,เม็ด,84.6,57.76,ER,ชำระเงินเอง,SSS-Standard
+Dexamethasone 0.5mg,D0013,43,เม็ด,47.3,19.52,ER,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",SSS-Standard
+Oral Rehydration Salt,D0008,47,ซอง,235.0,129.82,OPD-PED,ประชาชน (สปสช.),UC-Standard
+Paracetamol 500mg,D0001,51,เม็ด,51.0,31.72,OPD-MED,บุคคลผู้พิการ,Private-A
+Metformin 500mg,D0004,13,เม็ด,15.6,10.36,OPD-EYE,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,CSMBS-Standard
+Omeprazole 20mg,D0003,16,แคปซูล,48.0,23.58,OPD-OBGYN,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",Cash
+Normal Saline 0.9% 1000mL,D0010,56,ถุง,2520.0,1219.47,ER,ประชาชน (สปสช.),UC-Standard
+Paracetamol 500mg,D0001,29,เม็ด,29.0,13.81,OPD-ORTHO,นักศึกษา (สปสช.),UC-Standard
+Loratadine 10mg,D0011,17,เม็ด,37.4,21.58,OPD-OBGYN,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",Cash
+Normal Saline 0.9% 1000mL,D0010,8,ถุง,360.0,188.95,ER,ชำระเงินเอง,Cash
+Normal Saline 0.9% 1000mL,D0010,8,ถุง,360.0,230.18,OPD-MED,บุคลากร (สวัสดิการ สจล.),SSS-Standard
+Salbutamol Inhaler,D0014,45,หลอด,5400.0,2246.93,ER,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Omeprazole 20mg,D0003,7,แคปซูล,21.0,10.12,OPD-PED,ประชาชน (สปสช.),UC-Standard
+Paracetamol 500mg,D0001,33,เม็ด,33.0,18.7,ER,นักศึกษา (สวัสดิการ สจล.),SSS-Standard
+Paracetamol 500mg,D0001,9,เม็ด,9.0,6.28,OPD-DERM,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),Private-B
+Salbutamol Inhaler,D0014,17,หลอด,2040.0,850.75,OPD-DERM,VIP/ผู้มีอุปการะคุณ,UC-Standard
+Simvastatin 20mg,D0006,44,เม็ด,88.0,35.43,OPD-ENT,สิทธิข้าราชการ,CSMBS-Standard
+Dexamethasone 0.5mg,D0013,10,เม็ด,11.0,5.36,OPD-SURG,บุคลากร (สวัสดิการ สจล.),CSMBS-Standard
+Vitamin B Complex,D0015,46,เม็ด,36.8,20.5,OPD-PED,บุคลากร (สปสช.),CSMBS-Standard
+Amlodipine 5mg,D0005,23,เม็ด,34.5,18.95,OPD-SURG,นักศึกษา (สวัสดิการ สจล.),UC-Standard
+Salbutamol Inhaler,D0014,47,หลอด,5640.0,2510.24,OPD-PED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",Private-A
+Cetirizine 10mg,D0007,48,เม็ด,86.4,50.36,OPD-MED,ประชาชน (สปสช.),Private-A
+Loratadine 10mg,D0011,34,เม็ด,74.8,38.57,OPD-MED,สิทธิข้าราชการ,Private-A
+Enalapril 5mg,D0012,31,เม็ด,49.6,30.59,OPD-ENT,ประชาชน (สปสช.),UC-Standard
+Paracetamol 500mg,D0001,9,เม็ด,9.0,5.41,OPD-MED,สิทธิข้าราชการ,UC-Standard
+Paracetamol 500mg,D0001,26,เม็ด,26.0,16.42,ER,ประชาชน (สปสช.),CSMBS-Standard
+Cetirizine 10mg,D0007,56,เม็ด,100.8,66.26,OPD-OBGYN,นักศึกษา (สปสช.),UC-Standard
+Enalapril 5mg,D0012,47,เม็ด,75.2,36.17,OPD-MED,ค่าใช้จ่ายของแผนก,Cash
+Amoxicillin 500mg,D0002,53,แคปซูล,132.5,78.12,OPD-MED,สิทธิสังคมสงเคราะห์,UC-Standard
+Ibuprofen 400mg,D0009,53,เม็ด,68.9,29.3,OPD-SURG,ชำระเงินเอง,SSS-Standard
+Oral Rehydration Salt,D0008,43,ซอง,215.0,98.78,OPD-EYE,ชำระเงินเอง,UC-Standard
+Normal Saline 0.9% 1000mL,D0010,41,ถุง,1845.0,894.66,OPD-OBGYN,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,Cash
+Amlodipine 5mg,D0005,50,เม็ด,75.0,38.3,OPD-SURG,สิทธิข้าราชการ กทม.,Cash
+Normal Saline 0.9% 1000mL,D0010,21,ถุง,945.0,526.84,OPD-ORTHO,ประชาชน (สปสช.),Private-A
+Loratadine 10mg,D0011,58,เม็ด,127.6,69.86,OPD-ORTHO,ประชาชน (สปสช.),SSS-Standard
+Dexamethasone 0.5mg,D0013,57,เม็ด,62.7,35.21,OPD-EYE,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",UC-Standard
+Normal Saline 0.9% 1000mL,D0010,16,ถุง,720.0,319.33,OPD-MED,บุคลากร (สปสช.),Cash
+Amoxicillin 500mg,D0002,39,แคปซูล,97.5,39.93,OPD-PED,สิทธิข้าราชการ,Cash
+Paracetamol 500mg,D0001,42,เม็ด,42.0,20.81,ER,ชำระเงินเอง,Private-B
+Amoxicillin 500mg,D0002,35,แคปซูล,87.5,52.37,OPD-MED,พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ,UC-Standard
+Vitamin B Complex,D0015,46,เม็ด,36.8,22.7,OPD-OBGYN,ประชาชน (สปสช.),UC-Standard
+Dexamethasone 0.5mg,D0013,22,เม็ด,24.2,14.51,OPD-OBGYN,สิทธิสังคมสงเคราะห์,UC-Standard
+Salbutamol Inhaler,D0014,60,หลอด,7200.0,3660.86,OPD-MED,ประชาชน (สปสช.),SSS-Standard
+Loratadine 10mg,D0011,5,เม็ด,11.0,7.35,OPD-PED,"ประกันเอกชน (ประกันอุบัติเหตุ,ประกันกลุ่ม)",CSMBS-Standard
+Omeprazole 20mg,D0003,54,แคปซูล,162.0,110.6,OPD-DERM,บุคลากร (สปสช.),Private-B
+Paracetamol 500mg,D0001,18,เม็ด,18.0,7.96,OPD-OBGYN,ชำระเงินเอง,UC-Standard
+Paracetamol 500mg,D0001,49,เม็ด,49.0,22.73,OPD-EYE,นักศึกษา (สวัสดิการ สจล.),UC-Standard
+Loratadine 10mg,D0011,54,เม็ด,118.8,82.62,OPD-ENT,สิทธิข้าราชการ กทม.,Cash
+Simvastatin 20mg,D0006,48,เม็ด,96.0,43.95,OPD-ENT,สิทธิสังคมสงเคราะห์,CSMBS-Standard
+Oral Rehydration Salt,D0008,39,ซอง,195.0,124.12,OPD-DERM,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),UC-Standard
+Paracetamol 500mg,D0001,5,เม็ด,5.0,2.02,ER,นักศึกษา (สวัสดิการ สจล.),UC-Standard
+Amoxicillin 500mg,D0002,8,แคปซูล,20.0,10.06,OPD-SURG,PP (บริการสร้างเสริมสุขภาพและป้องกันโรค),CSMBS-Standard
+Vitamin B Complex,D0015,42,เม็ด,33.6,16.81,OPD-PED,นักศึกษา (สปสช.),UC-Standard
+Cetirizine 10mg,D0007,36,เม็ด,64.8,26.22,OPD-PED,สิทธิสังคมสงเคราะห์,UC-Standard
+Salbutamol Inhaler,D0014,53,หลอด,6360.0,3284.19,OPD-OBGYN,ชำระเงินเอง,UC-Standard
+Enalapril 5mg,D0012,12,เม็ด,19.2,10.72,OPD-ENT,ชำระเงินเอง,UC-Standard
+Amlodipine 5mg,D0005,17,เม็ด,25.5,13.08,OPD-SURG,ชำระเงินเอง,UC-Standard
+Cetirizine 10mg,D0007,39,เม็ด,70.2,45.77,OPD-PED,ชำระเงินเอง,UC-Standard
+Amoxicillin 500mg,D0002,28,แคปซูล,70.0,43.16,OPD-ORTHO,นักศึกษา (สปสช.),UC-Standard
+Amoxicillin 500mg,D0002,2,แคปซูล,5.0,2.52,OPD-DERM,บุคคลผู้พิการ,UC-Standard
+Simvastatin 20mg,D0006,16,เม็ด,32.0,14.25,ER,ประชาชน (สปสช.),UC-Standard
+Amlodipine 5mg,D0005,50,เม็ด,75.0,37.42,OPD-DERM,ประชาชน (สปสช.),Private-A
+Dexamethasone 0.5mg,D0013,38,เม็ด,41.8,17.09,ER,ชำระเงินเอง,UC-Standard
+Omeprazole 20mg,D0003,40,แคปซูล,120.0,55.5,OPD-OBGYN,ประชาชน (สปสช.),UC-Standard
+Amoxicillin 500mg,D0002,13,แคปซูล,32.5,15.51,OPD-OBGYN,ประชาชน (สปสช.),CSMBS-Standard
+Metformin 500mg,D0004,29,เม็ด,34.8,20.69,OPD-OBGYN,สิทธิสังคมสงเคราะห์,CSMBS-Standard
+Metformin 500mg,D0004,57,เม็ด,68.4,31.9,OPD-PED,ประชาชน (สปสช.),CSMBS-Standard
+Simvastatin 20mg,D0006,4,เม็ด,8.0,3.96,OPD-DERM,ค่าใช้จ่ายของแผนก,SSS-Standard
+Metformin 500mg,D0004,38,เม็ด,45.6,27.15,OPD-DERM,ประชาชน (สปสช.),CSMBS-Standard
+Ibuprofen 400mg,D0009,33,เม็ด,42.9,29.65,OPD-EYE,ประชาชน (สปสช.),UC-Standard
+Oral Rehydration Salt,D0008,19,ซอง,95.0,45.72,OPD-ENT,นักศึกษา (สปสช.),Cash
