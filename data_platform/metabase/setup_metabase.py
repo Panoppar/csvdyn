@@ -74,7 +74,7 @@ ADMIN_EMAIL = os.environ.get("METABASE_ADMIN_EMAIL", "admin@csvdyn.local")
 ADMIN_PASSWORD = os.environ.get("METABASE_ADMIN_PASSWORD", "CsvdynAdmin!2026")
 STAFF_EMAIL = os.environ.get("METABASE_STAFF_EMAIL", "staff@csvdyn.local")
 GOLD_DB_NAME = "gold"
-EXPECTED_GOLD_TABLES = 16
+EXPECTED_GOLD_TABLES = 21
 HOMEPAGE_DASHBOARD_NAME = "Dashboard OPD"
 
 
@@ -477,6 +477,21 @@ QUESTIONS = [
     ),
 ]
 
+# The 13 "โรคติดต่ออันตราย" (dangerous communicable diseases, Communicable
+# Disease Act B.E. 2558) in the same order as their disease_id (1-13) in
+# pipeline/sql/gold/17_dangerous_disease_13_map.sql -- kept here too so
+# the 13 trend cards (and their dashboard layout below) can be generated
+# in a loop instead of by hand. Referenced directly inside the DASHBOARDS
+# literal below, so it must be defined before DASHBOARDS, not alongside
+# the rest of build_disease_surveillance_questions() further down.
+DANGEROUS_DISEASES_13 = [
+    (1, "Plague"), (2, "Smallpox"), (3, "Crimean-Congo Hemorrhagic Fever"),
+    (4, "West Nile Fever"), (5, "Yellow Fever"), (6, "Lassa Fever"),
+    (7, "Nipah Virus Disease"), (8, "Marburg Virus Disease"), (9, "Ebola Virus Disease"),
+    (10, "Hendra Virus Disease"), (11, "Severe Acute Respiratory Syndrome (SARS)"),
+    (12, "Middle East Respiratory Syndrome (MERS)"), (13, "Extensively Drug-Resistant TB (XDR-TB)"),
+]
+
 DASHBOARDS = {
     # New dashboard built in the GUI, reusing the same two month-
     # filterable rank cards that used to also live on the now-deleted
@@ -582,6 +597,25 @@ DASHBOARDS = {
             ("สัดส่วนประเภทการส่งต่อ", 16, 0, 12, 8),
             ("สาเหตุการส่งต่อผู้ป่วย", 16, 12, 12, 8),
             ("แนวโน้มอัตราการส่งต่อฉุกเฉินรายเดือน", 24, 0, 24, 8),
+        ],
+    },
+    # New dashboard: Thai 506 epidemiological surveillance report +
+    # the 13 "โรคติดต่ออันตราย" dangerous communicable diseases. Cards
+    # built in build_disease_surveillance_questions() (not the static
+    # QUESTIONS list) since the trend chart needs a live field-id
+    # lookup for its Field Filter, same reason as every other
+    # dynamically-built card group in this file. ปีงบประมาณ wired in
+    # main() via wire_disease_surveillance_filters() -- see there for
+    # why only the trend chart (not the ranking table or the 13 trend
+    # cards) responds to it.
+    "เฝ้าระวังโรคติดต่อ": {
+        "เฝ้าระวังโรค (506)": [
+            ("แนวโน้มรายสัปดาห์แยกตามรหัส 506", 0, 0, 24, 10),
+            ("อันดับโรคเฝ้าระวัง 506 (สัปดาห์นี้เทียบสัปดาห์ก่อน)", 10, 0, 24, 14),
+        ],
+        "โรคติดต่ออันตราย 13 โรค": [
+            (f"Trend: {name_en}", (i // 4) * 4, (i % 4) * 6, 6, 4)
+            for i, (_, name_en) in enumerate(DANGEROUS_DISEASES_13)
         ],
     },
 }
@@ -918,8 +952,8 @@ def wire_shared_month_filter(
 OPD_FISCAL_YEARS = ["2568", "2569", "2570", "2571"]
 
 
-def _fy_tag(tag_name: str = "fiscal_year") -> dict:
-    return {"id": str(uuid.uuid4()), "name": tag_name, "display-name": tag_name, "type": "text", "default": None}
+def _fy_tag(tag_name: str = "fiscal_year", default: str | None = None) -> dict:
+    return {"id": str(uuid.uuid4()), "name": tag_name, "display-name": tag_name, "type": "text", "default": default}
 
 
 def _dr_tag(tag_name: str, field_id: int) -> dict:
@@ -1340,6 +1374,184 @@ def build_monthly_report_questions(session: str, db_id: int, card_ids_by_name: d
          viz={"graph.dimensions": ["month"], "graph.metrics": ["refer_rate_pct"]})
 
 
+# Epi-week (สัปดาห์ระบาดวิทยา) convention used by every card below: Sunday-
+# start, via MySQL's YEARWEEK(date, 0) -- mode 0 already defines a week as
+# starting Sunday, so it lines up with Thai epidemiological-week practice
+# with no extra conversion needed. "This/last epi-week" is always computed
+# from MAX(visit_date) in gold.disease_surveillance_events, via
+# DATE_SUB(d, INTERVAL (WEEKDAY(d) + 1) % 7 DAY) to get that date's epi-
+# week Sunday (WEEKDAY() is Monday=0..Sunday=6, so (WEEKDAY+1) % 7 is the
+# number of days back to the most recent Sunday) -- not CURDATE(), so this
+# still works against historical/demo data that doesn't reach today.
+_EPI_WEEK_START_EXPR = "DATE_SUB(MAX(visit_date), INTERVAL (WEEKDAY(MAX(visit_date)) + 1) % 7 DAY)"
+
+
+def build_disease_surveillance_questions(session: str, db_id: int, card_ids_by_name: dict[str, int]) -> None:
+    """Creates every card for the new "เฝ้าระวังโรคติดต่อ" dashboard: one
+    506-code ranking table (latest vs previous epi-week, with rank
+    change), one fiscal-year + 506-code-filterable weekly trend chart,
+    and 13 "trend"-display cards (this epi-week vs last) for the 13
+    dangerous communicable diseases. See pipeline/sql/gold/16_* and 17_*
+    for the underlying reference tables this all joins against, and
+    18_disease_surveillance_events.sql for the OPD+IPD union they join
+    to (row-level, so every GROUP BY/epi-week calc happens here, same
+    as every other gold-backed card in this file).
+    """
+    label_field_id = get_field_id(session, db_id, "disease_506_catalog", "label")
+
+    card_ids_by_name["อันดับโรคเฝ้าระวัง 506 (สัปดาห์นี้เทียบสัปดาห์ก่อน)"] = create_question(
+        session, db_id, "อันดับโรคเฝ้าระวัง 506 (สัปดาห์นี้เทียบสัปดาห์ก่อน)", "table",
+        "WITH bounds AS (\n"
+        f"    SELECT {_EPI_WEEK_START_EXPR} AS cur_start\n"
+        "    FROM gold.disease_surveillance_events\n"
+        "),\n"
+        "cur_counts AS (\n"
+        "    SELECT m.code_506, COUNT(*) AS case_count\n"
+        "    FROM gold.disease_surveillance_events e\n"
+        "    JOIN gold.disease_506_icd10_map m ON m.icd10 = e.icd10\n"
+        "    CROSS JOIN bounds b\n"
+        "    WHERE e.visit_date BETWEEN b.cur_start AND DATE_ADD(b.cur_start, INTERVAL 6 DAY)\n"
+        "    GROUP BY m.code_506\n"
+        "),\n"
+        "prev_counts AS (\n"
+        "    SELECT m.code_506, COUNT(*) AS case_count\n"
+        "    FROM gold.disease_surveillance_events e\n"
+        "    JOIN gold.disease_506_icd10_map m ON m.icd10 = e.icd10\n"
+        "    CROSS JOIN bounds b\n"
+        "    WHERE e.visit_date BETWEEN DATE_SUB(b.cur_start, INTERVAL 7 DAY) AND DATE_SUB(b.cur_start, INTERVAL 1 DAY)\n"
+        "    GROUP BY m.code_506\n"
+        "),\n"
+        "all_ranked AS (\n"
+        "    SELECT cat.code_506, cat.label,\n"
+        "        COALESCE(cc.case_count, 0) AS cur_cases,\n"
+        "        RANK() OVER (ORDER BY COALESCE(cc.case_count, 0) DESC) AS cur_rank,\n"
+        "        RANK() OVER (ORDER BY COALESCE(pc.case_count, 0) DESC) AS prev_rank\n"
+        "    FROM gold.disease_506_catalog cat\n"
+        "    LEFT JOIN cur_counts cc ON cc.code_506 = cat.code_506\n"
+        "    LEFT JOIN prev_counts pc ON pc.code_506 = cat.code_506\n"
+        ")\n"
+        "SELECT code_506 AS `รหัส 506`, label AS `ชื่อโรค`,\n"
+        "    cur_cases AS `จำนวนสัปดาห์นี้`, cur_rank AS `อันดับ`,\n"
+        "    CASE WHEN cur_rank < prev_rank THEN CONCAT('▲ +', prev_rank - cur_rank)\n"
+        "         WHEN cur_rank > prev_rank THEN CONCAT('▼ -', cur_rank - prev_rank)\n"
+        "         ELSE '—' END AS `การเปลี่ยนแปลงอันดับ`\n"
+        "FROM all_ranked\n"
+        "ORDER BY cur_rank",
+        "Ranks every 506 code by case count in the latest complete epi-week (Sun-Sat) found in the data, "
+        "against the epi-week before it. Rank change (▲/▼/—) compares the two. Every known 506 code is "
+        "shown even at 0 cases -- this is always 'latest available', not fiscal-year-filtered.",
+    )
+
+    disease_label_tag = {
+        "disease_label": {
+            "id": str(uuid.uuid4()), "name": "disease_label", "display-name": "รหัส 506",
+            "type": "dimension", "dimension": ["field", label_field_id, None],
+            "widget-type": "string/=", "default": None,
+        }
+    }
+    card_ids_by_name["แนวโน้มรายสัปดาห์แยกตามรหัส 506"] = create_question(
+        session, db_id, "แนวโน้มรายสัปดาห์แยกตามรหัส 506", "line",
+        "WITH RECURSIVE fy_days AS (\n"
+        "    SELECT STR_TO_DATE(CONCAT(CAST({{fiscal_year}} AS SIGNED) - 544, '-10-01'), '%Y-%m-%d') AS d\n"
+        "    UNION ALL\n"
+        "    SELECT d + INTERVAL 1 DAY FROM fy_days\n"
+        "    WHERE d + INTERVAL 1 DAY < STR_TO_DATE(CONCAT(CAST({{fiscal_year}} AS SIGNED) - 543, '-10-01'), '%Y-%m-%d')\n"
+        "),\n"
+        "fy_weeks AS (SELECT DISTINCT YEARWEEK(d, 0) AS epi_week FROM fy_days),\n"
+        "matching AS (\n"
+        "    SELECT e.visit_date\n"
+        "    FROM gold.disease_surveillance_events e\n"
+        "    JOIN gold.disease_506_icd10_map m ON m.icd10 = e.icd10\n"
+        # Deliberately NOT aliased -- a Field Filter's [[AND {{tag}}]]
+        # substitutes the fully-qualified "schema.table.column" it was
+        # bound to verbatim, which only resolves if that exact table
+        # name (not an alias) appears in the query (confirmed live:
+        # aliasing this join as `c` produced "Unknown column
+        # 'disease_506_catalog.label' in 'where clause'").
+        "    JOIN gold.disease_506_catalog ON gold.disease_506_catalog.code_506 = m.code_506\n"
+        "    WHERE e.fiscal_year = {{fiscal_year}}\n"
+        "    [[AND {{disease_label}}]]\n"
+        ")\n"
+        "SELECT CONCAT(fw.epi_week DIV 100, '-W', LPAD(fw.epi_week MOD 100, 2, '0')) AS epi_week_label,\n"
+        "    COUNT(ma.visit_date) AS case_count\n"
+        "FROM fy_weeks fw\n"
+        "LEFT JOIN matching ma ON YEARWEEK(ma.visit_date, 0) = fw.epi_week\n"
+        "GROUP BY fw.epi_week, epi_week_label\n"
+        "ORDER BY fw.epi_week",
+        "Weekly case count for the selected fiscal year (ปีงบประมาณ), every epi-week included even at 0 "
+        "cases. Leave รหัส 506 blank to see every 506-mapped diagnosis combined; pick one code to see just "
+        "that disease's trend.",
+        template_tags={"fiscal_year": _fy_tag(default="2570"), **disease_label_tag},
+    )
+
+    for disease_id, name_en in DANGEROUS_DISEASES_13:
+        card_name = f"Trend: {name_en}"
+        VIZ_SETTINGS[card_name] = {"graph.dimensions": ["period_start"], "graph.metrics": ["case_count"]}
+        card_ids_by_name[card_name] = create_question(
+            session, db_id, card_name, "smartscalar",
+            "WITH bounds AS (\n"
+            f"    SELECT {_EPI_WEEK_START_EXPR} AS cur_start\n"
+            "    FROM gold.disease_surveillance_events\n"
+            ")\n"
+            "SELECT p.period_start, COUNT(e.icd10) AS case_count\n"
+            "FROM (\n"
+            "    SELECT DATE_SUB(cur_start, INTERVAL 7 DAY) AS period_start FROM bounds\n"
+            "    UNION ALL\n"
+            "    SELECT cur_start FROM bounds\n"
+            ") p\n"
+            "LEFT JOIN gold.disease_surveillance_events e\n"
+            "    ON e.visit_date BETWEEN p.period_start AND DATE_ADD(p.period_start, INTERVAL 6 DAY)\n"
+            f"    AND e.icd10 IN (SELECT icd10 FROM gold.dangerous_disease_icd10_map WHERE disease_id = {disease_id})\n"
+            "GROUP BY p.period_start\n"
+            "ORDER BY p.period_start",
+            f"This epi-week's {name_en} case count vs the epi-week before -- a Metabase 'trend' card so it "
+            "can drive a future Alert once a case appears. Structurally always 0 right now with synthetic "
+            "mock data (none of its ICD-10 code(s) are in the mock generator's diagnosis catalog).",
+        )
+
+
+def wire_disease_surveillance_filters(session: str, dashboard_id: int, card_ids_by_name: dict[str, int]) -> None:
+    """Adds ปีงบประมาณ as a dashboard parameter on "เฝ้าระวังโรคติดต่อ" and
+    maps it to the one card with a matching 'fiscal_year' tag (the
+    filterable 506 trend chart) -- same pattern as wire_opd_filters(),
+    trimmed to one filter/one card since the ranking table and the 13
+    trend cards are both deliberately always-latest, not fiscal-year-
+    filtered (see their own descriptions)."""
+    fy_param_id = str(uuid.uuid4())
+    fy_name = "ปีงบประมาณ"
+    trend_card_id = card_ids_by_name["แนวโน้มรายสัปดาห์แยกตามรหัส 506"]
+
+    dashboard = api("GET", f"/api/dashboard/{dashboard_id}", session=session)
+    new_dashcards = []
+    for dc in dashboard["dashcards"]:
+        entry = {
+            "id": dc["id"], "card_id": dc["card_id"], "dashboard_tab_id": dc.get("dashboard_tab_id"),
+            "row": dc["row"], "col": dc["col"], "size_x": dc["size_x"], "size_y": dc["size_y"],
+        }
+        if dc["card_id"] == trend_card_id:
+            entry["parameter_mappings"] = [{
+                "parameter_id": fy_param_id, "card_id": dc["card_id"],
+                "target": ["variable", ["template-tag", "fiscal_year"]],
+            }]
+        new_dashcards.append(entry)
+
+    api(
+        "PUT", f"/api/dashboard/{dashboard_id}",
+        {
+            "dashcards": new_dashcards,
+            "tabs": [{"id": t["id"], "name": t["name"], "dashboard_id": dashboard_id} for t in dashboard["tabs"]],
+            "parameters": [{
+                "id": fy_param_id, "name": fy_name, "slug": urllib.parse.quote(fy_name.strip().lower()),
+                "type": "string/=", "sectionId": "string",
+                "values_source_type": "static-list",
+                "values_source_config": {"values": OPD_FISCAL_YEARS},
+            }],
+        },
+        session=session,
+    )
+    log(f"wired disease-surveillance ปีงบประมาณ filter on dashboard {dashboard_id}")
+
+
 def wire_opd_filters(session: str, dashboard_id: int, card_ids_by_name: dict[str, int]) -> None:
     """Adds the two shared ปีงบประมาณ/กรองระหว่างวัน dashboard parameters
     and maps them to every card (across every tab) that has a matching
@@ -1519,6 +1731,7 @@ def main() -> None:
 
     build_opd_filterable_questions(session, db_id, card_ids_by_name)
     build_monthly_report_questions(session, db_id, card_ids_by_name)
+    build_disease_surveillance_questions(session, db_id, card_ids_by_name)
 
     def _filter_present(item_list: list) -> list:
         return [
@@ -1548,6 +1761,8 @@ def main() -> None:
             wire_monthly_report_filters(session, dashboard_id)
         elif dashboard_name == "Dashboard OPD":
             wire_opd_filters(session, dashboard_id, card_ids_by_name)
+        elif dashboard_name == "เฝ้าระวังโรคติดต่อ":
+            wire_disease_surveillance_filters(session, dashboard_id, card_ids_by_name)
         if dashboard_name == HOMEPAGE_DASHBOARD_NAME:
             homepage_dashboard_id = dashboard_id
 
