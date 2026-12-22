@@ -1455,8 +1455,14 @@ def build_disease_surveillance_questions(session: str, db_id: int, card_ids_by_n
     # created via the API with empty visualization_settings renders blank
     # (confirmed live: real, correctly-varying weekly data came back from
     # the query API, but the dashboard chart showed nothing).
+    # "graph.x_axis.scale": "ordinal" is required too -- epi_week_label
+    # values like "2026-W39" look date-ish enough that Metabase's default
+    # "timeseries" x-axis scale tries to parse them as real dates and
+    # throws "We encountered an invalid date" on the first ISO-week value
+    # that isn't (confirmed live, e.g. "2027-W39" is not a valid date).
     VIZ_SETTINGS["แนวโน้มรายสัปดาห์แยกตามรหัส 506"] = {
         "graph.dimensions": ["epi_week_label"], "graph.metrics": ["case_count"],
+        "graph.x_axis.scale": "ordinal",
     }
     card_ids_by_name["แนวโน้มรายสัปดาห์แยกตามรหัส 506"] = create_question(
         session, db_id, "แนวโน้มรายสัปดาห์แยกตามรหัส 506", "line",
