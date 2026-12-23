@@ -1,36 +1,38 @@
 No.,LastVisitDate,LastDichargeDate,CurrentVisitDate,HN,AN,PatientName,Age,Mobile Phone,Diagnosis
-1,20/08/2025,25/08/2025,21/09/2025,HN000483,680921003,สุดา ศรีประไพ,39,0842015517,Type 2 diabetes mellitus with hyperglycemia
-2,15/09/2025,19/09/2025,21/09/2025,HN000245,680921004,มานพ มั่งมี,23,0877251771,"Concussion without loss of consciousness, initial encounter"
-3,19/08/2025,01/09/2025,23/09/2025,HN000680,680923005,อดิศักดิ์ มั่งมี,48,0846408746,"Cerebral infarction, unspecified"
-4,27/09/2025,29/09/2025,09/10/2025,HN000575,681009006,ชัยวัฒน์ บุญมา,51,0821192746,Type 2 diabetes mellitus with hyperglycemia
-5,15/09/2025,18/09/2025,16/10/2025,HN002424,681016004,กิตติ ทิพยาวงศ์,82,0897072390,"Sepsis, unspecified organism"
-6,17/10/2025,21/10/2025,13/11/2025,HN002992,681113006,ศิริพร อ่อนนุช,3,0864455852,"Infectious gastroenteritis and colitis, unspecified"
-7,14/09/2025,27/10/2025,13/11/2025,HN001069,681113007,จักรพันธ์ บุญมา,64,0831839371,"Pneumonia, unspecified organism"
-8,05/11/2025,06/11/2025,15/11/2025,HN002165,681115002,ปัทมา บุญมา,4,0868008956,"Pneumonia, unspecified organism"
-9,24/11/2025,28/11/2025,08/12/2025,HN000304,681208004,อำนาจ เจริญสุข,74,0874558010,Type 2 diabetes mellitus with hyperglycemia
-10,20/11/2025,23/11/2025,11/12/2025,HN000391,681211007,ชัยวัฒน์ ธนบดี,80,0852232836,Chronic obstructive pulmonary disease with acute exacerbation
-11,22/11/2025,30/11/2025,20/12/2025,HN002974,681220003,เยาวลักษณ์ ศรีสุข,58,0856560631,"Pneumonia, unspecified organism"
-12,11/12/2025,13/12/2025,05/01/2026,HN001976,690105007,ชุติมา เพชรรัตน์,91,0823246225,"Cerebral infarction, unspecified"
-13,12/01/2026,17/01/2026,12/02/2026,HN000815,690212007,สมหมาย สวัสดิ์วงศ์,60,0824733851,"Fracture of neck of femur, unspecified"
-14,20/01/2026,03/02/2026,20/02/2026,HN000169,690220005,เอกชัย ไพศาล,63,0870517370,Type 2 diabetes mellitus with hyperglycemia
-15,23/01/2026,28/01/2026,22/02/2026,HN003911,690222003,สุรชัย ธนบดี,87,0828311902,"Acute kidney failure, unspecified"
-16,14/02/2026,21/02/2026,28/02/2026,HN001819,690228003,ดวงใจ ไพศาล,61,0870324689,"Fracture of neck of femur, unspecified"
-17,26/02/2026,28/02/2026,07/03/2026,HN000212,690307002,พงศ์พัฒน์ วงศ์ษา,64,0851282595,"Infectious gastroenteritis and colitis, unspecified"
-18,17/02/2026,21/02/2026,10/03/2026,HN001042,690310005,กัญญา สวัสดิ์วงศ์,92,0848287852,"Acute myocardial infarction, unspecified"
-19,16/03/2026,17/03/2026,01/04/2026,HN000200,690401006,กาญจนา มั่งมี,53,0877324959,Encounter for full-term uncomplicated delivery
-20,19/03/2026,22/03/2026,03/04/2026,HN001748,690403005,เยาวลักษณ์ วงศ์ษา,7,0831375771,"Sepsis, unspecified organism"
-21,06/03/2026,20/03/2026,07/04/2026,HN000422,690407007,ชัยวัฒน์ มั่งมี,29,0839849567,Chronic obstructive pulmonary disease with acute exacerbation
-22,20/03/2026,25/03/2026,15/04/2026,HN001104,690415004,สมหญิง วัฒนกุล,72,0823178767,Encounter for full-term uncomplicated delivery
-23,01/04/2026,02/04/2026,16/04/2026,HN001003,690416007,กิตติ เรืองศรี,86,0833729362,"Cerebral infarction, unspecified"
-24,24/03/2026,27/03/2026,22/04/2026,HN000245,690422006,มานพ มั่งมี,24,0877251771,"Fracture of neck of femur, unspecified"
-25,12/04/2026,14/04/2026,28/04/2026,HN000436,690428006,ไพโรจน์ เพชรรัตน์,65,0811868675,"Acute appendicitis, unspecified"
-26,27/04/2026,28/04/2026,09/05/2026,HN002633,690509002,สุรชัย แก้วใส,92,0862116915,"Acute appendicitis, unspecified"
-27,09/06/2026,10/06/2026,14/06/2026,HN003277,690614003,พงศ์พัฒน์ อ่อนนุช,38,0853602793,"Pneumonia, unspecified organism"
-28,09/08/2026,12/08/2026,23/08/2026,HN003084,690823004,ศิริพร อ่อนนุช,81,0881310425,"Pneumonia, unspecified organism"
-29,06/10/2026,08/10/2026,29/10/2026,HN000514,691029003,ศักดิ์ชัย บุญมา,26,0869065602,"Acute appendicitis, unspecified"
-30,03/10/2026,08/10/2026,05/11/2026,HN001783,691105003,สมชาย ใจดี,45,0819811647,"Infectious gastroenteritis and colitis, unspecified"
-31,28/10/2026,31/10/2026,26/11/2026,HN003163,691126006,สายสุนีย์ เพชรรัตน์,82,0816593689,Type 2 diabetes mellitus with hyperglycemia
-32,09/11/2026,10/11/2026,26/11/2026,HN000114,691126007,อัมพร อ่อนนุช,64,0827128293,"Acute myocardial infarction, unspecified"
-33,13/11/2026,20/11/2026,01/12/2026,HN001501,691201003,จักรพันธ์ สวัสดิ์วงศ์,6,0877393950,Type 2 diabetes mellitus with hyperglycemia
-34,08/11/2026,18/11/2026,12/12/2026,HN001799,691212003,สุดา สวัสดิ์วงศ์,95,0837509538,"Acute appendicitis, unspecified"
-35,11/12/2026,14/12/2026,22/12/2026,HN000172,691222007,พิมพ์ใจ เพชรรัตน์,41,0813629144,"Acute myocardial infarction, unspecified"
+1,21/07/2025,26/07/2025,02/08/2025,HN001808,680802004,นิภา มั่งมี,72,0872123480,Chronic obstructive pulmonary disease with acute exacerbation
+2,19/07/2025,21/07/2025,06/08/2025,HN000385,680806008,อรทัย ธนบดี,12,0857046481,"Pneumonia, unspecified organism"
+3,09/09/2025,11/09/2025,22/09/2025,HN002177,680922006,ธีรพงษ์ ศรีวิไล,17,0824362561,Type 2 diabetes mellitus with hyperglycemia
+4,11/11/2025,12/11/2025,01/12/2025,HN001741,681201004,ศิริพร ดวงดี,55,0854361040,"Concussion without loss of consciousness, initial encounter"
+5,12/11/2025,16/11/2025,05/12/2025,HN000148,681205004,ศิริพร ชัยสิทธิ์,36,0864651471,Chronic obstructive pulmonary disease with acute exacerbation
+6,26/11/2025,28/11/2025,14/12/2025,HN000269,681214003,ณัฐพล มั่งมี,41,0846029530,Encounter for full-term uncomplicated delivery
+7,11/12/2025,19/12/2025,21/12/2025,HN000543,681221002,วรวุฒิ ไพศาล,41,0832460545,"Pneumonia, unspecified organism"
+8,25/12/2025,27/12/2025,14/01/2026,HN000168,690114004,พรทิพย์ สวัสดิ์วงศ์,57,0824516463,Type 2 diabetes mellitus with hyperglycemia
+9,23/12/2025,26/12/2025,18/01/2026,HN002592,690118002,วิภาวรรณ มีสุข,79,0843177894,"Cerebral infarction, unspecified"
+10,19/01/2026,20/01/2026,22/01/2026,HN003322,690122004,สมหญิง วัฒนกุล,39,0826597391,"Pneumonia, unspecified organism"
+11,19/01/2026,21/01/2026,10/02/2026,HN003350,690210004,อดิศักดิ์ บุญมา,26,0828450444,Chronic obstructive pulmonary disease with acute exacerbation
+12,16/01/2026,19/01/2026,13/02/2026,HN001465,690213004,สมหญิง มีสุข,41,0893031859,Type 2 diabetes mellitus with hyperglycemia
+13,01/03/2026,05/03/2026,10/03/2026,HN002765,690310005,มาลี วงศ์ษา,88,0877443137,"Infectious gastroenteritis and colitis, unspecified"
+14,25/02/2026,26/02/2026,19/03/2026,HN000380,690319007,ชัยวัฒน์ ไพศาล,66,0860888039,"Acute appendicitis, unspecified"
+15,05/03/2026,11/03/2026,01/04/2026,HN000045,690401006,สมหมาย ทองดี,1,0889747530,"Infectious gastroenteritis and colitis, unspecified"
+16,10/03/2026,14/04/2026,19/04/2026,HN001637,690419004,ศิริพร มั่งมี,45,0824234213,"Pneumonia, unspecified organism"
+17,08/04/2026,14/04/2026,25/04/2026,HN000636,690425002,เอกชัย ทองดี,62,0834656645,"Fracture of neck of femur, unspecified"
+18,28/04/2026,29/04/2026,10/05/2026,HN000141,690510002,บุญชัย ทิพยาวงศ์,31,0841682064,Encounter for full-term uncomplicated delivery
+19,25/04/2026,26/04/2026,21/05/2026,HN003800,690521006,ปราณี วัฒนกุล,87,0891607673,Type 2 diabetes mellitus with hyperglycemia
+20,04/05/2026,10/05/2026,31/05/2026,HN000589,690531002,สุนิสา สุขใส,83,0846936525,"Acute myocardial infarction, unspecified"
+21,09/05/2026,15/05/2026,02/06/2026,HN003610,690602003,นิภา แสงทอง,74,0866275243,"Acute appendicitis, unspecified"
+22,27/05/2026,01/06/2026,07/06/2026,HN000034,690607004,สมชาย วงศ์ษา,95,0839829275,"Acute myocardial infarction, unspecified"
+23,30/05/2026,01/06/2026,12/06/2026,HN000123,690612007,สุภาพร แก้วใส,39,0849990252,"Calculus of gallbladder without cholecystitis, w/o obstruction"
+24,19/05/2026,21/05/2026,15/06/2026,HN000581,690615003,สุเมธ ชัยสิทธิ์,68,0847363272,"Acute appendicitis, unspecified"
+25,09/06/2026,10/06/2026,17/06/2026,HN003277,690617003,พงศ์พัฒน์ อ่อนนุช,38,0853602793,Encounter for full-term uncomplicated delivery
+26,08/06/2026,15/06/2026,25/06/2026,HN000544,690625005,เอกชัย วงศ์ษา,23,0858242462,"Acute appendicitis, unspecified"
+27,23/04/2026,06/06/2026,28/06/2026,HN000147,690628002,ดวงใจ เพชรรัตน์,33,0835956541,Encounter for full-term uncomplicated delivery
+28,08/06/2026,18/06/2026,06/07/2026,HN000653,690706006,สุเมธ ไพศาล,87,0821596299,"Cerebral infarction, unspecified"
+29,20/07/2026,23/07/2026,28/07/2026,HN003570,690728004,ณัฐพล ทิพยาวงศ์,65,0856192418,"Acute myocardial infarction, unspecified"
+30,22/07/2026,23/07/2026,31/07/2026,HN000163,690731005,อำนาจ ทองดี,77,0896307002,"Concussion without loss of consciousness, initial encounter"
+31,07/08/2026,15/08/2026,21/08/2026,HN000526,690821006,สมชาย สายทอง,62,0844779126,"Cerebral infarction, unspecified"
+32,04/09/2026,05/09/2026,15/09/2026,HN000033,690915006,สมชาย ธนบดี,96,0873760762,"Acute myocardial infarction, unspecified"
+33,21/09/2026,25/09/2026,03/10/2026,HN000032,691003004,พงศ์พัฒน์ ชัยสิทธิ์,2,0816019270,"Cerebral infarction, unspecified"
+34,16/09/2026,22/09/2026,09/10/2026,HN000181,691009003,ชุติมา ทิพยาวงศ์,4,0868058946,"Infectious gastroenteritis and colitis, unspecified"
+35,21/09/2026,02/10/2026,25/10/2026,HN000196,691025003,นงลักษณ์ ศรีประไพ,46,0866949194,"Acute kidney failure, unspecified"
+36,09/11/2026,14/11/2026,03/12/2026,HN003092,691203006,ปัทมา สายทอง,14,0873845778,"Sepsis, unspecified organism"
+37,20/11/2026,22/11/2026,10/12/2026,HN000326,691210004,ไพโรจน์ คงเจริญ,78,0851587468,"Acute kidney failure, unspecified"
