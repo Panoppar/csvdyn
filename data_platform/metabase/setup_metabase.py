@@ -74,7 +74,7 @@ ADMIN_EMAIL = os.environ.get("METABASE_ADMIN_EMAIL", "admin@csvdyn.local")
 ADMIN_PASSWORD = os.environ.get("METABASE_ADMIN_PASSWORD", "CsvdynAdmin!2026")
 STAFF_EMAIL = os.environ.get("METABASE_STAFF_EMAIL", "staff@csvdyn.local")
 GOLD_DB_NAME = "gold"
-EXPECTED_GOLD_TABLES = 21
+EXPECTED_GOLD_TABLES = 22  # +dim_icd10, added after this constant was last set
 HOMEPAGE_DASHBOARD_NAME = "Dashboard OPD"
 
 
