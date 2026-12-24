@@ -631,9 +631,36 @@ DASHBOARDS = {
             ("แนวโน้มรายสัปดาห์แยกตามรหัส 506", 0, 0, 24, 10),
             ("อันดับโรคเฝ้าระวัง 506 (สัปดาห์นี้เทียบสัปดาห์ก่อน)", 10, 0, 24, 14),
         ],
+        # The person removed the 3 structurally-always-0 cards (Nipah,
+        # Hendra, XDR-TB -- no Thai ICD-10 code exists for any of them)
+        # from this tab in the GUI and rearranged the remaining 10 into
+        # a 2-row grid, then asked for a caveat note explaining the
+        # removal; captured here as the exact layout + a virtual text
+        # card. The 3 removed cards are still created by
+        # build_disease_surveillance_questions() (same "orphaned, not
+        # deleted" pattern as other unplaced cards in this file) -- just
+        # not placed on this dashboard.
         "โรคติดต่ออันตราย 13 โรค": [
-            (f"แนวโน้ม: {name_th}", (i // 4) * 4, (i % 4) * 6, 6, 4)
-            for i, (_, _, name_th) in enumerate(DANGEROUS_DISEASES_13)
+            ("แนวโน้ม: กาฬโรค", 0, 0, 4, 3),
+            ("แนวโน้ม: ไข้ทรพิษ", 0, 4, 5, 3),
+            ("แนวโน้ม: ไข้เลือดออกไครเมียนคองโก", 0, 9, 5, 3),
+            ("แนวโน้ม: โรคทางเดินหายใจเฉียบพลันรุนแรง (ซาร์ส)", 0, 14, 5, 3),
+            ("แนวโน้ม: ไข้เวสต์ไนล์", 0, 19, 5, 3),
+            ("แนวโน้ม: ไข้เหลือง", 3, 0, 4, 3),
+            ("แนวโน้ม: โรคไข้ลัสซา", 3, 4, 5, 3),
+            ("แนวโน้ม: โรคติดเชื้อไวรัสมาร์บวร์ก", 3, 9, 5, 3),
+            ("แนวโน้ม: โรคทางเดินหายใจตะวันออกกลาง (เมอร์ส)", 3, 14, 5, 3),
+            ("แนวโน้ม: โรคติดเชื้อไวรัสอีโบลา", 3, 19, 5, 3),
+            {
+                "text": (
+                    "**หมายเหตุ:** จาก 13 โรคติดต่ออันตรายตามกฎหมาย มี 3 โรค "
+                    "(ไวรัสนิปาห์ ไวรัสเฮนดรา และวัณโรคดื้อยาหลายขนานชนิดรุนแรงมาก) "
+                    "ที่ระบบรหัส ICD-10 ของไทยไม่มีรหัสกำกับโดยตรง จึงไม่แสดงในหน้านี้ "
+                    "หากต้องการติดตาม 3 โรคนี้ ต้องใช้ข้อมูลจากแหล่งอื่น "
+                    "(เช่น ผลตรวจทางห้องปฏิบัติการ) แยกต่างหาก"
+                ),
+                "row": 6, "col": 0, "size_x": 24, "size_y": 3,
+            },
         ],
     },
 }
@@ -769,6 +796,30 @@ def _append_dashcards(
     auto_row = 0
     auto_i = 0
     for item in items:
+        if isinstance(item, dict):
+            # Virtual "text" dashcard -- no card_id, markdown body lives
+            # in visualization_settings.text. Used for static notes
+            # (e.g. the ICD-10-coverage caveat on "โรคติดต่ออันตราย 13
+            # โรค") rather than a query result.
+            dc = {
+                "id": -(len(dashcards) + 1),
+                "card_id": None,
+                "row": item["row"],
+                "col": item["col"],
+                "size_x": item["size_x"],
+                "size_y": item["size_y"],
+                "visualization_settings": {
+                    "virtual_card": {
+                        "name": None, "display": "text", "visualization_settings": {},
+                        "dataset_query": {}, "archived": False,
+                    },
+                    "text": item["text"],
+                },
+            }
+            if dashboard_tab_id is not None:
+                dc["dashboard_tab_id"] = dashboard_tab_id
+            dashcards.append(dc)
+            continue
         if isinstance(item, tuple):
             question_name, row, col, size_x, size_y = item
         else:
@@ -1797,7 +1848,8 @@ def main() -> None:
     def _filter_present(item_list: list) -> list:
         return [
             item for item in item_list
-            if (item[0] if isinstance(item, tuple) else item) in card_ids_by_name
+            if isinstance(item, dict)  # virtual text dashcard -- no card lookup, always kept
+            or (item[0] if isinstance(item, tuple) else item) in card_ids_by_name
         ]
 
     homepage_dashboard_id = None
