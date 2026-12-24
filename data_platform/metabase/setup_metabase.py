@@ -74,7 +74,7 @@ ADMIN_EMAIL = os.environ.get("METABASE_ADMIN_EMAIL", "admin@csvdyn.local")
 ADMIN_PASSWORD = os.environ.get("METABASE_ADMIN_PASSWORD", "CsvdynAdmin!2026")
 STAFF_EMAIL = os.environ.get("METABASE_STAFF_EMAIL", "staff@csvdyn.local")
 GOLD_DB_NAME = "gold"
-EXPECTED_GOLD_TABLES = 24  # +revenue_by_payor_opd, +revenue_by_payor_ipd
+EXPECTED_GOLD_TABLES = 25  # +calendar, +revenue_by_payor_opd, +revenue_by_payor_ipd
 HOMEPAGE_DASHBOARD_NAME = "Dashboard OPD"
 
 
@@ -505,6 +505,44 @@ DANGEROUS_DISEASES_13 = [
 ]
 
 DASHBOARDS = {
+    "IPD Dashboard": {
+        "ภาพรวม": [
+            ("ผู้ป่วยในรวม (IPD)", 0, 0, 3, 3),
+            ("ผู้ป่วยรับใหม่ (IPD)", 0, 3, 3, 3),
+            ("ผู้ป่วยจำหน่าย (IPD)", 0, 6, 3, 3),
+            ("อัตราครองเตียง % (IPD)", 0, 9, 4, 3),
+            ("วันนอนเฉลี่ย (IPD)", 0, 13, 3, 3),
+            ("อัตรากลับมานอนซ้ำใน 24 ชม. % (IPD)", 0, 16, 4, 3),
+            ("รายได้รวมเดือนล่าสุด (IPD)", 0, 20, 4, 3),
+            ("แนวโน้มผู้ป่วยรับใหม่และจำหน่าย (12 เดือน)", 3, 0, 24, 9),
+        ],
+        "เตียงและวันนอน": [
+            ("อัตราครองเตียงรายเดือน % (IPD)", 0, 0, 24, 7),
+            ("ช่วงจำนวนวันนอน (IPD)", 7, 0, 12, 8),
+            ("วันนอนเฉลี่ยแยกตามโรค (IPD)", 7, 12, 12, 8),
+        ],
+        "ลักษณะผู้เข้ารับบริการ": [
+            ("ผู้ป่วยในตามกลุ่มอายุ (IPD)", 0, 0, 16, 7),
+            ("ผู้ป่วยในตามเพศ (IPD)", 0, 16, 8, 7),
+            ("ผู้ป่วยในตามสิทธิการรักษา (IPD)", 7, 0, 16, 8),
+            ("ผู้ป่วยในตามสัญชาติ (IPD)", 7, 16, 8, 8),
+            ("10 อันดับโรคผู้ป่วยใน (IPD)", 15, 0, 24, 8),
+        ],
+        "คุณภาพและผลการรักษา": [
+            ("อัตรากลับมานอนซ้ำใน 24 ชม. % (IPD)", 0, 0, 6, 3),
+            ("อัตรากลับมานอนซ้ำใน 28 วัน % (IPD)", 0, 6, 6, 3),
+            ("สถานะการจำหน่าย (IPD)", 3, 0, 8, 8),
+            ("สถานะการจำหน่ายรายเดือน (IPD)", 3, 8, 16, 8),
+            ("แนวโน้มกลับมานอนซ้ำรายเดือน (IPD)", 11, 0, 24, 7),
+        ],
+        "รายได้": [
+            ("รายได้รวมเดือนล่าสุด (IPD)", 0, 0, 12, 3),
+            ("จำนวนผู้ป่วยรวมเดือนล่าสุด (IPD)", 0, 12, 12, 3),
+            ("แนวโน้มรายได้รายเดือน IPD (12 เดือน)", 3, 0, 24, 7),
+            ("รายได้ IPD แยกตามสิทธิการรักษา รายเดือน", 10, 0, 24, 8),
+            ("อันดับสิทธิการรักษาตามรายได้ IPD (เดือนนี้เทียบเดือนก่อน)", 18, 0, 24, 9),
+        ],
+    },
     # New dashboard built in the GUI, reusing the same two month-
     # filterable rank cards that used to also live on the now-deleted
     # "ICD-10 Search" dashboard -- its own shared Month filter ("เดือน")
@@ -892,6 +930,8 @@ def create_dashboard(
     """
     result = api("POST", "/api/dashboard", {"name": name}, session=session)
     dashboard_id = result["id"]
+    # Every dashboard is toggled to full width in the GUI (Metabase's default is fixed).
+    api("PUT", f"/api/dashboard/{dashboard_id}", {"width": "full"}, session=session)
     log(f"created dashboard: {name}")
 
     dashcards: list = []
@@ -1820,6 +1860,244 @@ def build_visitor_profile_questions(session: str, db_id: int, card_ids_by_name: 
          "Five most frequent diagnoses within each age band.")
 
 
+IPD_BEDS = 60
+
+
+def build_ipd_questions(session: str, db_id: int, card_ids_by_name: dict[str, int]) -> None:
+    """Every card on "IPD Dashboard". Period metrics walk gold.calendar, so a
+    day with no admission still counts towards occupancy, and the shared
+    ปีงบประมาณ/กรองระหว่างวัน filters bind to the calendar's own columns. A
+    patient occupies a bed on a day if admitted on or before it and not yet
+    discharged by it (midnight census). Days outside the loaded data are
+    ignored.
+
+    No per-ward card: the exports carry only bed codes, with no list mapping
+    beds to wards.
+    """
+    cal_date = get_field_id(session, db_id, "calendar", "date")
+    stays = (
+        "stays AS (\n"
+        "    SELECT w.an, w.hn, w.date AS admit_date, x.discharged_date,\n"
+        "        w.age, w.payor, w.nationality, w.icd10, w.problem\n"
+        "    FROM gold.patient_on_wards w\n"
+        "    LEFT JOIN gold.discharged_patient_list x ON x.an = w.an\n"
+        ")"
+    )
+    in_data = (
+        "`date` >= (SELECT MIN(`date`) FROM gold.patient_on_wards)\n"
+        "      AND `date` <= (SELECT GREATEST(MAX(admitted_date), MAX(discharged_date))\n"
+        "                     FROM gold.discharged_patient_list)"
+    )
+
+    def days(dated: bool = True) -> str:
+        return (
+            "days AS (\n"
+            "    SELECT `date` AS d FROM gold.calendar\n"
+            f"    WHERE {in_data}\n"
+            "    [[AND fiscal_year = {{fiscal_year}}]]\n"
+            + ("    [[AND {{date_range}}]]\n" if dated else "")
+            + ")"
+        )
+
+    def make(name, display, sql, description, viz=None, filters="both"):
+        tags = {}
+        if filters:
+            tags["fiscal_year"] = _fy_tag()
+        if filters == "both":
+            tags["date_range"] = _dr_tag("date_range", cal_date)
+        if viz:
+            VIZ_SETTINGS[name] = viz
+        card_ids_by_name[name] = create_question(
+            session, db_id, name, display, sql, description, template_tags=tags or None)
+
+    occupied = "s.admit_date <= d.d AND (s.discharged_date IS NULL OR s.discharged_date > d.d)"
+    admitted = f"WITH {stays},\n{days()},\nadm AS (SELECT s.* FROM stays s JOIN days d ON s.admit_date = d.d)"
+    discharged = (
+        f"WITH {days()},\n"
+        "dc AS (SELECT x.* FROM gold.discharged_patient_list x JOIN days d ON x.discharged_date = d.d)"
+    )
+
+    def readmit_rate(table: str) -> str:
+        return (
+            f"WITH {days()}\n"
+            "SELECT ROUND(100 *\n"
+            f"    (SELECT COUNT(*) FROM gold.{table} r JOIN days d ON r.last_discharge_date = d.d)\n"
+            "    / NULLIF((SELECT COUNT(*) FROM gold.discharged_patient_list x\n"
+            "              JOIN days d ON x.discharged_date = d.d), 0), 2) AS readmit_pct"
+        )
+
+    make("ผู้ป่วยในรวม (IPD)", "scalar",
+         f"WITH {stays},\n{days()}\n"
+         f"SELECT COUNT(DISTINCT s.an) AS inpatients FROM days d JOIN stays s ON {occupied}",
+         "Admissions that occupied a bed at any time in the selected period.")
+    make("ผู้ป่วยรับใหม่ (IPD)", "scalar",
+         f"{admitted}\nSELECT COUNT(*) AS admissions FROM adm",
+         "Admissions in the selected period.")
+    make("ผู้ป่วยจำหน่าย (IPD)", "scalar",
+         f"{discharged}\nSELECT COUNT(*) AS discharges FROM dc",
+         "Discharges in the selected period.")
+    make("อัตราครองเตียง % (IPD)", "scalar",
+         f"WITH {stays},\n{days()}\n"
+         f"SELECT ROUND(100 * COUNT(s.an) / NULLIF({IPD_BEDS} * COUNT(DISTINCT d.d), 0), 1) AS occupancy_pct\n"
+         f"FROM days d LEFT JOIN stays s ON {occupied}",
+         f"Patient-days divided by {IPD_BEDS} beds times the days in the selected period.")
+    make("วันนอนเฉลี่ย (IPD)", "scalar",
+         f"{discharged}\nSELECT ROUND(AVG(los), 2) AS average_los FROM dc",
+         "Average length of stay of patients discharged in the selected period.")
+    make("อัตรากลับมานอนซ้ำใน 24 ชม. % (IPD)", "scalar", readmit_rate("readmit_24hr"),
+         "24-hour readmissions per 100 discharges, dated by the previous discharge.")
+    make("อัตรากลับมานอนซ้ำใน 28 วัน % (IPD)", "scalar", readmit_rate("readmit_28day"),
+         "28-day readmissions per 100 discharges, dated by the previous discharge.")
+
+    make("แนวโน้มผู้ป่วยรับใหม่และจำหน่าย (12 เดือน)", "combo",
+         f"WITH {stays},\n"
+         "days AS (\n"
+         "    SELECT `date` AS d FROM gold.calendar\n"
+         f"    WHERE {in_data}\n"
+         "),\n"
+         "months AS (\n"
+         "    SELECT DATE_FORMAT(d, '%Y-%m') AS m, MAX(d) AS last_day FROM days\n"
+         "    GROUP BY m ORDER BY m DESC LIMIT 12\n"
+         ")\n"
+         "SELECT m AS `เดือน`,\n"
+         "    (SELECT COUNT(*) FROM stays s WHERE DATE_FORMAT(s.admit_date, '%Y-%m') = m) AS `รับใหม่`,\n"
+         "    (SELECT COUNT(*) FROM stays s WHERE DATE_FORMAT(s.discharged_date, '%Y-%m') = m) AS `จำหน่าย`,\n"
+         "    (SELECT COUNT(*) FROM stays s WHERE s.admit_date <= last_day\n"
+         "        AND (s.discharged_date IS NULL OR s.discharged_date > last_day)) AS `ผู้ป่วยในปัจจุบัน`\n"
+         "FROM months ORDER BY m",
+         "Admissions and discharges per month (bars) and patients still in a bed at month end (line), "
+         "for the last 12 months of data.",
+         viz={
+             "graph.dimensions": ["เดือน"],
+             "graph.metrics": ["รับใหม่", "จำหน่าย", "ผู้ป่วยในปัจจุบัน"],
+             "graph.x_axis.scale": "ordinal",
+             "series_settings": {
+                 "รับใหม่": {"display": "bar"}, "จำหน่าย": {"display": "bar"},
+                 "ผู้ป่วยในปัจจุบัน": {"display": "line"},
+             },
+         }, filters=None)
+
+    make("อัตราครองเตียงรายเดือน % (IPD)", "line",
+         f"WITH {stays},\n{days(dated=False)}\n"
+         "SELECT DATE_FORMAT(d.d, '%Y-%m') AS `เดือน`,\n"
+         f"    ROUND(100 * COUNT(s.an) / ({IPD_BEDS} * COUNT(DISTINCT d.d)), 1) AS `อัตราครองเตียง`\n"
+         f"FROM days d LEFT JOIN stays s ON {occupied}\n"
+         "GROUP BY `เดือน` ORDER BY `เดือน`",
+         f"Monthly patient-days over {IPD_BEDS} beds. Follows ปีงบประมาณ only.",
+         viz={"graph.dimensions": ["เดือน"], "graph.metrics": ["อัตราครองเตียง"],
+              "graph.x_axis.scale": "ordinal"}, filters="fy")
+    make("ช่วงจำนวนวันนอน (IPD)", "bar",
+         f"{discharged}\n"
+         "SELECT CASE WHEN los <= 2 THEN '1-2 วัน' WHEN los <= 5 THEN '3-5 วัน'\n"
+         "            WHEN los <= 10 THEN '6-10 วัน' WHEN los <= 14 THEN '11-14 วัน'\n"
+         "            ELSE '15 วันขึ้นไป' END AS `ช่วงวันนอน`,\n"
+         "    COUNT(*) AS `จำนวนผู้ป่วย`\n"
+         "FROM dc GROUP BY `ช่วงวันนอน` ORDER BY MIN(los)",
+         "Discharged patients grouped by length of stay.",
+         viz={"graph.dimensions": ["ช่วงวันนอน"], "graph.metrics": ["จำนวนผู้ป่วย"],
+              "graph.x_axis.scale": "ordinal"})
+    make("วันนอนเฉลี่ยแยกตามโรค (IPD)", "table",
+         f"{discharged}\n"
+         "SELECT COALESCE(diagnosis, '(ไม่ระบุ)') AS `โรค`, COUNT(*) AS `จำนวนจำหน่าย`,\n"
+         "    ROUND(AVG(los), 1) AS `วันนอนเฉลี่ย`, MAX(los) AS `วันนอนสูงสุด`\n"
+         "FROM dc GROUP BY `โรค` ORDER BY `จำนวนจำหน่าย` DESC",
+         "Length of stay by discharge diagnosis.")
+
+    make("ผู้ป่วยในตามกลุ่มอายุ (IPD)", "bar",
+         f"{admitted}\n"
+         "SELECT age AS `กลุ่มอายุ`, COUNT(DISTINCT hn) AS `จำนวนผู้ป่วย` FROM adm GROUP BY age ORDER BY age",
+         "Unique patients admitted in the period, per age band.",
+         viz={"graph.dimensions": ["กลุ่มอายุ"], "graph.metrics": ["จำนวนผู้ป่วย"],
+              "graph.x_axis.scale": "ordinal"})
+    make("ผู้ป่วยในตามเพศ (IPD)", "pie",
+         f"{admitted},\n"
+         "sexes AS (SELECT hn, MAX(sex) AS sex FROM gold.discharged_patient_list GROUP BY hn)\n"
+         "SELECT CASE x.sex WHEN 'M' THEN 'ชาย' WHEN 'F' THEN 'หญิง' ELSE 'ไม่ทราบ' END AS `เพศ`,\n"
+         "    COUNT(DISTINCT a.hn) AS `จำนวนผู้ป่วย`\n"
+         "FROM adm a LEFT JOIN sexes x ON x.hn = a.hn GROUP BY `เพศ`",
+         "Unique patients by sex, taken from the discharge list.")
+    make("ผู้ป่วยในตามสิทธิการรักษา (IPD)", "row",
+         f"{admitted}\n"
+         "SELECT payor AS `สิทธิการรักษา`, COUNT(*) AS `จำนวนครั้ง` FROM adm\n"
+         "GROUP BY payor ORDER BY `จำนวนครั้ง` DESC",
+         "Admissions by payor.",
+         viz={"graph.dimensions": ["สิทธิการรักษา"], "graph.metrics": ["จำนวนครั้ง"]})
+    make("ผู้ป่วยในตามสัญชาติ (IPD)", "pie",
+         f"{admitted}\n"
+         "SELECT nationality AS `สัญชาติ`, COUNT(DISTINCT hn) AS `จำนวนผู้ป่วย` FROM adm GROUP BY nationality",
+         "Unique patients by nationality.")
+    make("10 อันดับโรคผู้ป่วยใน (IPD)", "table",
+         f"{admitted}\n"
+         "SELECT icd10 AS `ICD-10`, COALESCE(problem, '(ไม่ระบุ)') AS `โรค`,\n"
+         "    COUNT(DISTINCT hn) AS `จำนวนผู้ป่วย`, COUNT(*) AS `จำนวนครั้ง`\n"
+         "FROM adm WHERE icd10 IS NOT NULL GROUP BY icd10, problem ORDER BY `จำนวนครั้ง` DESC LIMIT 10",
+         "Ten most frequent admission diagnoses.")
+
+    make("สถานะการจำหน่าย (IPD)", "pie",
+         f"{discharged}\nSELECT medical_dc AS `สถานะ`, COUNT(*) AS `จำนวน` FROM dc GROUP BY medical_dc",
+         "Discharge outcome of patients discharged in the period.")
+    make("สถานะการจำหน่ายรายเดือน (IPD)", "bar",
+         f"WITH {days(dated=False)}\n"
+         "SELECT DATE_FORMAT(x.discharged_date, '%Y-%m') AS `เดือน`, x.medical_dc AS `สถานะ`, COUNT(*) AS `จำนวน`\n"
+         "FROM gold.discharged_patient_list x JOIN days d ON x.discharged_date = d.d\n"
+         "GROUP BY `เดือน`, `สถานะ` ORDER BY `เดือน`, `สถานะ`",
+         "Discharge outcome per month. Follows ปีงบประมาณ only.",
+         viz={"graph.dimensions": ["เดือน", "สถานะ"], "graph.metrics": ["จำนวน"],
+              "graph.x_axis.scale": "ordinal", "stackable.stack_type": "stacked"}, filters="fy")
+    make("แนวโน้มกลับมานอนซ้ำรายเดือน (IPD)", "line",
+         f"WITH {days(dated=False)},\n"
+         "months AS (SELECT DISTINCT DATE_FORMAT(d, '%Y-%m') AS m FROM days)\n"
+         "SELECT m AS `เดือน`,\n"
+         "    (SELECT COUNT(*) FROM gold.readmit_24hr r WHERE DATE_FORMAT(r.last_discharge_date, '%Y-%m') = m) AS `ใน 24 ชม.`,\n"
+         "    (SELECT COUNT(*) FROM gold.readmit_28day r WHERE DATE_FORMAT(r.last_discharge_date, '%Y-%m') = m) AS `ใน 28 วัน`\n"
+         "FROM months ORDER BY m",
+         "Readmissions per month of the previous discharge. Follows ปีงบประมาณ only.",
+         viz={"graph.dimensions": ["เดือน"], "graph.metrics": ["ใน 24 ชม.", "ใน 28 วัน"],
+              "graph.x_axis.scale": "ordinal"}, filters="fy")
+
+    table = "gold.revenue_by_payor_ipd"
+    latest = f"(SELECT MAX(report_month) FROM {table})"
+    make("รายได้รวมเดือนล่าสุด (IPD)", "scalar",
+         f"SELECT SUM(total_revenue) AS total_revenue FROM {table} WHERE report_month = {latest}",
+         "IPD revenue across every payor in the latest revenue month.", filters=None)
+    make("จำนวนผู้ป่วยรวมเดือนล่าสุด (IPD)", "scalar",
+         f"SELECT SUM(patient_count) AS total_patients FROM {table} WHERE report_month = {latest}",
+         "Patient count in the latest IPD revenue month.", filters=None)
+    make("แนวโน้มรายได้รายเดือน IPD (12 เดือน)", "line",
+         f"SELECT report_month, SUM(total_revenue) AS total_revenue FROM {table}\n"
+         f"WHERE report_month > DATE_SUB({latest}, INTERVAL 12 MONTH)\n"
+         "GROUP BY report_month ORDER BY report_month",
+         "IPD revenue per month.",
+         viz={"graph.dimensions": ["report_month"], "graph.metrics": ["total_revenue"]}, filters=None)
+    make("รายได้ IPD แยกตามสิทธิการรักษา รายเดือน", "bar",
+         f"SELECT report_month, payor_name, SUM(total_revenue) AS total_revenue FROM {table}\n"
+         "GROUP BY report_month, payor_name ORDER BY report_month, payor_name",
+         "IPD revenue per month, stacked by payor.",
+         viz={"graph.dimensions": ["report_month", "payor_name"], "graph.metrics": ["total_revenue"],
+              "stackable.stack_type": "stacked"}, filters=None)
+    make("อันดับสิทธิการรักษาตามรายได้ IPD (เดือนนี้เทียบเดือนก่อน)", "table",
+         "WITH cur AS (\n"
+         f"    SELECT payor_name, SUM(total_revenue) AS revenue FROM {table}\n"
+         f"    WHERE report_month = {latest} GROUP BY payor_name\n"
+         "),\n"
+         "prev AS (\n"
+         f"    SELECT payor_name, SUM(total_revenue) AS revenue FROM {table}\n"
+         f"    WHERE report_month = DATE_SUB({latest}, INTERVAL 1 MONTH) GROUP BY payor_name\n"
+         "),\n"
+         "ranked AS (\n"
+         "    SELECT c.payor_name, c.revenue AS cur_revenue,\n"
+         "        RANK() OVER (ORDER BY c.revenue DESC) AS cur_rank,\n"
+         "        RANK() OVER (ORDER BY COALESCE(p.revenue, 0) DESC) AS prev_rank\n"
+         "    FROM cur c LEFT JOIN prev p ON p.payor_name = c.payor_name\n"
+         ")\n"
+         "SELECT payor_name AS `สิทธิการรักษา`, cur_revenue AS `รายได้เดือนนี้`, cur_rank AS `อันดับ`,\n"
+         "    CASE WHEN cur_rank < prev_rank THEN CONCAT('▲ +', prev_rank - cur_rank)\n"
+         "         WHEN cur_rank > prev_rank THEN CONCAT('▼ -', cur_rank - prev_rank)\n"
+         "         ELSE '—' END AS `การเปลี่ยนแปลงอันดับ`\n"
+         "FROM ranked ORDER BY cur_rank",
+         "Payors ranked by IPD revenue in the latest month, against the month before.", filters=None)
+
+
 def wire_disease_surveillance_filters(session: str, dashboard_id: int, card_ids_by_name: dict[str, int]) -> None:
     """Adds ปีงบประมาณ AND รหัส 506 as dashboard parameters on
     "เฝ้าระวังโรคติดต่อ", both mapped to the one card with matching tags
@@ -1889,7 +2167,10 @@ def wire_disease_surveillance_filters(session: str, dashboard_id: int, card_ids_
     log(f"wired disease-surveillance ปีงบประมาณ + รหัส 506 filters on dashboard {dashboard_id}")
 
 
-def wire_opd_filters(session: str, dashboard_id: int, card_ids_by_name: dict[str, int]) -> None:
+def wire_opd_filters(
+    session: str, dashboard_id: int, card_ids_by_name: dict[str, int],
+    fy_default: str | None = None, dr_default: str | None = "today",
+) -> None:
     """Adds the two shared ปีงบประมาณ/กรองระหว่างวัน dashboard parameters
     and maps them to every card (across every tab) that has a matching
     'fiscal_year'/'date_range' tag. Unlike wire_shared_month_filter()
@@ -1955,10 +2236,11 @@ def wire_opd_filters(session: str, dashboard_id: int, card_ids_by_name: dict[str
                     "type": "string/=", "sectionId": "string",
                     "values_source_type": "static-list",
                     "values_source_config": {"values": OPD_FISCAL_YEARS},
+                    "default": fy_default,
                 },
                 {
                     "id": dr_param_id, "name": dr_name, "slug": urllib.parse.quote(dr_name.strip().lower()),
-                    "type": "date/all-options", "sectionId": "date", "default": "today",
+                    "type": "date/all-options", "sectionId": "date", "default": dr_default,
                 },
             ],
         },
@@ -2071,6 +2353,7 @@ def main() -> None:
     build_disease_surveillance_questions(session, db_id, card_ids_by_name)
     build_revenue_questions(session, db_id, card_ids_by_name)
     build_visitor_profile_questions(session, db_id, card_ids_by_name)
+    build_ipd_questions(session, db_id, card_ids_by_name)
 
     def _filter_present(item_list: list) -> list:
         return [
@@ -2101,6 +2384,9 @@ def main() -> None:
             wire_monthly_report_filters(session, dashboard_id)
         elif dashboard_name == "Dashboard OPD":
             wire_opd_filters(session, dashboard_id, card_ids_by_name)
+        elif dashboard_name == "IPD Dashboard":
+            # Opens on the current fiscal year: one day of inpatient data is too thin.
+            wire_opd_filters(session, dashboard_id, card_ids_by_name, fy_default="2570", dr_default=None)
         elif dashboard_name == "เฝ้าระวังโรคติดต่อ":
             wire_disease_surveillance_filters(session, dashboard_id, card_ids_by_name)
         if dashboard_name == HOMEPAGE_DASHBOARD_NAME:

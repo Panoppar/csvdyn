@@ -1,0 +1,21 @@
+-- Static date dimension, not patient data (same exemption as
+-- gold.hours_of_day). Inpatient census and bed occupancy count patient-days,
+-- so they need one row per day, including days with no admission, and a
+-- real column that Metabase's date filter can bind to.
+CREATE TABLE IF NOT EXISTS gold.calendar (
+    `date` DATE PRIMARY KEY,
+    `fiscal_year` SMALLINT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+TRUNCATE TABLE gold.calendar;
+
+INSERT INTO gold.calendar (`date`, `fiscal_year`)
+SELECT d, YEAR(d) + 543 + IF(MONTH(d) >= 10, 1, 0)
+FROM (
+    SELECT DATE '2025-01-01' + INTERVAL (a.n + 10 * b.n + 100 * c.n + 1000 * e.n) DAY AS d
+    FROM (SELECT 0 n UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9) a
+    CROSS JOIN (SELECT 0 n UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9) b
+    CROSS JOIN (SELECT 0 n UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9) c
+    CROSS JOIN (SELECT 0 n UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4) e
+) days
+WHERE d <= DATE '2035-12-31';
