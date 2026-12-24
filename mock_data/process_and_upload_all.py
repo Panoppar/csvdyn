@@ -20,7 +20,14 @@ sys.path.insert(0, str(ROOT))
 from csvdyn.config import load_ruleset  # noqa: E402
 from csvdyn.controller import process_file  # noqa: E402
 
-FILES = sorted(p.name for p in (ROOT / "mock_data").glob("*.csv"))
+# revenuebypayor{opd,ipd}_*.csv need a "month" form field upload-web now
+# requires for them (see rules.yaml's requires_report_month) -- this
+# script doesn't send one, so they'd just be correctly rejected; use
+# process_and_upload_revenue.py for those instead.
+FILES = sorted(
+    p.name for p in (ROOT / "mock_data").glob("*.csv")
+    if not p.name.startswith("revenuebypayor")
+)
 
 TOKEN = "devsecrettoken"
 UPLOAD_URL = "http://localhost:8080/upload"
@@ -50,6 +57,16 @@ with tempfile.TemporaryDirectory() as tmp:
                 ],
             )
         ok = "result ok" in resp.text
-        print(f"  uploaded: {'OK' if ok else 'CHECK RESPONSE: ' + resp.text[:200]}")
+        if ok:
+            print("  uploaded: OK")
+        else:
+            # The response can carry Thai text (upload-web's rejection
+            # messages); some Windows consoles can't encode that in
+            # their active codepage and raise on a plain print, which
+            # used to silently abort the rest of this loop.
+            safe = resp.text[:200].encode(sys.stdout.encoding or "utf-8", errors="replace").decode(
+                sys.stdout.encoding or "utf-8", errors="replace"
+            )
+            print(f"  uploaded: CHECK RESPONSE: {safe}")
 
 print("done")
