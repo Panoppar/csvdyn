@@ -544,7 +544,7 @@ DASHBOARDS = {
             ("ผู้ป่วยนัดหมายทั้งหมด", 0, 8, 4, 2),
             ("อัตราการขาดนัด %", 0, 12, 4, 2),
             ("การส่งต่อผู้ป่วยรวม (ครั้ง)", 0, 16, 4, 2),
-            ("เวลารอคอยมัธยฐาน (นาที)", 0, 20, 4, 2),
+            ("เวลารอคอย ME (นาที)", 0, 20, 4, 2),
             ("สัดส่วนผู้ป่วยนอกตามสิทธิการรักษา", 2, 0, 24, 7),
             ("แนวโน้มผู้ป่วยนอกรายวัน", 9, 0, 24, 8),
             # Briefly held "ICD-10 Rank - OPD (by Month)" (the same card
@@ -555,7 +555,7 @@ DASHBOARDS = {
         ],
         # The old standalone "เวลารอคอย" dashboard's content, moved
         # here verbatim with its exact captured layout --
-        # "เวลารอคอยมัธยฐาน (นาที)" is the same card id also shown on
+        # "เวลารอคอย ME (นาที)" is the same card id also shown on
         # "ภาพรวม" above, not a copy. The daily chart went through a
         # full cycle: fixed window -> both filters -> fixed window
         # again (see its QUESTIONS entry above) -- a single-day filter
@@ -565,16 +565,22 @@ DASHBOARDS = {
         # trend card on this whole dashboard ended up either fixed-
         # window or fiscal-year-only; only scalars and categorical
         # breakdowns (pies/bars) still use both shared filters.
+        # Every scalar on this tab was renamed in the GUI from its
+        # original English "KPI: Median ..." / "เวลารอคอยมัธยฐาน" /
+        # "12-Month Waiting Time Summary" label to a short Thai
+        # "... ME (นาที)" form -- captured here at the single source
+        # of truth (the make() calls above) so a rebuild doesn't
+        # silently revert the rename.
         "เวลารอคอย": [
-            ("เวลารอคอยมัธยฐาน (นาที)", 0, 0, 24, 2),
-            ("KPI: Median Screening Wait (min)", 2, 0, 4, 3),
-            ("KPI: Median History-Taking Wait (min)", 2, 4, 4, 3),
-            ("KPI: Median Wait for Doctor (min)", 2, 8, 4, 3),
-            ("KPI: Median Consultation Duration (min)", 2, 12, 4, 3),
-            ("KPI: Median Wait for Billing (min)", 2, 16, 4, 3),
-            ("KPI: Median Wait for Medicine (min)", 2, 20, 4, 3),
+            ("เวลารอคอย ME (นาที)", 0, 0, 24, 2),
+            ("รอคัดกรอง ME (นาที)", 2, 0, 4, 3),
+            ("รอซักประวัติ ME (นาที)", 2, 4, 4, 3),
+            ("รอพบแพทย์ ME (นาที)", 2, 8, 4, 3),
+            ("ระยะเวลาตรวจรักษา ME (นาที)", 2, 12, 4, 3),
+            ("รอชำระเงิน ME (นาที)", 2, 16, 4, 3),
+            ("รอยา ME (นาที)", 2, 20, 4, 3),
             ("กราฟแสดงระยะเวลารอคอยรายวัน (นาที) แยกแต่ละขั้นตอน", 5, 0, 24, 8),
-            ("12-Month Waiting Time Summary", 13, 0, 24, 10),
+            ("สรุปเวลารอย้อนหลัง 12 เดือน (นาที)", 13, 0, 24, 10),
         ],
         # New tab -- OPD patient-flow cards (appointment funnel, hourly
         # arrival pattern, referral destinations, monthly visit trend).
@@ -1017,7 +1023,7 @@ def build_opd_filterable_questions(session: str, db_id: int, card_ids_by_name: d
          {"fiscal_year": _fy_tag(), "date_range": _dr_tag("date_range", ap_date)},
          "Share of scheduled appointments where the patient did not show up, in the selected period.")
 
-    make("เวลารอคอยมัธยฐาน (นาที)", "scalar",
+    make("เวลารอคอย ME (นาที)", "scalar",
          _median_scalar_sql(
              "total_wait_min", "gold.patient_waiting_time_statistics_op",
              _fy_clause("visit_date") + "\n    [[AND {{date_range}}]]",
@@ -1033,12 +1039,12 @@ def build_opd_filterable_questions(session: str, db_id: int, card_ids_by_name: d
          "OPD visit share by payor scheme, in the selected fiscal year / date range.")
 
     stage_cols = {
-        "KPI: Median Screening Wait (min)": ("screening_wait_min", "Median (not average) wait from registration to arrival/triage, in the selected period."),
-        "KPI: Median History-Taking Wait (min)": ("history_taking_wait_min", "Median (not average) wait from arrival to being sent to the doctor's queue, in the selected period."),
-        "KPI: Median Wait for Doctor (min)": ("doctor_wait_min", "Median (not average) wait from being queued to consultation start, in the selected period."),
-        "KPI: Median Consultation Duration (min)": ("consultation_min", "Median (not average) consultation duration, in the selected period."),
-        "KPI: Median Wait for Billing (min)": ("billing_wait_min", "Median (not average) wait between medical and financial discharge, in the selected period."),
-        "KPI: Median Wait for Medicine (min)": ("pharmacy_wait_min", "Median (not average) wait at the pharmacy after financial discharge, in the selected period."),
+        "รอคัดกรอง ME (นาที)": ("screening_wait_min", "Median (not average) wait from registration to arrival/triage, in the selected period."),
+        "รอซักประวัติ ME (นาที)": ("history_taking_wait_min", "Median (not average) wait from arrival to being sent to the doctor's queue, in the selected period."),
+        "รอพบแพทย์ ME (นาที)": ("doctor_wait_min", "Median (not average) wait from being queued to consultation start, in the selected period."),
+        "ระยะเวลาตรวจรักษา ME (นาที)": ("consultation_min", "Median (not average) consultation duration, in the selected period."),
+        "รอชำระเงิน ME (นาที)": ("billing_wait_min", "Median (not average) wait between medical and financial discharge, in the selected period."),
+        "รอยา ME (นาที)": ("pharmacy_wait_min", "Median (not average) wait at the pharmacy after financial discharge, in the selected period."),
     }
     for name, (col, description) in stage_cols.items():
         make(name, "scalar",
@@ -1053,7 +1059,7 @@ def build_opd_filterable_questions(session: str, db_id: int, card_ids_by_name: d
     # entirely each time this flipped (not just left unwired). Same
     # reasoning as every other monthly trend card on this dashboard:
     # a single-day date_range value degenerates a month-over-month view.
-    make("12-Month Waiting Time Summary", "table",
+    make("สรุปเวลารอย้อนหลัง 12 เดือน (นาที)", "table",
          _median_grouped_sql(
              "DATE_FORMAT(visit_date, '%Y-%m')", "month",
              [
