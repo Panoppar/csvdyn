@@ -2,6 +2,8 @@ name: csvdyn-platform
 
 services:
   mysql:
+    # Memory caps sized for a 2 vCPU / 4 GB server.
+    mem_limit: 1400m
     image: mysql:8.4
     restart: unless-stopped
     environment:
@@ -18,6 +20,7 @@ services:
       retries: 20
 
   seaweedfs:
+    mem_limit: 384m
     build: ./seaweedfs
     restart: unless-stopped
     environment:
@@ -36,6 +39,7 @@ services:
       - "9333:9333"   # master UI
 
   upload-web:
+    mem_limit: 256m
     build: ./upload-web
     restart: unless-stopped
     depends_on:
@@ -53,6 +57,7 @@ services:
       - "8080:8080"
 
   pipeline:
+    mem_limit: 768m
     build: ./pipeline
     restart: unless-stopped
     depends_on:
@@ -75,6 +80,7 @@ services:
       - ../config:/app/config:ro
 
   metabase:
+    mem_limit: 1600m
     image: metabase/metabase:v0.52.17
     restart: unless-stopped
     depends_on:
@@ -82,6 +88,8 @@ services:
         condition: service_healthy
     environment:
       MB_DB_FILE: /metabase-data/metabase.db
+      # Left alone, Java sizes its heap from the host's RAM.
+      JAVA_OPTS: -Xmx1g
     volumes:
       - metabase_data:/metabase-data
     ports:
