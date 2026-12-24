@@ -28,6 +28,15 @@
 # field is a separate case (see action: split_age_sex on that rule
 # below): it is split into its own "age" (bucketed) and "sex" columns
 # rather than kept as one combined string.
+#
+# requires_report_month: true -- this rule's source file is a monthly
+# snapshot export with NO date column of its own (revenuebypayoropd/ipd
+# are the only examples so far). upload-web requires an explicit month
+# (picked by whoever uploads it, not parsed from a filename) and writes
+# it into the manifest as "report_month" before the pair is stored; the
+# pipeline then carries it through as bronze's _report_month metadata
+# column into silver/gold. Omit this key (or leave it false) for any
+# rule whose rows already carry their own date/timestamp column.
 policy:
   max_reject_ratio: 0.05
   salt_label: v1
@@ -645,6 +654,51 @@ rules:
         action: keep
       - source: "Wait For Pharmacy"
         target: wait_for_pharmacy
+        action: keep
+
+  - name: revenuebypayoropd
+    description: "รายได้แยกตามสิทธิการรักษา ผู้ป่วยนอก (revenuebypayoropd.csv)"
+    # Pre-aggregated by the hospital's own system -- payor-level totals
+    # only, no patient identifiers at all -- nothing to hash or drop.
+    must_hash: []
+    requires_report_month: true
+    # Same header as revenuebypayoripd below -- disambiguated by filename.
+    filename_hint: "payoropd"
+    match:
+      header: ["ลำดับที่", "ชื่อสิทธิ์การรักษา (PAYORS)", "จำนวนคนไข้ทั้งหมด", "รายได้ทั้งหมด"]
+    columns:
+      - source: "ลำดับที่"
+        target: seq_no
+        action: keep
+      - source: "ชื่อสิทธิ์การรักษา (PAYORS)"
+        target: payor_name
+        action: keep
+      - source: "จำนวนคนไข้ทั้งหมด"
+        target: patient_count
+        action: keep
+      - source: "รายได้ทั้งหมด"
+        target: total_revenue
+        action: keep
+
+  - name: revenuebypayoripd
+    description: "รายได้แยกตามสิทธิการรักษา ผู้ป่วยใน (revenuebypayoripd.csv)"
+    must_hash: []
+    requires_report_month: true
+    filename_hint: "payoripd"
+    match:
+      header: ["ลำดับที่", "ชื่อสิทธิ์การรักษา (PAYORS)", "จำนวนคนไข้ทั้งหมด", "รายได้ทั้งหมด"]
+    columns:
+      - source: "ลำดับที่"
+        target: seq_no
+        action: keep
+      - source: "ชื่อสิทธิ์การรักษา (PAYORS)"
+        target: payor_name
+        action: keep
+      - source: "จำนวนคนไข้ทั้งหมด"
+        target: patient_count
+        action: keep
+      - source: "รายได้ทั้งหมด"
+        target: total_revenue
         action: keep
 
 argon2:

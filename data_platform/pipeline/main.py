@@ -130,13 +130,18 @@ def ingest_one(s3, ruleset, manifest_key: str) -> None:
         meta_cols = (
             "_object_key, _source_filename, _source_sha256, _output_sha256, _config_version, "
             "_hash_scheme_version, _program_version, _rows_in, _rows_out, _rows_rejected, "
-            "_manifest_timestamp, _row_num"
+            "_manifest_timestamp, _row_num, _report_month"
         )
         placeholders = ", ".join(["%s"] * len(expected))
-        meta_placeholders = ", ".join(["%s"] * 12)
+        meta_placeholders = ", ".join(["%s"] * 13)
         insert_sql = (
             f"INSERT IGNORE INTO {table} ({col_list}, {meta_cols}) VALUES ({placeholders}, {meta_placeholders})"
         )
+
+        # "2026-11" (as picked in the upload-web month field) -> "2026-11-01";
+        # absent for every rule that doesn't set requires_report_month.
+        report_month_raw = manifest.get("report_month")
+        report_month = f"{report_month_raw}-01" if report_month_raw else None
 
         values = []
         for i, row in enumerate(rows, start=1):
@@ -154,6 +159,7 @@ def ingest_one(s3, ruleset, manifest_key: str) -> None:
                 manifest.get("rows_rejected", 0),
                 manifest.get("timestamp", ""),
                 i,
+                report_month,
             ]
             values.append(row_values + meta_values)
 

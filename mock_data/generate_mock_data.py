@@ -807,6 +807,74 @@ def write_drugdispense():
                ["ชื่อยา", "รหัสยา", "จำนวน", "หน่วย", "มูลค่า", "ต้นทุน", "service point", "payor plan", "agreement plan"], rows)
 
 
+REVENUE_HEADER = ["ลำดับที่", "ชื่อสิทธิ์การรักษา (PAYORS)", "จำนวนคนไข้ทั้งหมด", "รายได้ทั้งหมด"]
+
+
+def _report_months(n: int) -> list[date]:
+    """Last n calendar months ending at END_DATE's month, each as that
+    month's first day -- these files have no date column of their own
+    (see rules.yaml's requires_report_month), one per real export."""
+    months = []
+    y, m = END_DATE.year, END_DATE.month
+    for _ in range(n):
+        months.append(date(y, m, 1))
+        m -= 1
+        if m == 0:
+            m = 12
+            y -= 1
+    return list(reversed(months))
+
+
+def write_revenue_by_payor():
+    """revenuebypayoropd.csv / revenuebypayoripd.csv: a monthly export of
+    patient count + revenue per payor. Real exports arrive one month at a
+    time, named e.g. revenuebypayoropd_2026-11.csv -- the month itself is
+    NOT read from this filename (see upload-web's month field); it's only
+    there so process_and_upload_revenue.py can tell each mock file apart
+    and pick the right month to type into that field.
+
+    Scaled against each month's actual OPD visit / IPD admission counts
+    (not independent random noise) so a dip in real visits shows up as a
+    dip in revenue too, with OPD revenue-per-patient much lower than IPD's.
+    """
+    opd_counts = Counter(date(v.visit_date.year, v.visit_date.month, 1) for v in opd_visits)
+    ipd_counts = Counter(date(a.admit_date.year, a.admit_date.month, 1) for a in admissions)
+
+    for month in _report_months(12):
+        for kind, counts, revenue_per_patient in (
+            ("opd", opd_counts, (800, 2200)),
+            ("ipd", ipd_counts, (15000, 42000)),
+        ):
+            total_patients = counts.get(month, 0)
+            if total_patients == 0:
+                continue
+            # Split the month's real visit/admission count across payors
+            # by the same weights used elsewhere, with a little noise so
+            # it isn't a mechanically exact split.
+            shares = [max(0.0, w + random.uniform(-0.01, 0.01)) for w in PAYOR_W]
+            share_sum = sum(shares)
+            rows = []
+            remaining = total_patients
+            for i, (payor, share) in enumerate(zip(PAYORS, shares), start=1):
+                if i == len(PAYORS):
+                    patient_count = remaining
+                else:
+                    patient_count = round(total_patients * share / share_sum)
+                    patient_count = min(patient_count, remaining)
+                remaining -= patient_count
+                if patient_count <= 0:
+                    continue
+                avg_revenue = random.uniform(*revenue_per_patient)
+                total_revenue = round(patient_count * avg_revenue, 2)
+                rows.append({
+                    "ลำดับที่": len(rows) + 1,
+                    "ชื่อสิทธิ์การรักษา (PAYORS)": payor,
+                    "จำนวนคนไข้ทั้งหมด": patient_count,
+                    "รายได้ทั้งหมด": total_revenue,
+                })
+            write_csv(f"revenuebypayor{kind}_{month.isoformat()[:7]}.csv", REVENUE_HEADER, rows)
+
+
 # ---------------------------------------------------------------------------
 # Run everything
 # ---------------------------------------------------------------------------
@@ -831,5 +899,6 @@ write_readmit_28day()
 write_topdiagnosisreport()
 write_top10_diagnosis_ipd()
 write_drugdispense()
+write_revenue_by_payor()
 
 print("\nDone.")

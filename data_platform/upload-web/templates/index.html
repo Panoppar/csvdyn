@@ -8,7 +8,7 @@
         h1 { font-size: 22px; }
         .box { background: #f4f7fb; border: 1px solid #d7e0ec; border-radius: 8px; padding: 20px; margin-top: 16px; }
         label { display: block; margin: 12px 0 4px; font-weight: bold; }
-        input[type=password], input[type=file] { width: 100%; padding: 8px; box-sizing: border-box; }
+        input[type=password], input[type=file], input[type=month] { width: 100%; padding: 8px; box-sizing: border-box; }
         button { margin-top: 16px; padding: 10px 20px; font-size: 15px; cursor: pointer; }
         .result { padding: 10px; border-radius: 6px; margin-top: 10px; }
         .ok { background: #e3f6e8; border: 1px solid #a9dcb5; }
@@ -32,6 +32,9 @@
             <label for="files">ไฟล์ .processed.csv และ .manifest.json</label>
             <input type="file" id="files" name="files" multiple required
                    accept=".csv,.json">
+
+            <label for="month">เดือนของรายงาน (เฉพาะไฟล์ที่ไม่มีวันที่ในตัวเอง เช่น รายได้แยกตามสิทธิ)</label>
+            <input type="month" id="month" name="month">
 
             <button type="submit">อัปโหลด</button>
         </form>

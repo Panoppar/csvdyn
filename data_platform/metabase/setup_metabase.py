@@ -74,7 +74,7 @@ ADMIN_EMAIL = os.environ.get("METABASE_ADMIN_EMAIL", "admin@csvdyn.local")
 ADMIN_PASSWORD = os.environ.get("METABASE_ADMIN_PASSWORD", "CsvdynAdmin!2026")
 STAFF_EMAIL = os.environ.get("METABASE_STAFF_EMAIL", "staff@csvdyn.local")
 GOLD_DB_NAME = "gold"
-EXPECTED_GOLD_TABLES = 22  # +dim_icd10, added after this constant was last set
+EXPECTED_GOLD_TABLES = 24  # +revenue_by_payor_opd, +revenue_by_payor_ipd
 HOMEPAGE_DASHBOARD_NAME = "Dashboard OPD"
 
 
@@ -557,13 +557,20 @@ DASHBOARDS = {
             ("อัตราการขาดนัด %", 0, 12, 4, 2),
             ("การส่งต่อผู้ป่วยรวม (ครั้ง)", 0, 16, 4, 2),
             ("เวลารอคอย ME (นาที)", 0, 20, 4, 2),
-            ("สัดส่วนผู้ป่วยนอกตามสิทธิการรักษา", 2, 0, 24, 7),
-            ("แนวโน้มผู้ป่วยนอกรายวัน", 9, 0, 24, 8),
+            # Reused card id from the new "รายได้" tab below (same
+            # pattern as "รายงานรายเดือน" reusing 2 cards from this
+            # dashboard, see its own comment) -- one glance at revenue
+            # without needing to switch tabs. Own row (7th KPI doesn't
+            # fit the original 6-wide row at width 24/4=6), so every
+            # card below is shifted down 2 rows from its original spot.
+            ("รายได้รวมเดือนล่าสุด (OPD)", 2, 0, 4, 2),
+            ("สัดส่วนผู้ป่วยนอกตามสิทธิการรักษา", 4, 0, 24, 7),
+            ("แนวโน้มผู้ป่วยนอกรายวัน", 11, 0, 24, 8),
             # Briefly held "ICD-10 Rank - OPD (by Month)" (the same card
             # also shown on "รายงานรายเดือน", left unwired here) -- the
             # person replaced it in the GUI with this dedicated card,
             # which does respond to both shared filters.
-            ("10 อันดับโรคผู้ป่วยนอก", 17, 0, 24, 9),
+            ("10 อันดับโรคผู้ป่วยนอก", 19, 0, 24, 9),
         ],
         # The old standalone "เวลารอคอย" dashboard's content, moved
         # here verbatim with its exact captured layout --
@@ -615,6 +622,17 @@ DASHBOARDS = {
             ("สัดส่วนประเภทการส่งต่อ", 16, 0, 12, 8),
             ("สาเหตุการส่งต่อผู้ป่วย", 16, 12, 12, 8),
             ("แนวโน้มอัตราการส่งต่อฉุกเฉินรายเดือน", 24, 0, 24, 8),
+        ],
+        # New tab -- revenuebypayoropd.csv (monthly snapshot, see
+        # build_revenue_questions()). OPD-only by the same explicit
+        # requirement as the rest of this dashboard: gold.revenue_by_payor_ipd
+        # is built/ingested but deliberately has no card anywhere yet.
+        "รายได้": [
+            ("รายได้รวมเดือนล่าสุด (OPD)", 0, 0, 6, 4),
+            ("จำนวนผู้ป่วยรวมเดือนล่าสุด (OPD)", 0, 6, 6, 4),
+            ("แนวโน้มรายได้รายเดือน (12 เดือน)", 4, 0, 24, 8),
+            ("รายได้แยกตามสิทธิการรักษา รายเดือน", 12, 0, 24, 9),
+            ("อันดับสิทธิการรักษาตามรายได้ (เดือนนี้เทียบเดือนก่อน)", 21, 0, 24, 12),
         ],
     },
     # New dashboard: Thai 506 epidemiological surveillance report +
@@ -1595,6 +1613,93 @@ def build_disease_surveillance_questions(session: str, db_id: int, card_ids_by_n
         )
 
 
+def build_revenue_questions(session: str, db_id: int, card_ids_by_name: dict[str, int]) -> None:
+    """Creates every card for Dashboard OPD's "รายได้" tab (and the one
+    KPI reused on "ภาพรวม" -- see DASHBOARDS). gold.revenue_by_payor_opd
+    is a monthly snapshot (see pipeline/sql/gold/20_*), not a per-row
+    log, so every card here is self-contained over report_month -- no
+    fiscal_year/date_range wiring needed, same reasoning as the 506
+    ranking table and the 13 disease trend cards being left unfiltered.
+    gold.revenue_by_payor_ipd exists (same shape) but intentionally has
+    no card here -- OPD-only per explicit requirement.
+    """
+    latest_month_sql = "(SELECT MAX(report_month) FROM gold.revenue_by_payor_opd)"
+
+    card_ids_by_name["รายได้รวมเดือนล่าสุด (OPD)"] = create_question(
+        session, db_id, "รายได้รวมเดือนล่าสุด (OPD)", "scalar",
+        "SELECT SUM(total_revenue) AS total_revenue\n"
+        "FROM gold.revenue_by_payor_opd\n"
+        f"WHERE report_month = {latest_month_sql}",
+        "Total OPD revenue across every payor in the latest month present in gold.revenue_by_payor_opd.",
+    )
+    card_ids_by_name["จำนวนผู้ป่วยรวมเดือนล่าสุด (OPD)"] = create_question(
+        session, db_id, "จำนวนผู้ป่วยรวมเดือนล่าสุด (OPD)", "scalar",
+        "SELECT SUM(patient_count) AS total_patients\n"
+        "FROM gold.revenue_by_payor_opd\n"
+        f"WHERE report_month = {latest_month_sql}",
+        "Total OPD patient count across every payor in the latest month present in gold.revenue_by_payor_opd.",
+    )
+
+    VIZ_SETTINGS["แนวโน้มรายได้รายเดือน (12 เดือน)"] = {
+        "graph.dimensions": ["report_month"], "graph.metrics": ["total_revenue"],
+    }
+    card_ids_by_name["แนวโน้มรายได้รายเดือน (12 เดือน)"] = create_question(
+        session, db_id, "แนวโน้มรายได้รายเดือน (12 เดือน)", "line",
+        "SELECT report_month, SUM(total_revenue) AS total_revenue\n"
+        "FROM gold.revenue_by_payor_opd\n"
+        "GROUP BY report_month\n"
+        "ORDER BY report_month",
+        "Total OPD revenue per month, every month present in gold.revenue_by_payor_opd.",
+    )
+
+    VIZ_SETTINGS["รายได้แยกตามสิทธิการรักษา รายเดือน"] = {
+        "graph.dimensions": ["report_month", "payor_name"], "graph.metrics": ["total_revenue"],
+        "stackable.stack_type": "stacked",
+    }
+    card_ids_by_name["รายได้แยกตามสิทธิการรักษา รายเดือน"] = create_question(
+        session, db_id, "รายได้แยกตามสิทธิการรักษา รายเดือน", "bar",
+        "SELECT report_month, payor_name, SUM(total_revenue) AS total_revenue\n"
+        "FROM gold.revenue_by_payor_opd\n"
+        "GROUP BY report_month, payor_name\n"
+        "ORDER BY report_month, payor_name",
+        "OPD revenue per month, stacked by payor (สิทธิการรักษา).",
+    )
+
+    card_ids_by_name["อันดับสิทธิการรักษาตามรายได้ (เดือนนี้เทียบเดือนก่อน)"] = create_question(
+        session, db_id, "อันดับสิทธิการรักษาตามรายได้ (เดือนนี้เทียบเดือนก่อน)", "table",
+        "WITH bounds AS (\n"
+        f"    SELECT {latest_month_sql} AS cur_month\n"
+        "),\n"
+        "cur AS (\n"
+        "    SELECT r.payor_name, SUM(r.total_revenue) AS revenue\n"
+        "    FROM gold.revenue_by_payor_opd r, bounds b\n"
+        "    WHERE r.report_month = b.cur_month\n"
+        "    GROUP BY r.payor_name\n"
+        "),\n"
+        "prev AS (\n"
+        "    SELECT r.payor_name, SUM(r.total_revenue) AS revenue\n"
+        "    FROM gold.revenue_by_payor_opd r, bounds b\n"
+        "    WHERE r.report_month = DATE_SUB(b.cur_month, INTERVAL 1 MONTH)\n"
+        "    GROUP BY r.payor_name\n"
+        "),\n"
+        "ranked AS (\n"
+        "    SELECT c.payor_name, c.revenue AS cur_revenue,\n"
+        "        RANK() OVER (ORDER BY c.revenue DESC) AS cur_rank,\n"
+        "        RANK() OVER (ORDER BY COALESCE(p.revenue, 0) DESC) AS prev_rank\n"
+        "    FROM cur c\n"
+        "    LEFT JOIN prev p ON p.payor_name = c.payor_name\n"
+        ")\n"
+        "SELECT payor_name AS `สิทธิการรักษา`, cur_revenue AS `รายได้เดือนนี้`, cur_rank AS `อันดับ`,\n"
+        "    CASE WHEN cur_rank < prev_rank THEN CONCAT('▲ +', prev_rank - cur_rank)\n"
+        "         WHEN cur_rank > prev_rank THEN CONCAT('▼ -', cur_rank - prev_rank)\n"
+        "         ELSE '—' END AS `การเปลี่ยนแปลงอันดับ`\n"
+        "FROM ranked\n"
+        "ORDER BY cur_rank",
+        "Ranks every payor (สิทธิการรักษา) by OPD revenue in the latest month, against the month before. "
+        "Rank change (▲/▼/—) compares the two -- same pattern as the 506 ranking table.",
+    )
+
+
 def wire_disease_surveillance_filters(session: str, dashboard_id: int, card_ids_by_name: dict[str, int]) -> None:
     """Adds ปีงบประมาณ AND รหัส 506 as dashboard parameters on
     "เฝ้าระวังโรคติดต่อ", both mapped to the one card with matching tags
@@ -1844,6 +1949,7 @@ def main() -> None:
     build_opd_filterable_questions(session, db_id, card_ids_by_name)
     build_monthly_report_questions(session, db_id, card_ids_by_name)
     build_disease_surveillance_questions(session, db_id, card_ids_by_name)
+    build_revenue_questions(session, db_id, card_ids_by_name)
 
     def _filter_present(item_list: list) -> list:
         return [

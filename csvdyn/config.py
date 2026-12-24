@@ -48,6 +48,15 @@ class Rule:
     header: list[str]
     columns: list[ColumnRule]
     must_hash: list[str]  # target column names this rule must emit as hashed
+    # Set together, only for a rule whose header is identical to another
+    # rule's (currently just revenuebypayoropd/ipd): filename_hint is the
+    # substring (case-insensitive) that disambiguates this rule from the
+    # other(s) sharing its header, since header alone can't tell them
+    # apart. requires_report_month flags a rule whose source file has no
+    # date column of its own -- the month must come from elsewhere (see
+    # rules.yaml's comment on this key).
+    filename_hint: str | None = None
+    requires_report_month: bool = False
 
     def output_columns(self) -> list[str]:
         cols: list[str] = []
@@ -74,11 +83,24 @@ class RuleSet:
     argon2: Argon2Params
     config_version: str  # sha256 of the raw file, used in manifests
 
-    def match(self, header: list[str]) -> Rule | None:
+    def match(self, header: list[str], filename: str | None = None) -> Rule | None:
         incoming = frozenset(_normalize_header(h) for h in header)
-        for rule in self.rules:
-            if incoming == rule.normalized_header_set():
-                return rule
+        candidates = [r for r in self.rules if incoming == r.normalized_header_set()]
+        if not candidates:
+            return None
+        if len(candidates) == 1:
+            return candidates[0]
+        # More than one rule shares this exact header (e.g.
+        # revenuebypayoropd / revenuebypayoripd both export the same
+        # four columns) -- header alone can't tell them apart, so fall
+        # back to each candidate's filename_hint. Ambiguous or no
+        # filename given: refuse rather than silently guess, since
+        # picking the wrong one here would mislabel financial data.
+        if filename:
+            name = filename.lower()
+            narrowed = [r for r in candidates if r.filename_hint and r.filename_hint.lower() in name]
+            if len(narrowed) == 1:
+                return narrowed[0]
         return None
 
 
@@ -145,6 +167,8 @@ def load_ruleset(path: Path | None = None) -> RuleSet:
                 header=list(rule_raw["match"]["header"]),
                 columns=columns,
                 must_hash=list(rule_raw["must_hash"]),
+                filename_hint=rule_raw.get("filename_hint"),
+                requires_report_month=bool(rule_raw.get("requires_report_month", False)),
             )
         )
 

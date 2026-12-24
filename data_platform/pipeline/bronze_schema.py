@@ -31,7 +31,8 @@ METADATA_COLUMNS = """
     _rows_rejected INT NOT NULL,
     _manifest_timestamp VARCHAR(32) NOT NULL,
     _ingested_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    _row_num INT NOT NULL
+    _row_num INT NOT NULL,
+    _report_month DATE NULL
 """
 
 

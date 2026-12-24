@@ -62,6 +62,7 @@ app = FastAPI(title="csvdyn upload")
 templates = Jinja2Templates(directory=str(APP_DIR / "templates"))
 
 _FILENAME_RE = re.compile(r"^(?P<stem>.+)\.(processed\.csv|manifest\.json)$")
+_REPORT_MONTH_RE = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 
 
 def make_s3_client():
@@ -129,11 +130,19 @@ def index(request: Request):
 
 
 @app.post("/upload", response_class=HTMLResponse)
-async def upload(request: Request, token: str = Form(...), files: list[UploadFile] = None):
+async def upload(
+    request: Request,
+    token: str = Form(...),
+    month: str = Form(""),
+    files: list[UploadFile] = None,
+):
     if not check_token(token):
         return templates.TemplateResponse(
             request, "index.html", {"results": [{"filename": "-", "ok": False, "message": "รหัสผ่านไม่ถูกต้อง"}]}
         )
+
+    month = month.strip()
+    month_valid = bool(_REPORT_MONTH_RE.match(month))
 
     files = files or []
     by_stem: dict[str, dict[str, bytes]] = {}
@@ -159,9 +168,31 @@ async def upload(request: Request, token: str = Form(...), files: list[UploadFil
             results.append({"filename": stem, "ok": False, "message": message})
             continue
 
+        rule = next((r for r in RULESET.rules if r.name == rule_name), None)
+        manifest_bytes = parts["manifest"]
+        if rule is not None and rule.requires_report_month:
+            if not month_valid:
+                results.append(
+                    {
+                        "filename": stem,
+                        "ok": False,
+                        "message": f"ไฟล์รูปแบบ '{rule_name}' ต้องระบุเดือนของรายงาน (เช่น 2026-11) ก่อนอัปโหลด",
+                    }
+                )
+                continue
+            # requires_report_month files have no date column of their own
+            # (see rules.yaml) -- the month picked in the form above is
+            # written into the manifest here, before storage. This does
+            # NOT invalidate the manifest's own output_sha256 check
+            # (validate_pair already ran, above): that hash only ever
+            # covered the CSV bytes, never the manifest's own content.
+            manifest_obj = json.loads(manifest_bytes.decode("utf-8"))
+            manifest_obj["report_month"] = month
+            manifest_bytes = json.dumps(manifest_obj).encode("utf-8")
+
         prefix = f"incoming/{rule_name}"
         s3.put_object(Bucket=BUCKET, Key=f"{prefix}/{stem}.processed.csv", Body=parts["csv"])
-        s3.put_object(Bucket=BUCKET, Key=f"{prefix}/{stem}.manifest.json", Body=parts["manifest"])
+        s3.put_object(Bucket=BUCKET, Key=f"{prefix}/{stem}.manifest.json", Body=manifest_bytes)
         results.append({"filename": stem, "ok": True, "message": f"อัปโหลดสำเร็จ (รูปแบบ: {rule_name})"})
 
     return templates.TemplateResponse(request, "index.html", {"results": results})

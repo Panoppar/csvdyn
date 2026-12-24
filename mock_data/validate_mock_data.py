@@ -38,6 +38,8 @@ EXPECTED_FILE_TO_RULE = {
     "topdiagnosisreport.csv": "topdiagnosisreport",
     "top10diagnosisrforipd.csv": "top10_diagnosis_ipd",
     "drugdispense_by_benefits.csv": "drugdispense_by_benefits",
+    **{f"revenuebypayoropd_2026-{m:02d}.csv": "revenuebypayoropd" for m in range(1, 13)},
+    **{f"revenuebypayoripd_2026-{m:02d}.csv": "revenuebypayoripd" for m in range(1, 13)},
 }
 
 SAMPLE_SIZE = 200
@@ -56,7 +58,7 @@ for filename, expected_rule in EXPECTED_FILE_TO_RULE.items():
     header = reader.fieldnames or []
     all_rows = list(reader)
 
-    rule = RULESET.match(header)
+    rule = RULESET.match(header, filename=filename)
     if rule is None:
         failures.append(f"{filename}: header did not match ANY rule")
         continue

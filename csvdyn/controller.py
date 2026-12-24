@@ -89,7 +89,7 @@ def build_preview(path: Path, ruleset: RuleSet, history: ConversionHistory | Non
             matched=False, rule_name=None, preview_rows=[], error_code=ERR_UNREADABLE, error_message_th=_TH_UNREADABLE
         )
 
-    rule = ruleset.match(header)
+    rule = ruleset.match(header, filename=path.name)
     if rule is None:
         from .policy import ERR_NO_RULE, _TH_MESSAGES
 
@@ -141,7 +141,7 @@ def process_file(
 
     source_sha256 = sha256_bytes(source_bytes)
 
-    rule = ruleset.match(header)
+    rule = ruleset.match(header, filename=path.name)
     if rule is None:
         from .policy import ERR_NO_RULE, _TH_MESSAGES
 
