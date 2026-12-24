@@ -484,12 +484,24 @@ QUESTIONS = [
 # in a loop instead of by hand. Referenced directly inside the DASHBOARDS
 # literal below, so it must be defined before DASHBOARDS, not alongside
 # the rest of build_disease_surveillance_questions() further down.
+# name_th must match gold.dangerous_disease_catalog.name_th exactly
+# (pipeline/sql/gold/17_dangerous_disease_13_map.sql) -- it's what the
+# card titles/dashboard labels show; name_en is kept only for the SQL
+# comment text, not shown anywhere in the UI.
 DANGEROUS_DISEASES_13 = [
-    (1, "Plague"), (2, "Smallpox"), (3, "Crimean-Congo Hemorrhagic Fever"),
-    (4, "West Nile Fever"), (5, "Yellow Fever"), (6, "Lassa Fever"),
-    (7, "Nipah Virus Disease"), (8, "Marburg Virus Disease"), (9, "Ebola Virus Disease"),
-    (10, "Hendra Virus Disease"), (11, "Severe Acute Respiratory Syndrome (SARS)"),
-    (12, "Middle East Respiratory Syndrome (MERS)"), (13, "Extensively Drug-Resistant TB (XDR-TB)"),
+    (1, "Plague", "กาฬโรค"),
+    (2, "Smallpox", "ไข้ทรพิษ"),
+    (3, "Crimean-Congo Hemorrhagic Fever", "ไข้เลือดออกไครเมียนคองโก"),
+    (4, "West Nile Fever", "ไข้เวสต์ไนล์"),
+    (5, "Yellow Fever", "ไข้เหลือง"),
+    (6, "Lassa Fever", "โรคไข้ลัสซา"),
+    (7, "Nipah Virus Disease", "โรคติดเชื้อไวรัสนิปาห์"),
+    (8, "Marburg Virus Disease", "โรคติดเชื้อไวรัสมาร์บวร์ก"),
+    (9, "Ebola Virus Disease", "โรคติดเชื้อไวรัสอีโบลา"),
+    (10, "Hendra Virus Disease", "โรคติดเชื้อไวรัสเฮนดรา"),
+    (11, "Severe Acute Respiratory Syndrome (SARS)", "โรคทางเดินหายใจเฉียบพลันรุนแรง (ซาร์ส)"),
+    (12, "Middle East Respiratory Syndrome (MERS)", "โรคทางเดินหายใจตะวันออกกลาง (เมอร์ส)"),
+    (13, "Extensively Drug-Resistant TB (XDR-TB)", "วัณโรคดื้อยาหลายขนานชนิดรุนแรงมาก"),
 ]
 
 DASHBOARDS = {
@@ -620,8 +632,8 @@ DASHBOARDS = {
             ("อันดับโรคเฝ้าระวัง 506 (สัปดาห์นี้เทียบสัปดาห์ก่อน)", 10, 0, 24, 14),
         ],
         "โรคติดต่ออันตราย 13 โรค": [
-            (f"Trend: {name_en}", (i // 4) * 4, (i % 4) * 6, 6, 4)
-            for i, (_, name_en) in enumerate(DANGEROUS_DISEASES_13)
+            (f"แนวโน้ม: {name_th}", (i // 4) * 4, (i % 4) * 6, 6, 4)
+            for i, (_, _, name_th) in enumerate(DANGEROUS_DISEASES_13)
         ],
     },
 }
@@ -1505,8 +1517,8 @@ def build_disease_surveillance_questions(session: str, db_id: int, card_ids_by_n
         template_tags={"fiscal_year": _fy_tag(default="2570"), **disease_label_tag},
     )
 
-    for disease_id, name_en in DANGEROUS_DISEASES_13:
-        card_name = f"Trend: {name_en}"
+    for disease_id, name_en, name_th in DANGEROUS_DISEASES_13:
+        card_name = f"แนวโน้ม: {name_th}"
         VIZ_SETTINGS[card_name] = {"graph.dimensions": ["period_start"], "graph.metrics": ["case_count"]}
         card_ids_by_name[card_name] = create_question(
             session, db_id, card_name, "smartscalar",
@@ -1526,8 +1538,9 @@ def build_disease_surveillance_questions(session: str, db_id: int, card_ids_by_n
             "GROUP BY p.period_start\n"
             "ORDER BY p.period_start",
             f"This epi-week's {name_en} case count vs the epi-week before -- a Metabase 'trend' card so it "
-            "can drive a future Alert once a case appears. Structurally always 0 right now with synthetic "
-            "mock data (none of its ICD-10 code(s) are in the mock generator's diagnosis catalog).",
+            "can drive a future Alert once a case appears. 10 of the 13 diseases have a real ICD-10 code in "
+            "the mock generator's diagnosis catalog (so can show nonzero); the 3 with no ICD-10 code assigned "
+            "in Thailand's coding system at all (Nipah, Hendra, XDR-TB) always read 0 by definition.",
         )
 
 
