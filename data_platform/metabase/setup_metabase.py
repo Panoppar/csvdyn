@@ -624,6 +624,17 @@ DASHBOARDS = {
             ("สาเหตุการส่งต่อผู้ป่วย", 16, 12, 12, 8),
             ("แนวโน้มอัตราการส่งต่อฉุกเฉินรายเดือน", 24, 0, 24, 8),
         ],
+        "ลักษณะผู้เข้ารับบริการ": [
+            ("ผู้ป่วยที่ได้รับบริการ (ไม่ซ้ำ)", 0, 0, 6, 3),
+            ("สัดส่วนผู้ป่วยใหม่ %", 0, 6, 6, 3),
+            ("จำนวนครั้งเฉลี่ยต่อคน", 0, 12, 6, 3),
+            ("สัดส่วนผู้สูงอายุ 60+ %", 0, 18, 6, 3),
+            ("จำนวนผู้ป่วยตามกลุ่มอายุ", 3, 0, 12, 8),
+            ("ความถี่การมารับบริการ", 3, 12, 12, 8),
+            ("ผู้ป่วยใหม่และผู้ป่วยเก่ารายเดือน", 11, 0, 24, 8),
+            ("สิทธิการรักษาแยกตามกลุ่มอายุ", 19, 0, 24, 9),
+            ("5 อันดับโรคในแต่ละกลุ่มอายุ", 28, 0, 24, 12),
+        ],
         # New tab -- revenuebypayoropd.csv (monthly snapshot, see
         # build_revenue_questions()). OPD-only by the same explicit
         # requirement as the rest of this dashboard: gold.revenue_by_payor_ipd
@@ -1701,6 +1712,114 @@ def build_revenue_questions(session: str, db_id: int, card_ids_by_name: dict[str
     )
 
 
+def build_visitor_profile_questions(session: str, db_id: int, card_ids_by_name: dict[str, int]) -> None:
+    """Cards for Dashboard OPD's "ลักษณะผู้เข้ารับบริการ" tab. No gender
+    card by explicit choice: the OPD export has none, and the appointment
+    list only covers about half of OPD patients.
+
+    "New patient" = first visit found anywhere in gold.outpatientstatistics
+    (computed before the filters apply), so the data's earliest months
+    overstate it. The filtered table is never aliased -- the date Field
+    Filter substitutes its fully-qualified column name.
+    """
+    op_date = get_field_id(session, db_id, "outpatientstatistics", "date")
+
+    def base(both: bool = True) -> str:
+        return (
+            "base AS (\n"
+            "    SELECT hn, age, payor, icd10, problem, `date` AS visit_date\n"
+            "    FROM gold.outpatientstatistics\n"
+            "    WHERE 1=1\n"
+            "    [[AND fiscal_year = {{fiscal_year}}]]\n"
+            + ("    [[AND {{date_range}}]]\n" if both else "")
+            + ")"
+        )
+
+    firsts = "firsts AS (SELECT hn, MIN(`date`) AS first_date FROM gold.outpatientstatistics GROUP BY hn)"
+
+    def make(name, display, sql, description, both=True):
+        tags = {"fiscal_year": _fy_tag()}
+        if both:
+            tags["date_range"] = _dr_tag("date_range", op_date)
+        card_ids_by_name[name] = create_question(
+            session, db_id, name, display, sql, description, template_tags=tags)
+
+    make("สัดส่วนผู้ป่วยใหม่ %", "scalar",
+         f"WITH {base()},\n{firsts}\n"
+         "SELECT ROUND(100 * COUNT(DISTINCT CASE WHEN b.visit_date = f.first_date THEN b.hn END)\n"
+         "    / NULLIF(COUNT(DISTINCT b.hn), 0), 1) AS new_patient_pct\n"
+         "FROM base b JOIN firsts f ON f.hn = b.hn",
+         "Share of patients in the selection whose first recorded OPD visit falls inside it.")
+    make("จำนวนครั้งเฉลี่ยต่อคน", "scalar",
+         f"WITH {base()}\n"
+         "SELECT ROUND(COUNT(*) / NULLIF(COUNT(DISTINCT hn), 0), 2) AS visits_per_patient FROM base",
+         "OPD visits divided by unique patients in the selection.")
+    make("สัดส่วนผู้สูงอายุ 60+ %", "scalar",
+         f"WITH {base()}\n"
+         "SELECT ROUND(100 * COUNT(DISTINCT CASE WHEN age = '60+' THEN hn END)\n"
+         "    / NULLIF(COUNT(DISTINCT hn), 0), 1) AS elderly_pct\n"
+         "FROM base",
+         "Share of unique patients aged 60 or over.")
+
+    VIZ_SETTINGS["จำนวนผู้ป่วยตามกลุ่มอายุ"] = {
+        "graph.dimensions": ["age"], "graph.metrics": ["patient_count"], "graph.x_axis.scale": "ordinal",
+    }
+    make("จำนวนผู้ป่วยตามกลุ่มอายุ", "bar",
+         f"WITH {base()}\n"
+         "SELECT age, COUNT(DISTINCT hn) AS patient_count FROM base GROUP BY age ORDER BY age",
+         "Unique patients per age band.")
+
+    VIZ_SETTINGS["ผู้ป่วยใหม่และผู้ป่วยเก่ารายเดือน"] = {
+        "graph.dimensions": ["visit_month", "patient_type"], "graph.metrics": ["patient_count"],
+        "graph.x_axis.scale": "ordinal", "stackable.stack_type": "stacked",
+    }
+    make("ผู้ป่วยใหม่และผู้ป่วยเก่ารายเดือน", "bar",
+         f"WITH {base(both=False)},\n{firsts}\n"
+         "SELECT DATE_FORMAT(b.visit_date, '%Y-%m') AS visit_month,\n"
+         "    CASE WHEN DATE_FORMAT(b.visit_date, '%Y-%m') = DATE_FORMAT(f.first_date, '%Y-%m')\n"
+         "         THEN 'ผู้ป่วยใหม่' ELSE 'ผู้ป่วยเก่า' END AS patient_type,\n"
+         "    COUNT(DISTINCT b.hn) AS patient_count\n"
+         "FROM base b JOIN firsts f ON f.hn = b.hn\n"
+         "GROUP BY visit_month, patient_type ORDER BY visit_month, patient_type",
+         "Unique patients per month, split by whether that month holds their first recorded visit. "
+         "Follows ปีงบประมาณ only, like the other monthly trends.", both=False)
+
+    VIZ_SETTINGS["ความถี่การมารับบริการ"] = {
+        "graph.dimensions": ["frequency"], "graph.metrics": ["patient_count"], "graph.x_axis.scale": "ordinal",
+    }
+    make("ความถี่การมารับบริการ", "bar",
+         f"WITH {base()},\n"
+         "per_patient AS (SELECT hn, LEAST(COUNT(*), 5) AS visits FROM base GROUP BY hn)\n"
+         "SELECT CASE WHEN visits = 5 THEN '5 ครั้งขึ้นไป' ELSE CONCAT(visits, ' ครั้ง') END AS frequency,\n"
+         "    COUNT(*) AS patient_count\n"
+         "FROM per_patient GROUP BY visits, frequency ORDER BY visits",
+         "Patients grouped by how many OPD visits they made in the selection.")
+
+    VIZ_SETTINGS["สิทธิการรักษาแยกตามกลุ่มอายุ"] = {
+        "graph.dimensions": ["age", "payor_group"], "graph.metrics": ["visit_count"],
+        "graph.x_axis.scale": "ordinal", "stackable.stack_type": "stacked",
+    }
+    make("สิทธิการรักษาแยกตามกลุ่มอายุ", "bar",
+         f"WITH {base()},\n"
+         "top_payors AS (SELECT payor FROM base GROUP BY payor ORDER BY COUNT(*) DESC LIMIT 5)\n"
+         "SELECT b.age, COALESCE(t.payor, 'อื่นๆ') AS payor_group, COUNT(*) AS visit_count\n"
+         "FROM base b LEFT JOIN top_payors t ON t.payor = b.payor\n"
+         "GROUP BY b.age, payor_group ORDER BY b.age, payor_group",
+         "Visits per age band by payor: the 5 largest payors, the rest as อื่นๆ.")
+
+    make("5 อันดับโรคในแต่ละกลุ่มอายุ", "table",
+         f"WITH {base()},\n"
+         "ranked AS (\n"
+         "    SELECT age, icd10, problem, COUNT(*) AS visit_count,\n"
+         "        ROW_NUMBER() OVER (PARTITION BY age ORDER BY COUNT(*) DESC, icd10) AS rn\n"
+         "    FROM base GROUP BY age, icd10, problem\n"
+         ")\n"
+         "SELECT age AS `กลุ่มอายุ`, rn AS `อันดับ`, icd10 AS `ICD-10`, problem AS `โรค`,\n"
+         "    visit_count AS `จำนวนครั้ง`\n"
+         "FROM ranked WHERE rn <= 5 ORDER BY age, rn",
+         "Five most frequent diagnoses within each age band.")
+
+
 def wire_disease_surveillance_filters(session: str, dashboard_id: int, card_ids_by_name: dict[str, int]) -> None:
     """Adds ปีงบประมาณ AND รหัส 506 as dashboard parameters on
     "เฝ้าระวังโรคติดต่อ", both mapped to the one card with matching tags
@@ -1951,6 +2070,7 @@ def main() -> None:
     build_monthly_report_questions(session, db_id, card_ids_by_name)
     build_disease_surveillance_questions(session, db_id, card_ids_by_name)
     build_revenue_questions(session, db_id, card_ids_by_name)
+    build_visitor_profile_questions(session, db_id, card_ids_by_name)
 
     def _filter_present(item_list: list) -> list:
         return [
