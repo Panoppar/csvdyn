@@ -549,28 +549,29 @@ DASHBOARDS = {
     "Dashboard OPD": {
         # Rearranged in the GUI after the initial build: all 6 KPI
         # scalars compacted into one row, pie and daily trend now
-        # full-width below -- captured here with the exact layout.
+        # full-width below. Rearranged again after adding the "รายได้"
+        # KPI reuse -- the person fit all 7 scalars into one row at
+        # uneven widths (3/4/3/3/3/3/5) instead of pushing it to its
+        # own row -- captured here with the exact layout.
         "ภาพรวม": [
-            ("ผู้ป่วยนอกรวม (เคส)", 0, 0, 4, 2),
-            ("ผู้ป่วยที่ได้รับบริการ (ไม่ซ้ำ)", 0, 4, 4, 2),
-            ("ผู้ป่วยนัดหมายทั้งหมด", 0, 8, 4, 2),
-            ("อัตราการขาดนัด %", 0, 12, 4, 2),
-            ("การส่งต่อผู้ป่วยรวม (ครั้ง)", 0, 16, 4, 2),
-            ("เวลารอคอย ME (นาที)", 0, 20, 4, 2),
-            # Reused card id from the new "รายได้" tab below (same
-            # pattern as "รายงานรายเดือน" reusing 2 cards from this
-            # dashboard, see its own comment) -- one glance at revenue
-            # without needing to switch tabs. Own row (7th KPI doesn't
-            # fit the original 6-wide row at width 24/4=6), so every
-            # card below is shifted down 2 rows from its original spot.
-            ("รายได้รวมเดือนล่าสุด (OPD)", 2, 0, 4, 2),
-            ("สัดส่วนผู้ป่วยนอกตามสิทธิการรักษา", 4, 0, 24, 7),
-            ("แนวโน้มผู้ป่วยนอกรายวัน", 11, 0, 24, 8),
+            ("ผู้ป่วยนอกรวม (เคส)", 0, 0, 3, 2),
+            ("ผู้ป่วยที่ได้รับบริการ (ไม่ซ้ำ)", 0, 3, 4, 2),
+            ("ผู้ป่วยนัดหมายทั้งหมด", 0, 7, 3, 2),
+            ("อัตราการขาดนัด %", 0, 10, 3, 2),
+            ("การส่งต่อผู้ป่วยรวม (ครั้ง)", 0, 13, 3, 2),
+            ("เวลารอคอย ME (นาที)", 0, 16, 3, 2),
+            # Reused card id from the "รายได้" tab below (same pattern
+            # as "รายงานรายเดือน" reusing 2 cards from this dashboard,
+            # see its own comment) -- one glance at revenue without
+            # needing to switch tabs.
+            ("รายได้รวมเดือนล่าสุด (OPD)", 0, 19, 5, 2),
+            ("สัดส่วนผู้ป่วยนอกตามสิทธิการรักษา", 2, 0, 24, 7),
+            ("แนวโน้มผู้ป่วยนอกรายวัน", 9, 0, 24, 8),
             # Briefly held "ICD-10 Rank - OPD (by Month)" (the same card
             # also shown on "รายงานรายเดือน", left unwired here) -- the
             # person replaced it in the GUI with this dedicated card,
             # which does respond to both shared filters.
-            ("10 อันดับโรคผู้ป่วยนอก", 19, 0, 24, 9),
+            ("10 อันดับโรคผู้ป่วยนอก", 17, 0, 24, 9),
         ],
         # The old standalone "เวลารอคอย" dashboard's content, moved
         # here verbatim with its exact captured layout --
