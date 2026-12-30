@@ -207,14 +207,23 @@ def delete_all_existing_content(session: str) -> None:
     is meant to fully reset Metabase's content on each run, not merge
     with whatever was there before.
     """
+    def delete(path: str) -> None:
+        try:
+            api("DELETE", path, session=session)
+        except RuntimeError as e:
+            # A new install ships sample content, where deleting one card
+            # also removes others further down the list.
+            if "HTTP 404" not in str(e):
+                raise
+
     cards = api("GET", "/api/card", session=session)
     for card in cards:
-        api("DELETE", f"/api/card/{card['id']}", session=session)
+        delete(f"/api/card/{card['id']}")
     log(f"deleted {len(cards)} existing question(s)")
 
     dashboards = api("GET", "/api/dashboard", session=session)
     for dash in dashboards:
-        api("DELETE", f"/api/dashboard/{dash['id']}", session=session)
+        delete(f"/api/dashboard/{dash['id']}")
     log(f"deleted {len(dashboards)} existing dashboard(s)")
 
 
@@ -304,23 +313,34 @@ def ensure_staff_user(session: str) -> str | None:
     # _recover_reset_token_from_logs), then reads the token back out of
     # the container's own log instead of out of an email that was never
     # sent, and uses it to set the real password in one extra API call.
-    api("POST", "/api/session/forgot_password", {"email": STAFF_EMAIL})
-    token = None
-    for _ in range(10):
-        token = _recover_reset_token_from_logs(user_id)
-        if token:
-            break
-        time.sleep(1)
-    if not token:
-        log(f"WARNING: could not recover a password-reset token for {STAFF_EMAIL} from "
-            f"`docker compose logs metabase` -- the account exists but has no usable password. "
-            f"Set one manually: Admin > People > (user) > Reset Password.")
-        return None
-
+    # On a new install the first token can be rejected, so ask again.
     password = _generate_password()
-    api("POST", "/api/session/reset_password", {"token": token, "password": password})
-    log(f"set initial password for {STAFF_EMAIL}")
-    return password
+    old_token = None
+    for attempt in range(3):
+        api("POST", "/api/session/forgot_password", {"email": STAFF_EMAIL})
+        token = None
+        for _ in range(10):
+            token = _recover_reset_token_from_logs(user_id)
+            if token and token != old_token:
+                break
+            time.sleep(1)
+        if not token or token == old_token:
+            break
+        try:
+            api("POST", "/api/session/reset_password", {"token": token, "password": password})
+        except RuntimeError as e:
+            if "Invalid reset token" not in str(e):
+                raise
+            log(f"reset token rejected (attempt {attempt + 1})")
+            old_token = token
+            time.sleep(3)
+            continue
+        log(f"set initial password for {STAFF_EMAIL}")
+        return password
+
+    log(f"WARNING: could not set a password for {STAFF_EMAIL} -- the account exists but has no "
+        f"usable password. Set one manually: Admin > People > (user) > Reset Password.")
+    return None
 
 
 def set_instance_homepage(session: str, dashboard_id: int) -> None:
