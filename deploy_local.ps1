@@ -159,6 +159,7 @@ if (-not (Test-Path $envPath)) {
         "changeme-root"                = New-RandomSecret 24
         "changeme-pipeline"             = New-RandomSecret 24
         "changeme-metabase"             = New-RandomSecret 24
+        "changeme-admin"                = New-RandomSecret 24
         "changeme-shared-secret"        = $uploadSecretForDisplay
     }
     foreach ($key in $replacements.Keys) {
@@ -316,7 +317,7 @@ try {
 # ---------------------------------------------------------------------
 Write-Step "Deploy complete"
 Write-Host "Metabase:    http://localhost:3000"
-Write-Host "  admin login: admin@csvdyn.local / CsvdynAdmin!2026 (unless overridden by METABASE_ADMIN_EMAIL/PASSWORD)"
+Write-Host "  admin login: admin@csvdyn.local -- password is METABASE_ADMIN_PASSWORD in data_platform\.env"
 Write-Host "  staff login: staff@csvdyn.local -- password was printed ONCE above by setup_metabase.py on its first run; not stored anywhere"
 Write-Host "Upload page: http://localhost:8080"
 if ($uploadSecretForDisplay) {

@@ -155,10 +155,10 @@ Then:
    from scratch (not just these three) -- it's meant to fully reset
    Metabase's content, not to coexist with anything added manually
    through its UI. The admin login it creates
-   is `admin@csvdyn.local` / `CsvdynAdmin!2026` (override via
-   `METABASE_ADMIN_EMAIL` / `METABASE_ADMIN_PASSWORD` env vars) --
-   change this before using the stack for anything beyond local
-   testing. Prefer the manual route instead (Settings -> Admin ->
+   is `admin@csvdyn.local` (override with `METABASE_ADMIN_EMAIL`), with the
+   password from `METABASE_ADMIN_PASSWORD` in `.env` or the environment.
+   There is no default: the script stops if it is not set.
+   Prefer the manual route instead (Settings -> Admin ->
    Databases -> Add) if you'd rather configure Metabase through its own
    UI.
 

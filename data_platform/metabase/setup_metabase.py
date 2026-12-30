@@ -71,7 +71,6 @@ if sys.stdout.encoding is None or sys.stdout.encoding.lower() != "utf-8":
 
 METABASE_URL = os.environ.get("METABASE_URL", "http://localhost:3000")
 ADMIN_EMAIL = os.environ.get("METABASE_ADMIN_EMAIL", "admin@csvdyn.local")
-ADMIN_PASSWORD = os.environ.get("METABASE_ADMIN_PASSWORD", "CsvdynAdmin!2026")
 STAFF_EMAIL = os.environ.get("METABASE_STAFF_EMAIL", "staff@csvdyn.local")
 GOLD_DB_NAME = "gold"
 EXPECTED_GOLD_TABLES = 29  # +calendar, +revenue_by_payor_opd, +revenue_by_payor_ipd
@@ -95,6 +94,12 @@ _env_file = _load_env_file(Path(__file__).resolve().parent.parent / ".env")
 METABASE_DB_PASSWORD = os.environ.get("METABASE_DB_PASSWORD") or _env_file.get("METABASE_DB_PASSWORD")
 if not METABASE_DB_PASSWORD:
     sys.exit("METABASE_DB_PASSWORD not set (checked env and ../.env)")
+
+# No default: this repository is public.
+ADMIN_PASSWORD = os.environ.get("METABASE_ADMIN_PASSWORD") or _env_file.get("METABASE_ADMIN_PASSWORD")
+if not ADMIN_PASSWORD or ADMIN_PASSWORD.startswith("changeme"):
+    sys.exit("METABASE_ADMIN_PASSWORD not set (checked env and ../.env). On a new install choose one; "
+             "on an existing install use the admin account's current password.")
 
 
 def log(msg: str) -> None:
