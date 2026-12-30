@@ -1,16 +1,15 @@
--- Static date dimension, not patient data (same exemption as
--- gold.hours_of_day). Inpatient census and bed occupancy count patient-days,
--- so they need one row per day, including days with no admission, and a
--- real column that Metabase's date filter can bind to.
-CREATE TABLE IF NOT EXISTS gold.calendar (
+-- Date dimension: one row per day 2025-2035, including days with no activity.
+-- fiscal_year is the Thai fiscal year (B.E.): Oct-Dec belongs to the next year.
+DROP TABLE IF EXISTS gold.dim_date;
+
+CREATE TABLE gold.dim_date (
     `date` DATE PRIMARY KEY,
-    `fiscal_year` SMALLINT
+    `fiscal_year` SMALLINT,
+    `year_month` CHAR(7)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-TRUNCATE TABLE gold.calendar;
-
-INSERT INTO gold.calendar (`date`, `fiscal_year`)
-SELECT d, YEAR(d) + 543 + IF(MONTH(d) >= 10, 1, 0)
+INSERT INTO gold.dim_date (`date`, `fiscal_year`, `year_month`)
+SELECT d, YEAR(d) + 543 + IF(MONTH(d) >= 10, 1, 0), DATE_FORMAT(d, '%Y-%m')
 FROM (
     SELECT DATE '2025-01-01' + INTERVAL (a.n + 10 * b.n + 100 * c.n + 1000 * e.n) DAY AS d
     FROM (SELECT 0 n UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9) a

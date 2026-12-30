@@ -1,4 +1,7 @@
-CREATE TABLE IF NOT EXISTS gold.readmit_28day (
+-- One row per readmission within 28 days.
+DROP TABLE IF EXISTS gold.fact_readmit_28day;
+
+CREATE TABLE gold.fact_readmit_28day (
     `no` INT,
     `last_visit_date` DATE,
     `last_discharge_date` DATE,
@@ -9,9 +12,6 @@ CREATE TABLE IF NOT EXISTS gold.readmit_28day (
     `diagnosis` VARCHAR(255)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-TRUNCATE TABLE gold.readmit_28day;
-
-INSERT INTO gold.readmit_28day
-    (`no`, `last_visit_date`, `last_discharge_date`, `current_visit_date`, `hn`, `an`, `age`, `diagnosis`)
+INSERT INTO gold.fact_readmit_28day (`no`, `last_visit_date`, `last_discharge_date`, `current_visit_date`, `hn`, `an`, `age`, `diagnosis`)
 SELECT `no`, `last_visit_date`, `last_discharge_date`, `current_visit_date`, `hn`, `an`, `age`, `diagnosis`
 FROM silver.readmit_28day;

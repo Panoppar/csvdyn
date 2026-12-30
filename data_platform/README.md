@@ -40,16 +40,15 @@ csvdyn (local, offline)
   landing zone for uploaded files (`incoming/<rule>/<file>`).
 - **pipeline** (`./pipeline`) -- polls SeaweedFS for new files, loads
   them into **bronze** (raw, 1:1, untyped), then rebuilds **silver**
-  (typed/cleaned) and **gold** (row-level, query-ready) in MySQL.
+  (typed/cleaned) and **gold** (dim/fact/agg tables) in MySQL.
 - **MySQL** -- three databases: `bronze`, `silver`, `gold`. A
   `pipeline` user has full access to all three; a separate `metabase`
   user has **read-only access to `gold` only** -- Metabase never sees
   bronze/silver, which still carry hashed-but-sensitive identifiers (and
-  so, as of the row-level redesign below, does gold -- see "Bronze/
+  so do gold's fact tables -- see "Bronze/
   silver/gold").
-- **Metabase** -- dashboards, built on top of `gold`; each dashboard's
-  questions do their own aggregation in SQL, since gold itself is
-  row-level, not pre-aggregated.
+- **Metabase** -- dashboards, built on top of `gold`: mostly fact tables
+  joined to dimensions, plus a few `agg_` tables.
 
 ## Server-side re-validation (why upload-web doesn't just trust the file)
 
@@ -87,35 +86,30 @@ first one.
 - **silver** (`pipeline/sql/silver/*.sql`) -- one typed/cleaned table per
   bronze table: dates parsed to `DATE`, times to `TIME`, money/counts
   cast to `DECIMAL`/`INT`, blank strings normalized to `NULL`.
-- **gold** (`pipeline/sql/gold/*.sql`) -- **row-level, as-is** (one
-  table per rule, 15 total, mirroring silver 1:1): every gold table is a
-  straight copy of its matching silver table, one row per visit/
-  admission/appointment/dispense-line, **with no `GROUP BY` or
-  aggregate function anywhere in this layer**. A couple of tables add a
-  per-row enrichment join for a human-readable diagnosis label (e.g.
-  `outpatientstatistics` joins in `problem` from the hospital's own
-  pre-aggregated `topdiagnosisreport`, since the patient-level
-  `Diagnosis` text column is dropped by its own csvdyn rule -- codes
-  outside that report are left `NULL`), and
-  `patient_waiting_time_statistics_op` adds three per-row derived
-  wait-stage columns computed from existing timestamps -- but nothing
-  collapses multiple rows into one. **Aggregation happens entirely in
-  each Metabase question's own SQL** (`metabase/setup_metabase.py`),
-  reading straight off these row-level tables.
+- **gold** (`pipeline/sql/gold/*.sql`, run in filename order) -- a
+  star-style model:
 
-  **Real consequence of this design, not a side effect to gloss over:**
-  gold now carries hashed HN/VN/AN at row granularity, the same as
-  silver. A Metabase viewer can see individual (hashed) visit/admission
-  rows, not just aggregate counts -- a change from this project's
-  earlier pre-aggregated gold layer, where no single row was traceable
-  to one visit. The hashes are still Argon2id/SHA-256, not plaintext
-  (see `../SECURITY.md` A4), but anyone with Metabase access and enough
-  patience could now in principle correlate rows across dashboards by
-  matching hash values. Gold's data is still only reachable through the
-  `metabase` MySQL user (read-only, gold only -- see "MySQL" above), so
-  this is a tradeoff within that boundary, not a breach of it.
+  | Prefix | Tables | Holds |
+  |---|---|---|
+  | `dim_` | `date`, `hour`, `icd10`, `diagnosis`, `patient`, `disease_506`, `dangerous_disease` | descriptive lookups |
+  | `bridge_` | `disease_506_icd10`, `dangerous_disease_icd10` | disease to ICD-10 mappings |
+  | `fact_` | `opd_visit`, `ipd_admission`, `ipd_discharge`, `opd_waiting_time`, `appointment` (+ `_noshow`, `_not_arrive`), `drug_dispense`, `referral`, `revisit_48hr`, `revisit_72hr`, `readmit_24hr`, `readmit_28day`, `disease_event`, `revenue_by_payor` | one row per event (revenue: per month and payor) |
+  | `agg_` | `opd_visit_daily`, `ipd_census_daily`, `revenue_monthly`, `top_diagnosis_opd`, `top_diagnosis_ipd` | pre-summed figures (the last two arrive already summed from the hospital) |
 
-Silver and gold both rebuild via a **full TRUNCATE + INSERT SELECT**
+  Facts join dimensions on natural keys: `date`, `icd10` and the hashed
+  `hn`. Diagnosis text lives in `dim_diagnosis`, not in the facts. A
+  Metabase question reads an `agg_` table only where it already holds
+  exactly what the card shows; medians, distinct counts and rankings are
+  still computed from facts. `00_drop_legacy_tables.sql` removes the
+  table names used before this model.
+
+  Fact tables and `dim_patient` carry hashed HN/VN/AN at row level, so a
+  Metabase user can see individual (hashed) rows. The hashes are
+  Argon2id/SHA-256, not plaintext (see `../SECURITY.md` A4), and gold is
+  reachable only through the read-only `metabase` MySQL user.
+
+Silver and gold both rebuild via a **full reload** (truncate or drop,
+then `INSERT SELECT`)
 every time new files are ingested, not incrementally -- correct by
 construction and fast enough at this project's data volume (tens of
 thousands of rows); a larger deployment would want incremental

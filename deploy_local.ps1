@@ -256,11 +256,11 @@ print(f"deleted {len(keys)} object(s) from SeaweedFS incoming/")
                 throw "Could not clear SeaweedFS's incoming/ bucket -- check 'docker compose logs pipeline'/'docker compose logs seaweedfs'. No data was cleared."
             }
 
-            # gold.hours_of_day is a static 0-23 reference table (not
-            # patient data -- see pipeline/sql/gold/00_hours_of_day.sql),
+            # gold.dim_hour is a static 0-23 reference table (not
+            # patient data -- see pipeline/sql/gold/02_dim_hour.sql),
             # excluded so the hourly chart doesn't go blank until the
             # next full pipeline rebuild repopulates it.
-            $listSql = "SELECT CONCAT('TRUNCATE TABLE ', table_schema, '.', table_name, ';') FROM information_schema.tables WHERE table_schema IN ('bronze','silver','gold') AND NOT (table_schema='gold' AND table_name='hours_of_day');"
+            $listSql = "SELECT CONCAT('TRUNCATE TABLE ', table_schema, '.', table_name, ';') FROM information_schema.tables WHERE table_schema IN ('bronze','silver','gold') AND NOT (table_schema='gold' AND table_name='dim_hour');"
             $truncateStatements = docker compose exec -T mysql mysql -uroot "-p$rootPw" -N -e $listSql
             if ($LASTEXITCODE -ne 0) {
                 throw "Could not list bronze/silver/gold tables -- check 'docker compose logs mysql'. No data was cleared."
@@ -274,7 +274,7 @@ print(f"deleted {len(keys)} object(s) from SeaweedFS incoming/")
                 if ($LASTEXITCODE -ne 0) {
                     throw "Truncation failed partway through -- check 'docker compose logs mysql' for which tables were affected."
                 }
-                Write-Host "Cleared $tableCount table(s) across bronze/silver/gold (hours_of_day left intact)."
+                Write-Host "Cleared $tableCount table(s) across bronze/silver/gold (dim_hour left intact)."
                 Write-Host "Dashboards will show empty/zero until you upload new (real) data through http://localhost:8080."
             }
         } finally {

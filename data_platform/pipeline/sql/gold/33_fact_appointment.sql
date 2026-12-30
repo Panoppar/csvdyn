@@ -1,4 +1,7 @@
-CREATE TABLE IF NOT EXISTS gold.appointment_list_noshow (
+-- One row per OPD appointment.
+DROP TABLE IF EXISTS gold.fact_appointment;
+
+CREATE TABLE gold.fact_appointment (
     `no` INT,
     `date` DATE,
     `time` TIME,
@@ -8,8 +11,6 @@ CREATE TABLE IF NOT EXISTS gold.appointment_list_noshow (
     `status` VARCHAR(32)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-TRUNCATE TABLE gold.appointment_list_noshow;
-
-INSERT INTO gold.appointment_list_noshow (`no`, `date`, `time`, `hn`, `gender`, `age`, `status`)
+INSERT INTO gold.fact_appointment (`no`, `date`, `time`, `hn`, `gender`, `age`, `status`)
 SELECT `no`, `date`, `time`, `hn`, `gender`, `age`, `status`
-FROM silver.appointment_list_noshow;
+FROM silver.appointment_list;

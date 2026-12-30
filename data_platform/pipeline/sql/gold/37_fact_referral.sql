@@ -1,4 +1,7 @@
-CREATE TABLE IF NOT EXISTS gold.referoutstatistic (
+-- One row per referral out.
+DROP TABLE IF EXISTS gold.fact_referral;
+
+CREATE TABLE gold.fact_referral (
     `no` INT,
     `visit_date` DATE,
     `hn` CHAR(64),
@@ -10,9 +13,6 @@ CREATE TABLE IF NOT EXISTS gold.referoutstatistic (
     `cause` VARCHAR(255)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-TRUNCATE TABLE gold.referoutstatistic;
-
-INSERT INTO gold.referoutstatistic
-    (`no`, `visit_date`, `hn`, `vn_an`, `refer_to`, `refer_from`, `refer_date`, `refer_category`, `cause`)
+INSERT INTO gold.fact_referral (`no`, `visit_date`, `hn`, `vn_an`, `refer_to`, `refer_from`, `refer_date`, `refer_category`, `cause`)
 SELECT `no`, `visit_date`, `hn`, `vn_an`, `refer_to`, `refer_from`, `refer_date`, `refer_category`, `cause`
 FROM silver.referoutstatistic;

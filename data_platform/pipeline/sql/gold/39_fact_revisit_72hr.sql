@@ -1,4 +1,7 @@
-CREATE TABLE IF NOT EXISTS gold.revisit_72hr (
+-- One row per OPD revisit within 72 hours.
+DROP TABLE IF EXISTS gold.fact_revisit_72hr;
+
+CREATE TABLE gold.fact_revisit_72hr (
     `no` INT,
     `revisit_vn` CHAR(64),
     `revisit_date` DATE,
@@ -11,9 +14,6 @@ CREATE TABLE IF NOT EXISTS gold.revisit_72hr (
     `bed` VARCHAR(32)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-TRUNCATE TABLE gold.revisit_72hr;
-
-INSERT INTO gold.revisit_72hr
-    (`no`, `revisit_vn`, `revisit_date`, `last_visit_date`, `last_discharge_date`, `hn`, `revisit_department`, `age`, `ward`, `bed`)
+INSERT INTO gold.fact_revisit_72hr (`no`, `revisit_vn`, `revisit_date`, `last_visit_date`, `last_discharge_date`, `hn`, `revisit_department`, `age`, `ward`, `bed`)
 SELECT `no`, `revisit_vn`, `revisit_date`, `last_visit_date`, `last_discharge_date`, `hn`, `revisit_department`, `age`, `ward`, `bed`
 FROM silver.revisit_72hr;

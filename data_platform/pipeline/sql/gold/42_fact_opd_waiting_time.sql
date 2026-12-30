@@ -1,11 +1,8 @@
--- Row-level, one row per OPD visit, with three additional PER-ROW
--- derived columns (screening/history-taking/consultation durations --
--- plain TIMESTAMPDIFF, not an aggregate) alongside the three wait
--- stages already computed per-row back in the source mock data
--- (wait_for_doctor, wait_for_billing_mins, wait_for_pharmacy). No row
--- is collapsed into another here; averaging across visits is a question
--- for whatever Metabase chart reads this table, not for gold itself.
-CREATE TABLE IF NOT EXISTS gold.patient_waiting_time_statistics_op (
+-- One row per OPD visit with each wait stage in minutes (per-row differences,
+-- not aggregates; medians are computed by the dashboard query).
+DROP TABLE IF EXISTS gold.fact_opd_waiting_time;
+
+CREATE TABLE gold.fact_opd_waiting_time (
     `no` INT,
     `visit_date` DATE,
     `hn` CHAR(64),
@@ -26,9 +23,7 @@ CREATE TABLE IF NOT EXISTS gold.patient_waiting_time_statistics_op (
     `total_wait_min` INT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-TRUNCATE TABLE gold.patient_waiting_time_statistics_op;
-
-INSERT INTO gold.patient_waiting_time_statistics_op
+INSERT INTO gold.fact_opd_waiting_time
     (`no`, `visit_date`, `hn`, `regis`, `arrived`, `sent_to_doctor`, `consult_start`, `consult_end`,
      `medical_discharge`, `financial_discharge`, `medicine_dispense`,
      `screening_wait_min`, `history_taking_wait_min`, `doctor_wait_min`,

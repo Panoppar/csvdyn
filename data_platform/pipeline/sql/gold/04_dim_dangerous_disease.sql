@@ -10,21 +10,21 @@
 -- are in the catalog (so they always appear) but have zero rows in the
 -- map, so their case counts will always read 0 until/unless a code is
 -- assigned. That's a correct reflection of reality, not a bug.
-CREATE TABLE IF NOT EXISTS gold.dangerous_disease_catalog (
+CREATE TABLE IF NOT EXISTS gold.dim_dangerous_disease (
     `disease_id` TINYINT PRIMARY KEY,
     `name_en` VARCHAR(255),
     `name_th` VARCHAR(255)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS gold.dangerous_disease_icd10_map (
+CREATE TABLE IF NOT EXISTS gold.bridge_dangerous_disease_icd10 (
     `icd10` VARCHAR(16) PRIMARY KEY,
     `disease_id` TINYINT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-TRUNCATE TABLE gold.dangerous_disease_icd10_map;
-TRUNCATE TABLE gold.dangerous_disease_catalog;
+TRUNCATE TABLE gold.bridge_dangerous_disease_icd10;
+TRUNCATE TABLE gold.dim_dangerous_disease;
 
-INSERT INTO gold.dangerous_disease_catalog (`disease_id`, `name_en`, `name_th`) VALUES
+INSERT INTO gold.dim_dangerous_disease (`disease_id`, `name_en`, `name_th`) VALUES
     (1, 'Plague', 'กาฬโรค'),
     (2, 'Smallpox', 'ไข้ทรพิษ'),
     (3, 'Crimean-Congo Hemorrhagic Fever', 'ไข้เลือดออกไครเมียนคองโก'),
@@ -39,7 +39,7 @@ INSERT INTO gold.dangerous_disease_catalog (`disease_id`, `name_en`, `name_th`) 
     (12, 'Middle East Respiratory Syndrome (MERS)', 'โรคทางเดินหายใจตะวันออกกลาง (เมอร์ส)'),
     (13, 'Extensively Drug-Resistant TB (XDR-TB)', 'วัณโรคดื้อยาหลายขนานชนิดรุนแรงมาก');
 
-INSERT INTO gold.dangerous_disease_icd10_map (`icd10`, `disease_id`) VALUES
+INSERT INTO gold.bridge_dangerous_disease_icd10 (`icd10`, `disease_id`) VALUES
     ('A20.0', 1),
     ('A20.1', 1),
     ('A20.2', 1),

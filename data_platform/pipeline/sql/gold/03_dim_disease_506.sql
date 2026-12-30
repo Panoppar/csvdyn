@@ -1,8 +1,8 @@
 -- Static reference tables (not patient data) built from the Thai MoPH
 -- 506-code epidemiological surveillance report ("รายงาน 506").
--- `disease_506_catalog` lists every known 506 code so a ranking table can
+-- `dim_disease_506` lists every known 506 code so a ranking table can
 -- show a code with zero cases this period instead of GROUP BY silently
--- dropping it. `disease_506_icd10_map` is a many-to-many ICD-10-to-code
+-- dropping it. `bridge_disease_506_icd10` is a many-to-many ICD-10-to-code
 -- lookup (deliberately NOT unique on icd10 alone -- a handful of codes
 -- are legitimate syndromic overlaps in the source document itself, e.g.
 -- J65 is listed under both code 203 "Pneumoconiosis" and code 341
@@ -23,23 +23,23 @@
 -- correct-but-imperfect was chosen over risking new, silent mistakes in
 -- a disease-surveillance reference table. name_en is unaffected (no
 -- equivalent defect found in the ASCII text).
-CREATE TABLE IF NOT EXISTS gold.disease_506_catalog (
+CREATE TABLE IF NOT EXISTS gold.dim_disease_506 (
     `code_506` VARCHAR(8) PRIMARY KEY,
     `name_en` VARCHAR(255),
     `name_th` VARCHAR(255),
     `label` VARCHAR(400)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS gold.disease_506_icd10_map (
+CREATE TABLE IF NOT EXISTS gold.bridge_disease_506_icd10 (
     `icd10` VARCHAR(16),
     `code_506` VARCHAR(8),
     PRIMARY KEY (`icd10`, `code_506`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-TRUNCATE TABLE gold.disease_506_icd10_map;
-TRUNCATE TABLE gold.disease_506_catalog;
+TRUNCATE TABLE gold.bridge_disease_506_icd10;
+TRUNCATE TABLE gold.dim_disease_506;
 
-INSERT INTO gold.disease_506_catalog (`code_506`, `name_en`, `name_th`, `label`) VALUES
+INSERT INTO gold.dim_disease_506 (`code_506`, `name_en`, `name_th`, `label`) VALUES
     ('01', 'Cholera', 'อหิวาตกโรค', '01 - อหิวาตกโรค (Cholera)'),
     ('02', 'Acute diarrhea', 'โรคอุจจาระร่วงเฉยี บพลัน', '02 - โรคอุจจาระร่วงเฉยี บพลัน (Acute diarrhea)'),
     ('03', 'Food poisoning', 'อาหารเป็นพิษ', '03 - อาหารเป็นพิษ (Food poisoning)'),
@@ -198,7 +198,7 @@ INSERT INTO gold.disease_506_catalog (`code_506`, `name_en`, `name_th`, `label`)
     ('603', 'Viral hepatitis complicating', 'โรคตดิ เชื้อไวรสั ตับอักเสบแทรกซอ้ น', '603 - โรคตดิ เชื้อไวรสั ตับอักเสบแทรกซอ้ น (Viral hepatitis complicating)'),
     ('604', 'Congenital viral hepatitis', 'กำรติดเชื้อไวรสั ตับอักเสบแต่ก าเนดิ', '604 - กำรติดเชื้อไวรสั ตับอักเสบแต่ก าเนดิ (Congenital viral hepatitis)');
 
-INSERT INTO gold.disease_506_icd10_map (`icd10`, `code_506`) VALUES
+INSERT INTO gold.bridge_disease_506_icd10 (`icd10`, `code_506`) VALUES
     ('A00', '01'),
     ('A00.0', '01'),
     ('A00.1', '01'),

@@ -74,7 +74,7 @@ ADMIN_EMAIL = os.environ.get("METABASE_ADMIN_EMAIL", "admin@csvdyn.local")
 ADMIN_PASSWORD = os.environ.get("METABASE_ADMIN_PASSWORD", "CsvdynAdmin!2026")
 STAFF_EMAIL = os.environ.get("METABASE_STAFF_EMAIL", "staff@csvdyn.local")
 GOLD_DB_NAME = "gold"
-EXPECTED_GOLD_TABLES = 25  # +calendar, +revenue_by_payor_opd, +revenue_by_payor_ipd
+EXPECTED_GOLD_TABLES = 29  # +calendar, +revenue_by_payor_opd, +revenue_by_payor_ipd
 HOMEPAGE_DASHBOARD_NAME = "Dashboard OPD"
 
 
@@ -349,9 +349,9 @@ def set_instance_homepage(session: str, dashboard_id: int) -> None:
 # project's file types.
 # ---------------------------------------------------------------------------
 
-# Gold is row-level (as-is, no GROUP BY anywhere in pipeline/sql/gold/)
-# -- every aggregation below happens in the question's own SQL, reading
-# straight from gold's per-visit/per-admission rows.
+# Gold is a star-style model: dim_/bridge_ reference tables, row-level
+# fact_ tables, and a few agg_ tables (pipeline/sql/gold/). Cards read facts
+# unless an agg_ table already holds exactly what they show.
 
 
 def _median_scalar_sql(column: str, table: str, filter_lines: str) -> str:
@@ -407,7 +407,7 @@ def _median_grouped_sql(
         "WITH ranked AS (\n"
         f"    SELECT {group_expr} AS grp,\n"
         f"{window_cols}\n"
-        "    FROM gold.patient_waiting_time_statistics_op\n"
+        "    FROM gold.fact_opd_waiting_time\n"
         "    WHERE 1=1\n"
         f"    {where_lines}\n"
         ")\n"
@@ -442,8 +442,8 @@ QUESTIONS = [
         # (the shared filter's own default) made this trend chart
         # degenerate to one point, not useful for a "trend". No longer
         # needs a field-id lookup, so it moved back to this static list.
-        "outpatientstatistics", "แนวโน้มผู้ป่วยนอกรายวัน", "line",
-        "SELECT `date`, COUNT(*) AS visit_count FROM gold.outpatientstatistics "
+        "agg_opd_visit_daily", "แนวโน้มผู้ป่วยนอกรายวัน", "line",
+        "SELECT `date`, CAST(SUM(visit_count) AS SIGNED) AS visit_count FROM gold.agg_opd_visit_daily "
         "WHERE `date` >= DATE_SUB(CURDATE(), INTERVAL 6 DAY) AND `date` <= CURDATE() "
         "GROUP BY `date` ORDER BY `date`",
         "Daily OPD visit volume for the last 7 days only (CURDATE()-relative -- a rolling window, not "
@@ -455,7 +455,7 @@ QUESTIONS = [
         # explicitly reverted to a fixed CURDATE()-relative window for
         # the same reason -- a single-day filter default made this
         # trend chart degenerate to one point.
-        "patient_waiting_time_statistics_op", "กราฟแสดงระยะเวลารอคอยรายวัน (นาที) แยกแต่ละขั้นตอน", "line",
+        "fact_opd_waiting_time", "กราฟแสดงระยะเวลารอคอยรายวัน (นาที) แยกแต่ละขั้นตอน", "line",
         _median_grouped_sql(
             "visit_date", "visit_date", WAIT_STAGE_COLUMNS,
             "AND DATE(visit_date) >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)\n    AND DATE(visit_date) <= CURDATE()",
@@ -469,8 +469,8 @@ QUESTIONS = [
     # --- Orphaned since "OPD POV" was deleted (not archived in Metabase
     # itself -- it just isn't on any dashboard right now) ----------------
     (
-        "outpatientstatistics", "OPD: Age Distribution", "bar",
-        "SELECT age, COUNT(*) AS visit_count FROM gold.outpatientstatistics "
+        "fact_opd_visit", "OPD: Age Distribution", "bar",
+        "SELECT age, COUNT(*) AS visit_count FROM gold.fact_opd_visit "
         "WHERE age IS NOT NULL AND age != '' GROUP BY age ORDER BY age",
         "OPD visit count per age band. String ordering matches chronological order here because every band "
         "is zero-padded two digits (00-04, 05-09, ..., 60+).",
@@ -479,13 +479,13 @@ QUESTIONS = [
 
 # The 13 "โรคติดต่ออันตราย" (dangerous communicable diseases, Communicable
 # Disease Act B.E. 2558) in the same order as their disease_id (1-13) in
-# pipeline/sql/gold/17_dangerous_disease_13_map.sql -- kept here too so
+# pipeline/sql/gold/04_dim_dangerous_disease.sql -- kept here too so
 # the 13 trend cards (and their dashboard layout below) can be generated
 # in a loop instead of by hand. Referenced directly inside the DASHBOARDS
 # literal below, so it must be defined before DASHBOARDS, not alongside
 # the rest of build_disease_surveillance_questions() further down.
-# name_th must match gold.dangerous_disease_catalog.name_th exactly
-# (pipeline/sql/gold/17_dangerous_disease_13_map.sql) -- it's what the
+# name_th must match gold.dim_dangerous_disease.name_th exactly
+# (pipeline/sql/gold/04_dim_dangerous_disease.sql) -- it's what the
 # card titles/dashboard labels show; name_en is kept only for the SQL
 # comment text, not shown anywhere in the UI.
 DANGEROUS_DISEASES_13 = [
@@ -573,8 +573,8 @@ DASHBOARDS = {
     # A dict value here (tab name -> item list, each list using the
     # same two item shapes as a flat dashboard) signals a tabbed
     # dashboard to create_dashboard() -- see there. OPD-only by explicit
-    # requirement -- nothing here reads patient_on_wards or
-    # discharged_patient_list (both IPD-side).
+    # requirement -- nothing here reads fact_ipd_admission or
+    # fact_ipd_discharge (both IPD-side).
     #
     # Every card in every tab except "เวลารอคอย" (and two named
     # exceptions within it) is wired to the two shared filters
@@ -675,7 +675,7 @@ DASHBOARDS = {
         ],
         # New tab -- revenuebypayoropd.csv (monthly snapshot, see
         # build_revenue_questions()). OPD-only by the same explicit
-        # requirement as the rest of this dashboard: gold.revenue_by_payor_ipd
+        # requirement as the rest of this dashboard: the IPD rows of gold.fact_revenue_by_payor
         # is built/ingested but deliberately has no card anywhere yet.
         "รายได้": [
             ("รายได้รวมเดือนล่าสุด (OPD)", 0, 0, 6, 4),
@@ -956,28 +956,26 @@ def create_dashboard(
 # that month's ranking only. ปีงบประมาณ is also optional, added later
 # (see wire_monthly_report_filters()) to narrow further by fiscal year
 # without disturbing the เดือน wiring these already had -- it uses
-# outpatientstatistics/patient_on_wards' own `fiscal_year` column
+# fact_opd_visit/fact_ipd_admission' own `fiscal_year` column
 # directly (equality), same as every other card sourced from those two
-# tables. LIMIT 10 on the OPD one (not 20, unlike the other three) --
-# captured as the person set it in the GUI, matching the real hospital
-# report's own "10 อันดับ" framing (the IPD one and both 3-month
-# variants were never changed from their original LIMIT 20).
+# tables. All four ICD-10 rank cards show the top 10,
+# matching the hospital report's own "10 อันดับ" framing.
 ICD10_RANK_OPD_SQL = (
     "SELECT ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC) AS `rank`, icd10, "
-    "COALESCE(problem, '(no description available)') AS problem, "
+    "COALESCE(opd_problem, '(no description available)') AS problem, "
     "COUNT(DISTINCT hn) AS distinct_patients, COUNT(*) AS visit_count "
-    "FROM gold.outpatientstatistics "
+    "FROM gold.fact_opd_visit LEFT JOIN gold.dim_diagnosis USING (icd10) "
     "WHERE icd10 IS NOT NULL [[AND {{opd_month}}]] [[AND fiscal_year = {{fiscal_year}}]] "
-    "GROUP BY icd10, problem ORDER BY visit_count DESC LIMIT 10"
+    "GROUP BY icd10, opd_problem ORDER BY visit_count DESC LIMIT 10"
 )
 
 ICD10_RANK_IPD_SQL = (
     "SELECT ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC) AS `rank`, icd10, "
-    "COALESCE(problem, '(no description available)') AS problem, "
+    "COALESCE(ipd_problem, '(no description available)') AS problem, "
     "COUNT(DISTINCT hn) AS distinct_patients, COUNT(*) AS admission_count "
-    "FROM gold.patient_on_wards "
+    "FROM gold.fact_ipd_admission LEFT JOIN gold.dim_diagnosis USING (icd10) "
     "WHERE icd10 IS NOT NULL [[AND {{ipd_month}}]] [[AND fiscal_year = {{fiscal_year}}]] "
-    "GROUP BY icd10, problem ORDER BY admission_count DESC LIMIT 20"
+    "GROUP BY icd10, ipd_problem ORDER BY admission_count DESC LIMIT 10"
 )
 
 ICD10_RANK_OPD_NAME = "10 อันดับโรคผู้ป่วยนอกรายเดือน"  # renamed in the GUI from "ICD-10 Rank - OPD (by Month)"
@@ -992,26 +990,26 @@ ICD10_RANK_IPD_NAME = "10 อันดับโรคผู้ป่วยใน
 #   window end   (exclusive): first day of the current month
 ICD10_RANK_OPD_3MO_SQL = (
     "SELECT ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC) AS `rank`, icd10, "
-    "COALESCE(problem, '(no description available)') AS problem, "
+    "COALESCE(opd_problem, '(no description available)') AS problem, "
     "COUNT(DISTINCT hn) AS distinct_patients, COUNT(*) AS visit_count "
-    "FROM gold.outpatientstatistics "
+    "FROM gold.fact_opd_visit LEFT JOIN gold.dim_diagnosis USING (icd10) "
     "WHERE icd10 IS NOT NULL "
     "AND `date` >= DATE_SUB(DATE_FORMAT(CURDATE(), '%Y-%m-01'), INTERVAL 3 MONTH) "
     "AND `date` < DATE_FORMAT(CURDATE(), '%Y-%m-01') "
     "[[AND fiscal_year = {{fiscal_year}}]] "
-    "GROUP BY icd10, problem ORDER BY visit_count DESC LIMIT 20"
+    "GROUP BY icd10, opd_problem ORDER BY visit_count DESC LIMIT 10"
 )
 
 ICD10_RANK_IPD_3MO_SQL = (
     "SELECT ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC) AS `rank`, icd10, "
-    "COALESCE(problem, '(no description available)') AS problem, "
+    "COALESCE(ipd_problem, '(no description available)') AS problem, "
     "COUNT(DISTINCT hn) AS distinct_patients, COUNT(*) AS admission_count "
-    "FROM gold.patient_on_wards "
+    "FROM gold.fact_ipd_admission LEFT JOIN gold.dim_diagnosis USING (icd10) "
     "WHERE icd10 IS NOT NULL "
     "AND `date` >= DATE_SUB(DATE_FORMAT(CURDATE(), '%Y-%m-01'), INTERVAL 3 MONTH) "
     "AND `date` < DATE_FORMAT(CURDATE(), '%Y-%m-01') "
     "[[AND fiscal_year = {{fiscal_year}}]] "
-    "GROUP BY icd10, problem ORDER BY admission_count DESC LIMIT 20"
+    "GROUP BY icd10, ipd_problem ORDER BY admission_count DESC LIMIT 10"
 )
 
 ICD10_RANK_OPD_3MO_NAME = "10 อันดับโรคผู้ป่วยนอกย้อนหลัง 3 เดือน"  # renamed from "ICD-10 Rank - OPD (Last 3 Full Months)"
@@ -1079,7 +1077,7 @@ def wire_shared_month_filter(
 # across nearly every card in it. ปีงบประมาณ can't be a Field Filter --
 # a Buddhist fiscal year doesn't map onto a single column value, so each
 # card computes its own Gregorian boundary inline from the picked year
-# via _fy_clause() below (except outpatientstatistics/patient_on_wards
+# via _fy_clause() below (except fact_opd_visit/fact_ipd_admission
 # cards elsewhere in this file, which already have a real `fiscal_year`
 # column and don't need this). กรองระหว่างวัน IS a real Field Filter
 # (date/all-options) bound to each card's own date column.
@@ -1105,7 +1103,7 @@ def _dr_tag(tag_name: str, field_id: int) -> dict:
 def _fy_clause(col: str, tag: str = "fiscal_year") -> str:
     """Optional [[AND ...]] block computing a Thai fiscal year's
     Gregorian boundary from a plain text parameter -- same Buddhist-year
-    convention as gold.outpatientstatistics.fiscal_year's own comment
+    convention as gold.fact_opd_visit.fiscal_year's own comment
     (Oct-Dec rolls into the NEXT Buddhist year)."""
     return (
         "[[AND " + col + " >= STR_TO_DATE(CONCAT(CAST({{" + tag + "}} AS SIGNED) - 544, '-10-01'), '%Y-%m-%d')"
@@ -1120,26 +1118,26 @@ def build_opd_filterable_questions(session: str, db_id: int, card_ids_by_name: d
     field-id lookup) plus 13 brand-new ones. Mutates `card_ids_by_name`
     in place, same contract as the QUESTIONS loop in main().
     """
-    op_date = get_field_id(session, db_id, "outpatientstatistics", "date")
-    ap_date = get_field_id(session, db_id, "appointment_list", "date")
-    wt_date = get_field_id(session, db_id, "patient_waiting_time_statistics_op", "visit_date")
-    ro_date = get_field_id(session, db_id, "referoutstatistic", "visit_date")
-    r48_date = get_field_id(session, db_id, "revisit_48hr", "last_visit_date")
-    r72_date = get_field_id(session, db_id, "revisit_72hr", "revisit_date")
-    pow_date = get_field_id(session, db_id, "patient_on_wards", "date")
+    op_date = get_field_id(session, db_id, "fact_opd_visit", "date")
+    ap_date = get_field_id(session, db_id, "fact_appointment", "date")
+    wt_date = get_field_id(session, db_id, "fact_opd_waiting_time", "visit_date")
+    ro_date = get_field_id(session, db_id, "fact_referral", "visit_date")
+    r48_date = get_field_id(session, db_id, "fact_revisit_48hr", "last_visit_date")
+    r72_date = get_field_id(session, db_id, "fact_revisit_72hr", "revisit_date")
+    pow_date = get_field_id(session, db_id, "fact_ipd_admission", "date")
 
     def make(name, display, sql, tags, description):
         card_ids_by_name[name] = create_question(session, db_id, name, display, sql, description, template_tags=tags)
 
     # --- edited cards (both filters, unless noted) ---
     make("ผู้ป่วยนอกรวม (เคส)", "scalar",
-         "SELECT COUNT(*) AS opd_visits\nFROM gold.outpatientstatistics\nWHERE 1=1\n"
+         "SELECT COUNT(*) AS opd_visits\nFROM gold.fact_opd_visit\nWHERE 1=1\n"
          "[[AND fiscal_year = {{fiscal_year}}]]\n[[AND {{date_range}}]]",
          {"fiscal_year": _fy_tag(), "date_range": _dr_tag("date_range", op_date)},
          "Total OPD visits in the selected fiscal year / date range (defaults to today).")
 
     make("ผู้ป่วยนัดหมายทั้งหมด", "scalar",
-         "SELECT COUNT(*) AS appointments\nFROM gold.appointment_list\nWHERE 1=1\n"
+         "SELECT COUNT(*) AS appointments\nFROM gold.fact_appointment\nWHERE 1=1\n"
          + _fy_clause("`date`") + "\n[[AND {{date_range}}]]",
          {"fiscal_year": _fy_tag(), "date_range": _dr_tag("date_range", ap_date)},
          "Total scheduled OPD appointments in the selected fiscal year / date range (defaults to today).")
@@ -1152,13 +1150,13 @@ def build_opd_filterable_questions(session: str, db_id: int, card_ids_by_name: d
          # actually opening the dashboard with the default "today"
          # filter, not just checking the query result shape.
          "SELECT COALESCE(ROUND(100.0 * SUM(CASE WHEN status = 'no-show' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 1), 0) AS noshow_rate_pct\n"
-         "FROM gold.appointment_list\nWHERE 1=1\n" + _fy_clause("`date`") + "\n[[AND {{date_range}}]]",
+         "FROM gold.fact_appointment\nWHERE 1=1\n" + _fy_clause("`date`") + "\n[[AND {{date_range}}]]",
          {"fiscal_year": _fy_tag(), "date_range": _dr_tag("date_range", ap_date)},
          "Share of scheduled appointments where the patient did not show up, in the selected period.")
 
     make("เวลารอคอย ME (นาที)", "scalar",
          _median_scalar_sql(
-             "total_wait_min", "gold.patient_waiting_time_statistics_op",
+             "total_wait_min", "gold.fact_opd_waiting_time",
              _fy_clause("visit_date") + "\n    [[AND {{date_range}}]]",
          ),
          {"fiscal_year": _fy_tag(), "date_range": _dr_tag("date_range", wt_date)},
@@ -1166,7 +1164,7 @@ def build_opd_filterable_questions(session: str, db_id: int, card_ids_by_name: d
          "period.")
 
     make("สัดส่วนผู้ป่วยนอกตามสิทธิการรักษา", "pie",
-         "SELECT payor, COUNT(*) AS visit_count\nFROM gold.outpatientstatistics\nWHERE payor IS NOT NULL\n"
+         "SELECT payor, COUNT(*) AS visit_count\nFROM gold.fact_opd_visit\nWHERE payor IS NOT NULL\n"
          "[[AND fiscal_year = {{fiscal_year}}]]\n[[AND {{date_range}}]]\nGROUP BY payor ORDER BY visit_count DESC",
          {"fiscal_year": _fy_tag(), "date_range": _dr_tag("date_range", op_date)},
          "OPD visit share by payor scheme, in the selected fiscal year / date range.")
@@ -1182,7 +1180,7 @@ def build_opd_filterable_questions(session: str, db_id: int, card_ids_by_name: d
     for name, (col, description) in stage_cols.items():
         make(name, "scalar",
              _median_scalar_sql(
-                 col, "gold.patient_waiting_time_statistics_op",
+                 col, "gold.fact_opd_waiting_time",
                  _fy_clause("visit_date") + "\n    [[AND {{date_range}}]]",
              ),
              {"fiscal_year": _fy_tag(), "date_range": _dr_tag("date_range", wt_date)}, description)
@@ -1216,10 +1214,10 @@ def build_opd_filterable_questions(session: str, db_id: int, card_ids_by_name: d
     # registration-time view. Renamed (dropped "วันนี้" since it's no
     # longer always today) when this one was filter-wired.
     make("สถิติจำนวนผู้เข้ารับบริการ OPD รายชั่วโมง (ลงทะเบียน)", "line",
-         "SELECT h.hour_label AS hour_of_day, COUNT(patient_waiting_time_statistics_op.`regis`) AS total_registrations\n"
-         "FROM gold.hours_of_day h\nLEFT JOIN gold.patient_waiting_time_statistics_op\n"
-         "    ON HOUR(patient_waiting_time_statistics_op.`regis`) = h.hour_of_day\n"
-         "    " + _fy_clause("patient_waiting_time_statistics_op.visit_date") + "\n"
+         "SELECT h.hour_label AS hour_of_day, COUNT(fact_opd_waiting_time.`regis`) AS total_registrations\n"
+         "FROM gold.dim_hour h\nLEFT JOIN gold.fact_opd_waiting_time\n"
+         "    ON HOUR(fact_opd_waiting_time.`regis`) = h.hour_of_day\n"
+         "    " + _fy_clause("fact_opd_waiting_time.visit_date") + "\n"
          "    [[AND {{date_range}}]]\nGROUP BY h.hour_of_day, h.hour_label\nORDER BY h.hour_of_day",
          {"fiscal_year": _fy_tag(), "date_range": _dr_tag("date_range", wt_date)},
          "OPD registrations by hour, keyed on regis (registration time). Responds to the shared "
@@ -1228,19 +1226,19 @@ def build_opd_filterable_questions(session: str, db_id: int, card_ids_by_name: d
 
     # --- brand-new cards ---
     make("การส่งต่อผู้ป่วยรวม (ครั้ง)", "scalar",
-         "SELECT COUNT(*) AS referrals_out\nFROM gold.referoutstatistic\nWHERE 1=1\n"
+         "SELECT COUNT(*) AS referrals_out\nFROM gold.fact_referral\nWHERE 1=1\n"
          + _fy_clause("visit_date") + "\n[[AND {{date_range}}]]",
          {"fiscal_year": _fy_tag(), "date_range": _dr_tag("date_range", ro_date)},
          "Total OPD visits referred out to another facility, in the selected period.")
 
     make("ผู้ป่วยที่ได้รับบริการ (ไม่ซ้ำ)", "scalar",
-         "SELECT COUNT(DISTINCT hn) AS distinct_patients\nFROM gold.outpatientstatistics\nWHERE 1=1\n"
+         "SELECT COUNT(DISTINCT hn) AS distinct_patients\nFROM gold.fact_opd_visit\nWHERE 1=1\n"
          "[[AND fiscal_year = {{fiscal_year}}]]\n[[AND {{date_range}}]]",
          {"fiscal_year": _fy_tag(), "date_range": _dr_tag("date_range", op_date)},
          "Distinct OPD patients (by hashed HN) served in the selected fiscal year / date range.")
 
     make("สัดส่วนสถานะการนัดหมาย", "pie",
-         "SELECT status, COUNT(*) AS appointment_count\nFROM gold.appointment_list\nWHERE status IS NOT NULL\n"
+         "SELECT status, COUNT(*) AS appointment_count\nFROM gold.fact_appointment\nWHERE status IS NOT NULL\n"
          + _fy_clause("`date`") + "\n[[AND {{date_range}}]]\nGROUP BY status ORDER BY appointment_count DESC",
          {"fiscal_year": _fy_tag(), "date_range": _dr_tag("date_range", ap_date)},
          "Share of appointments by outcome status, in the selected period.")
@@ -1252,36 +1250,36 @@ def build_opd_filterable_questions(session: str, db_id: int, card_ids_by_name: d
     make("อัตราการขาดนัดรายเดือน", "line",
          "SELECT DATE_FORMAT(`date`, '%Y-%m') AS `month`, "
          "ROUND(100.0 * SUM(CASE WHEN status = 'no-show' THEN 1 ELSE 0 END) / COUNT(*), 1) AS noshow_rate_pct\n"
-         "FROM gold.appointment_list\nWHERE 1=1\n" + _fy_clause("`date`") + "\n"
+         "FROM gold.fact_appointment\nWHERE 1=1\n" + _fy_clause("`date`") + "\n"
          "GROUP BY `month` ORDER BY `month`",
          {"fiscal_year": _fy_tag()},
          "Monthly no-show rate trend, in the selected fiscal year only -- not filterable by กรองระหว่างวัน, "
          "by explicit request.")
 
     make("สถานที่ที่ถูกส่งต่อบ่อยที่สุด", "bar",
-         "SELECT refer_to, COUNT(*) AS referral_count\nFROM gold.referoutstatistic\nWHERE refer_to IS NOT NULL\n"
+         "SELECT refer_to, COUNT(*) AS referral_count\nFROM gold.fact_referral\nWHERE refer_to IS NOT NULL\n"
          + _fy_clause("visit_date") + "\n[[AND {{date_range}}]]\nGROUP BY refer_to ORDER BY referral_count DESC",
          {"fiscal_year": _fy_tag(), "date_range": _dr_tag("date_range", ro_date)},
          "Most common referral-out destinations, in the selected period.")
 
     # Same ปีงบประมาณ-only treatment as อัตราการขาดนัดรายเดือน above.
     make("แนวโน้มผู้ป่วยนอกรายเดือน", "line",
-         "SELECT DATE_FORMAT(`date`, '%Y-%m') AS `month`, COUNT(*) AS visit_count\n"
-         "FROM gold.outpatientstatistics\nWHERE 1=1\n[[AND fiscal_year = {{fiscal_year}}]]\n"
+         "SELECT DATE_FORMAT(`date`, '%Y-%m') AS `month`, CAST(SUM(visit_count) AS SIGNED) AS visit_count\n"
+         "FROM gold.agg_opd_visit_daily\nWHERE 1=1\n[[AND fiscal_year = {{fiscal_year}}]]\n"
          "GROUP BY `month` ORDER BY `month`",
          {"fiscal_year": _fy_tag()},
          "Monthly OPD visit volume trend, in the selected fiscal year only -- not filterable by "
          "กรองระหว่างวัน, by explicit request.")
 
     make("จำนวนผู้ป่วยกลับมารักษาซ้ำภายใน 48 ชม.", "scalar",
-         "SELECT COUNT(*) AS revisit_48hr_count\nFROM gold.revisit_48hr\nWHERE 1=1\n"
+         "SELECT COUNT(*) AS revisit_48hr_count\nFROM gold.fact_revisit_48hr\nWHERE 1=1\n"
          + _fy_clause("last_visit_date") + "\n[[AND {{date_range}}]]",
          {"fiscal_year": _fy_tag(), "date_range": _dr_tag("date_range", r48_date)},
          "Count of unplanned OPD revisits within 48 hours. Filtered by the PRIOR visit's date -- this "
          "report shape has no column for the revisit's own date.")
 
     make("จำนวนผู้ป่วยกลับมารักษาซ้ำภายใน 72 ชม.", "scalar",
-         "SELECT COUNT(*) AS revisit_72hr_count\nFROM gold.revisit_72hr\nWHERE 1=1\n"
+         "SELECT COUNT(*) AS revisit_72hr_count\nFROM gold.fact_revisit_72hr\nWHERE 1=1\n"
          + _fy_clause("revisit_date") + "\n[[AND {{date_range}}]]",
          {"fiscal_year": _fy_tag(), "date_range": _dr_tag("date_range", r72_date)},
          "Count of unplanned OPD revisits within 72 hours, filtered by the revisit's own date.")
@@ -1301,11 +1299,11 @@ def build_opd_filterable_questions(session: str, db_id: int, card_ids_by_name: d
     # UNION branches -- same value, substituted twice, one mapping.
     make("แนวโน้มผู้ป่วยกลับมารักษาซ้ำรายเดือน", "bar",
          "SELECT DATE_FORMAT(last_visit_date, '%Y-%m') AS `month`, '48hr' AS revisit_kind, COUNT(*) AS revisit_count\n"
-         "FROM gold.revisit_48hr\nWHERE last_visit_date IS NOT NULL\n"
+         "FROM gold.fact_revisit_48hr\nWHERE last_visit_date IS NOT NULL\n"
          + _fy_clause("last_visit_date") + "\nGROUP BY `month`\n"
          "UNION ALL\n"
          "SELECT DATE_FORMAT(revisit_date, '%Y-%m') AS `month`, '72hr' AS revisit_kind, COUNT(*) AS revisit_count\n"
-         "FROM gold.revisit_72hr\nWHERE revisit_date IS NOT NULL\n"
+         "FROM gold.fact_revisit_72hr\nWHERE revisit_date IS NOT NULL\n"
          + _fy_clause("revisit_date") + "\nGROUP BY `month`\n"
          "ORDER BY `month`",
          {"fiscal_year": _fy_tag()},
@@ -1315,14 +1313,14 @@ def build_opd_filterable_questions(session: str, db_id: int, card_ids_by_name: d
          "filtered by the revisit's own date.")
 
     make("สัดส่วนประเภทการส่งต่อ", "pie",
-         "SELECT refer_category, COUNT(*) AS referral_count\nFROM gold.referoutstatistic\n"
+         "SELECT refer_category, COUNT(*) AS referral_count\nFROM gold.fact_referral\n"
          "WHERE refer_category IS NOT NULL\n" + _fy_clause("visit_date") + "\n[[AND {{date_range}}]]\n"
          "GROUP BY refer_category",
          {"fiscal_year": _fy_tag(), "date_range": _dr_tag("date_range", ro_date)},
          "Share of referrals-out by urgency category, in the selected period.")
 
     make("สาเหตุการส่งต่อผู้ป่วย", "pie",
-         "SELECT cause, COUNT(*) AS referral_count\nFROM gold.referoutstatistic\nWHERE cause IS NOT NULL\n"
+         "SELECT cause, COUNT(*) AS referral_count\nFROM gold.fact_referral\nWHERE cause IS NOT NULL\n"
          + _fy_clause("visit_date") + "\n[[AND {{date_range}}]]\nGROUP BY cause ORDER BY referral_count DESC",
          {"fiscal_year": _fy_tag(), "date_range": _dr_tag("date_range", ro_date)},
          "Share of referrals-out by stated cause (specialist need, equipment, bed capacity, patient "
@@ -1334,7 +1332,7 @@ def build_opd_filterable_questions(session: str, db_id: int, card_ids_by_name: d
     make("แนวโน้มอัตราการส่งต่อฉุกเฉินรายเดือน", "line",
          "SELECT DATE_FORMAT(visit_date, '%Y-%m') AS `month`, "
          "ROUND(100.0 * SUM(CASE WHEN refer_category = 'emergency' THEN 1 ELSE 0 END) / COUNT(*), 1) AS emergency_rate_pct\n"
-         "FROM gold.referoutstatistic\nWHERE 1=1\n" + _fy_clause("visit_date") + "\n"
+         "FROM gold.fact_referral\nWHERE 1=1\n" + _fy_clause("visit_date") + "\n"
          "GROUP BY `month` ORDER BY `month`",
          {"fiscal_year": _fy_tag()},
          "Monthly trend of the share of referrals-out categorized as emergency, in the selected fiscal year "
@@ -1344,27 +1342,27 @@ def build_opd_filterable_questions(session: str, db_id: int, card_ids_by_name: d
     # placement"). The OPD one was later placed on Dashboard OPD's
     # "ภาพรวม" (see DASHBOARDS above) and wired to both shared filters;
     # the IPD one is still unplaced -- putting it here would break this
-    # dashboard's OPD-only scope. Both still use outpatientstatistics/
-    # patient_on_wards' own `fiscal_year` column directly (equality,
+    # dashboard's OPD-only scope. Both still use fact_opd_visit/
+    # fact_ipd_admission' own `fiscal_year` column directly (equality,
     # like the other cards sourced from those two tables), same reason
     # as everywhere else those tables are used in this file.
     make("10 อันดับโรคผู้ป่วยนอก", "table",
          "SELECT ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC) AS `rank`, icd10, "
-         "COALESCE(problem, '(no description available)') AS problem, "
+         "COALESCE(opd_problem, '(no description available)') AS problem, "
          "COUNT(DISTINCT hn) AS distinct_patients, COUNT(*) AS visit_count\n"
-         "FROM gold.outpatientstatistics\nWHERE icd10 IS NOT NULL\n"
+         "FROM gold.fact_opd_visit LEFT JOIN gold.dim_diagnosis USING (icd10)\nWHERE icd10 IS NOT NULL\n"
          "[[AND fiscal_year = {{fiscal_year}}]]\n[[AND {{date_range}}]]\n"
-         "GROUP BY icd10, problem ORDER BY visit_count DESC LIMIT 10",
+         "GROUP BY icd10, opd_problem ORDER BY visit_count DESC LIMIT 10",
          {"fiscal_year": _fy_tag(), "date_range": _dr_tag("date_range", op_date)},
          "Top 10 OPD diagnoses by visit count, in the selected fiscal year / date range (defaults to today).")
 
     make("10 อันดับโรคผู้ป่วยใน", "table",
          "SELECT ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC) AS `rank`, icd10, "
-         "COALESCE(problem, '(no description available)') AS problem, "
+         "COALESCE(ipd_problem, '(no description available)') AS problem, "
          "COUNT(DISTINCT hn) AS distinct_patients, COUNT(*) AS admission_count\n"
-         "FROM gold.patient_on_wards\nWHERE icd10 IS NOT NULL\n"
+         "FROM gold.fact_ipd_admission LEFT JOIN gold.dim_diagnosis USING (icd10)\nWHERE icd10 IS NOT NULL\n"
          "[[AND fiscal_year = {{fiscal_year}}]]\n[[AND {{date_range}}]]\n"
-         "GROUP BY icd10, problem ORDER BY admission_count DESC LIMIT 10",
+         "GROUP BY icd10, ipd_problem ORDER BY admission_count DESC LIMIT 10",
          {"fiscal_year": _fy_tag(), "date_range": _dr_tag("date_range", pow_date)},
          "Top 10 IPD diagnoses by admission count, in the selected fiscal year / date range (defaults to today).")
 
@@ -1395,7 +1393,7 @@ def build_opd_filterable_questions(session: str, db_id: int, card_ids_by_name: d
 #     sutures" at #3 -- a genuine catalog gap, not an oversight).
 # ---------------------------------------------------------------------------
 def build_monthly_report_questions(session: str, db_id: int, card_ids_by_name: dict[str, int]) -> None:
-    op_date = get_field_id(session, db_id, "outpatientstatistics", "date")
+    op_date = get_field_id(session, db_id, "fact_opd_visit", "date")
 
     def month_tag(name, field_id):
         return {
@@ -1422,12 +1420,12 @@ def build_monthly_report_questions(session: str, db_id: int, card_ids_by_name: d
          "    SUM(CASE WHEN source = 'IPD' THEN 1 ELSE 0 END) AS ipd_count,\n"
          "    COUNT(*) AS total_count\n"
          "FROM (\n"
-         "    SELECT payor, 'OPD' AS source FROM gold.outpatientstatistics\n"
+         "    SELECT payor, 'OPD' AS source FROM gold.fact_opd_visit\n"
          "    WHERE payor IS NOT NULL\n"
          "    [[AND `date` >= STR_TO_DATE(CONCAT({{month}}, '-01'), '%Y-%m-%d')\n"
          "      AND `date` < DATE_ADD(STR_TO_DATE(CONCAT({{month}}, '-01'), '%Y-%m-%d'), INTERVAL 1 MONTH)]]\n"
          "    UNION ALL\n"
-         "    SELECT payor, 'IPD' AS source FROM gold.patient_on_wards\n"
+         "    SELECT payor, 'IPD' AS source FROM gold.fact_ipd_admission\n"
          "    WHERE payor IS NOT NULL\n"
          "    [[AND `date` >= STR_TO_DATE(CONCAT({{month}}, '-01'), '%Y-%m-%d')\n"
          "      AND `date` < DATE_ADD(STR_TO_DATE(CONCAT({{month}}, '-01'), '%Y-%m-%d'), INTERVAL 1 MONTH)]]\n"
@@ -1441,10 +1439,10 @@ def build_monthly_report_questions(session: str, db_id: int, card_ids_by_name: d
     make("สรุปการให้บริการแยกตามสิทธิการรักษา (ย้อนหลัง 3 เดือน)", "pivot",
          "SELECT payor, DATE_FORMAT(`date`, '%Y-%m') AS month, COUNT(*) AS total_count\n"
          "FROM (\n"
-         "    SELECT `date`, payor FROM gold.outpatientstatistics\n"
+         "    SELECT `date`, payor FROM gold.fact_opd_visit\n"
          "    WHERE payor IS NOT NULL AND `date` >= DATE_SUB(CURDATE(), INTERVAL 2 MONTH)\n"
          "    UNION ALL\n"
-         "    SELECT `date`, payor FROM gold.patient_on_wards\n"
+         "    SELECT `date`, payor FROM gold.fact_ipd_admission\n"
          "    WHERE payor IS NOT NULL AND `date` >= DATE_SUB(CURDATE(), INTERVAL 2 MONTH)\n"
          ") combined\nGROUP BY payor, month\nORDER BY payor, month",
          {},
@@ -1456,7 +1454,7 @@ def build_monthly_report_questions(session: str, db_id: int, card_ids_by_name: d
 
     make("จำนวนนักศึกษาที่เข้ารับบริการ (รายเดือน)", "table",
          "SELECT COUNT(DISTINCT hn) AS student_count, COUNT(*) AS visit_count\n"
-         "FROM gold.outpatientstatistics\nWHERE payor LIKE 'นักศึกษา%'\n[[AND {{month}}]]",
+         "FROM gold.fact_opd_visit\nWHERE payor LIKE 'นักศึกษา%'\n[[AND {{month}}]]",
          {"month": month_tag("month", op_date)},
          "Distinct student patients and visit count (payor = นักศึกษา*), for the selected month. Approximates "
          "the PDF's 'จำนวนนักศึกษาที่เข้ารับการล้างแผล' -- counts ALL student OPD visits, not wound-dressing "
@@ -1465,7 +1463,7 @@ def build_monthly_report_questions(session: str, db_id: int, card_ids_by_name: d
 
     make("จำนวนนักศึกษาที่เข้ารับบริการ (ย้อนหลัง 3 เดือน)", "line",
          "SELECT DATE_FORMAT(`date`, '%Y-%m') AS month, COUNT(DISTINCT hn) AS student_count, COUNT(*) AS visit_count\n"
-         "FROM gold.outpatientstatistics\n"
+         "FROM gold.fact_opd_visit\n"
          "WHERE payor LIKE 'นักศึกษา%' AND `date` >= DATE_SUB(CURDATE(), INTERVAL 2 MONTH)\nGROUP BY month ORDER BY month",
          {},
          "Same as above, trailing 3 calendar months including the current (partial) month -- CURDATE()-"
@@ -1474,19 +1472,19 @@ def build_monthly_report_questions(session: str, db_id: int, card_ids_by_name: d
 
     make("อัตราการส่งต่อผู้ป่วย (รายเดือน)", "table",
          "SELECT\n"
-         "    (SELECT COUNT(*) FROM gold.referoutstatistic WHERE 1=1\n"
+         "    (SELECT COUNT(*) FROM gold.fact_referral WHERE 1=1\n"
          "     [[AND visit_date >= STR_TO_DATE(CONCAT({{month}}, '-01'), '%Y-%m-%d')\n"
          "       AND visit_date < DATE_ADD(STR_TO_DATE(CONCAT({{month}}, '-01'), '%Y-%m-%d'), INTERVAL 1 MONTH)]]\n"
          "    ) AS refer_count,\n"
-         "    (SELECT COUNT(*) FROM gold.outpatientstatistics WHERE 1=1\n"
+         "    (SELECT COUNT(*) FROM gold.fact_opd_visit WHERE 1=1\n"
          "     [[AND `date` >= STR_TO_DATE(CONCAT({{month}}, '-01'), '%Y-%m-%d')\n"
          "       AND `date` < DATE_ADD(STR_TO_DATE(CONCAT({{month}}, '-01'), '%Y-%m-%d'), INTERVAL 1 MONTH)]]\n"
          "    ) AS opd_count,\n"
-         "    ROUND(100.0 * (SELECT COUNT(*) FROM gold.referoutstatistic WHERE 1=1\n"
+         "    ROUND(100.0 * (SELECT COUNT(*) FROM gold.fact_referral WHERE 1=1\n"
          "     [[AND visit_date >= STR_TO_DATE(CONCAT({{month}}, '-01'), '%Y-%m-%d')\n"
          "       AND visit_date < DATE_ADD(STR_TO_DATE(CONCAT({{month}}, '-01'), '%Y-%m-%d'), INTERVAL 1 MONTH)]]\n"
          "    )\n"
-         "        / NULLIF((SELECT COUNT(*) FROM gold.outpatientstatistics WHERE 1=1\n"
+         "        / NULLIF((SELECT COUNT(*) FROM gold.fact_opd_visit WHERE 1=1\n"
          "     [[AND `date` >= STR_TO_DATE(CONCAT({{month}}, '-01'), '%Y-%m-%d')\n"
          "       AND `date` < DATE_ADD(STR_TO_DATE(CONCAT({{month}}, '-01'), '%Y-%m-%d'), INTERVAL 1 MONTH)]]\n"
          "    ), 0), 1\n"
@@ -1494,7 +1492,7 @@ def build_monthly_report_questions(session: str, db_id: int, card_ids_by_name: d
          {"month": text_month_tag("month")},
          "OPD referral-out rate (referrals / total OPD visits), for the selected month. Replicates the PDF's "
          "referral percentage split -- the fund-deduction cost table on the same PDF page isn't buildable, "
-         "no financial/fund columns exist in gold.referoutstatistic. Uses one shared plain-text month tag "
+         "no financial/fund columns exist in gold.fact_referral. Uses one shared plain-text month tag "
          "instead of two Field Filter tags, for the same reason as the payor-summary card above.")
 
     make("อัตราการส่งต่อผู้ป่วย (ย้อนหลัง 3 เดือน)", "line",
@@ -1502,10 +1500,10 @@ def build_monthly_report_questions(session: str, db_id: int, card_ids_by_name: d
          "    ROUND(100.0 * r.refer_count / NULLIF(o.opd_count, 0), 1) AS refer_rate_pct\n"
          "FROM (\n"
          "    SELECT DATE_FORMAT(visit_date, '%Y-%m') AS month, COUNT(*) AS refer_count\n"
-         "    FROM gold.referoutstatistic WHERE visit_date >= DATE_SUB(CURDATE(), INTERVAL 2 MONTH) GROUP BY month\n"
+         "    FROM gold.fact_referral WHERE visit_date >= DATE_SUB(CURDATE(), INTERVAL 2 MONTH) GROUP BY month\n"
          ") r\nJOIN (\n"
          "    SELECT DATE_FORMAT(`date`, '%Y-%m') AS month, COUNT(*) AS opd_count\n"
-         "    FROM gold.outpatientstatistics WHERE `date` >= DATE_SUB(CURDATE(), INTERVAL 2 MONTH) GROUP BY month\n"
+         "    FROM gold.fact_opd_visit WHERE `date` >= DATE_SUB(CURDATE(), INTERVAL 2 MONTH) GROUP BY month\n"
          ") o ON o.month = r.month\nORDER BY r.month",
          {},
          "Same as above, trailing 3 calendar months including the current (partial) month -- CURDATE()-"
@@ -1517,7 +1515,7 @@ def build_monthly_report_questions(session: str, db_id: int, card_ids_by_name: d
 # start, via MySQL's YEARWEEK(date, 0) -- mode 0 already defines a week as
 # starting Sunday, so it lines up with Thai epidemiological-week practice
 # with no extra conversion needed. "This/last epi-week" is always computed
-# from MAX(visit_date) in gold.disease_surveillance_events, via
+# from MAX(visit_date) in gold.fact_disease_event, via
 # DATE_SUB(d, INTERVAL (WEEKDAY(d) + 1) % 7 DAY) to get that date's epi-
 # week Sunday (WEEKDAY() is Monday=0..Sunday=6, so (WEEKDAY+1) % 7 is the
 # number of days back to the most recent Sunday) -- not CURDATE(), so this
@@ -1530,32 +1528,32 @@ def build_disease_surveillance_questions(session: str, db_id: int, card_ids_by_n
     506-code ranking table (latest vs previous epi-week, with rank
     change), one fiscal-year + 506-code-filterable weekly trend chart,
     and 13 "trend"-display cards (this epi-week vs last) for the 13
-    dangerous communicable diseases. See pipeline/sql/gold/16_* and 17_*
+    dangerous communicable diseases. See pipeline/sql/gold/03_* and 04_*
     for the underlying reference tables this all joins against, and
-    18_disease_surveillance_events.sql for the OPD+IPD union they join
+    43_fact_disease_event.sql for the OPD+IPD union they join
     to (row-level, so every GROUP BY/epi-week calc happens here, same
     as every other gold-backed card in this file).
     """
-    label_field_id = get_field_id(session, db_id, "disease_506_catalog", "label")
+    label_field_id = get_field_id(session, db_id, "dim_disease_506", "label")
 
     card_ids_by_name["อันดับโรคเฝ้าระวัง 506 (สัปดาห์นี้เทียบสัปดาห์ก่อน)"] = create_question(
         session, db_id, "อันดับโรคเฝ้าระวัง 506 (สัปดาห์นี้เทียบสัปดาห์ก่อน)", "table",
         "WITH bounds AS (\n"
         f"    SELECT {_EPI_WEEK_START_EXPR} AS cur_start\n"
-        "    FROM gold.disease_surveillance_events\n"
+        "    FROM gold.fact_disease_event\n"
         "),\n"
         "cur_counts AS (\n"
         "    SELECT m.code_506, COUNT(*) AS case_count\n"
-        "    FROM gold.disease_surveillance_events e\n"
-        "    JOIN gold.disease_506_icd10_map m ON m.icd10 = e.icd10\n"
+        "    FROM gold.fact_disease_event e\n"
+        "    JOIN gold.bridge_disease_506_icd10 m ON m.icd10 = e.icd10\n"
         "    CROSS JOIN bounds b\n"
         "    WHERE e.visit_date BETWEEN b.cur_start AND DATE_ADD(b.cur_start, INTERVAL 6 DAY)\n"
         "    GROUP BY m.code_506\n"
         "),\n"
         "prev_counts AS (\n"
         "    SELECT m.code_506, COUNT(*) AS case_count\n"
-        "    FROM gold.disease_surveillance_events e\n"
-        "    JOIN gold.disease_506_icd10_map m ON m.icd10 = e.icd10\n"
+        "    FROM gold.fact_disease_event e\n"
+        "    JOIN gold.bridge_disease_506_icd10 m ON m.icd10 = e.icd10\n"
         "    CROSS JOIN bounds b\n"
         "    WHERE e.visit_date BETWEEN DATE_SUB(b.cur_start, INTERVAL 7 DAY) AND DATE_SUB(b.cur_start, INTERVAL 1 DAY)\n"
         "    GROUP BY m.code_506\n"
@@ -1565,7 +1563,7 @@ def build_disease_surveillance_questions(session: str, db_id: int, card_ids_by_n
         "        COALESCE(cc.case_count, 0) AS cur_cases,\n"
         "        RANK() OVER (ORDER BY COALESCE(cc.case_count, 0) DESC) AS cur_rank,\n"
         "        RANK() OVER (ORDER BY COALESCE(pc.case_count, 0) DESC) AS prev_rank\n"
-        "    FROM gold.disease_506_catalog cat\n"
+        "    FROM gold.dim_disease_506 cat\n"
         "    LEFT JOIN cur_counts cc ON cc.code_506 = cat.code_506\n"
         "    LEFT JOIN prev_counts pc ON pc.code_506 = cat.code_506\n"
         ")\n"
@@ -1614,15 +1612,15 @@ def build_disease_surveillance_questions(session: str, db_id: int, card_ids_by_n
         "fy_weeks AS (SELECT DISTINCT YEARWEEK(d, 0) AS epi_week FROM fy_days),\n"
         "matching AS (\n"
         "    SELECT e.visit_date\n"
-        "    FROM gold.disease_surveillance_events e\n"
-        "    JOIN gold.disease_506_icd10_map m ON m.icd10 = e.icd10\n"
+        "    FROM gold.fact_disease_event e\n"
+        "    JOIN gold.bridge_disease_506_icd10 m ON m.icd10 = e.icd10\n"
         # Deliberately NOT aliased -- a Field Filter's [[AND {{tag}}]]
         # substitutes the fully-qualified "schema.table.column" it was
         # bound to verbatim, which only resolves if that exact table
         # name (not an alias) appears in the query (confirmed live:
         # aliasing this join as `c` produced "Unknown column
-        # 'disease_506_catalog.label' in 'where clause'").
-        "    JOIN gold.disease_506_catalog ON gold.disease_506_catalog.code_506 = m.code_506\n"
+        # 'dim_disease_506.label' in 'where clause'").
+        "    JOIN gold.dim_disease_506 ON gold.dim_disease_506.code_506 = m.code_506\n"
         "    WHERE e.fiscal_year = {{fiscal_year}}\n"
         "    [[AND {{disease_label}}]]\n"
         ")\n"
@@ -1645,7 +1643,7 @@ def build_disease_surveillance_questions(session: str, db_id: int, card_ids_by_n
             session, db_id, card_name, "smartscalar",
             "WITH bounds AS (\n"
             f"    SELECT {_EPI_WEEK_START_EXPR} AS cur_start\n"
-            "    FROM gold.disease_surveillance_events\n"
+            "    FROM gold.fact_disease_event\n"
             ")\n"
             "SELECT p.period_start, COUNT(e.icd10) AS case_count\n"
             "FROM (\n"
@@ -1653,9 +1651,9 @@ def build_disease_surveillance_questions(session: str, db_id: int, card_ids_by_n
             "    UNION ALL\n"
             "    SELECT cur_start FROM bounds\n"
             ") p\n"
-            "LEFT JOIN gold.disease_surveillance_events e\n"
+            "LEFT JOIN gold.fact_disease_event e\n"
             "    ON e.visit_date BETWEEN p.period_start AND DATE_ADD(p.period_start, INTERVAL 6 DAY)\n"
-            f"    AND e.icd10 IN (SELECT icd10 FROM gold.dangerous_disease_icd10_map WHERE disease_id = {disease_id})\n"
+            f"    AND e.icd10 IN (SELECT icd10 FROM gold.bridge_dangerous_disease_icd10 WHERE disease_id = {disease_id})\n"
             "GROUP BY p.period_start\n"
             "ORDER BY p.period_start",
             f"This epi-week's {name_en} case count vs the epi-week before -- a Metabase 'trend' card so it "
@@ -1667,29 +1665,29 @@ def build_disease_surveillance_questions(session: str, db_id: int, card_ids_by_n
 
 def build_revenue_questions(session: str, db_id: int, card_ids_by_name: dict[str, int]) -> None:
     """Creates every card for Dashboard OPD's "รายได้" tab (and the one
-    KPI reused on "ภาพรวม" -- see DASHBOARDS). gold.revenue_by_payor_opd
-    is a monthly snapshot (see pipeline/sql/gold/20_*), not a per-row
+    KPI reused on "ภาพรวม" -- see DASHBOARDS). gold.fact_revenue_by_payor (OPD)
+    is a monthly snapshot (see pipeline/sql/gold/44_*), not a per-row
     log, so every card here is self-contained over report_month -- no
     fiscal_year/date_range wiring needed, same reasoning as the 506
     ranking table and the 13 disease trend cards being left unfiltered.
-    gold.revenue_by_payor_ipd exists (same shape) but intentionally has
+    the IPD rows of gold.fact_revenue_by_payor exists (same shape) but intentionally has
     no card here -- OPD-only per explicit requirement.
     """
-    latest_month_sql = "(SELECT MAX(report_month) FROM gold.revenue_by_payor_opd)"
+    latest_month_sql = "(SELECT MAX(report_month) FROM gold.agg_revenue_monthly WHERE care_type = 'OPD')"
 
     card_ids_by_name["รายได้รวมเดือนล่าสุด (OPD)"] = create_question(
         session, db_id, "รายได้รวมเดือนล่าสุด (OPD)", "scalar",
-        "SELECT SUM(total_revenue) AS total_revenue\n"
-        "FROM gold.revenue_by_payor_opd\n"
-        f"WHERE report_month = {latest_month_sql}",
-        "Total OPD revenue across every payor in the latest month present in gold.revenue_by_payor_opd.",
+        "SELECT CAST(SUM(total_revenue) AS DECIMAL(14,2)) AS total_revenue\n"
+        "FROM gold.agg_revenue_monthly\n"
+        f"WHERE care_type = 'OPD' AND report_month = {latest_month_sql}",
+        "Total OPD revenue across every payor in the latest month present in gold.fact_revenue_by_payor (OPD).",
     )
     card_ids_by_name["จำนวนผู้ป่วยรวมเดือนล่าสุด (OPD)"] = create_question(
         session, db_id, "จำนวนผู้ป่วยรวมเดือนล่าสุด (OPD)", "scalar",
-        "SELECT SUM(patient_count) AS total_patients\n"
-        "FROM gold.revenue_by_payor_opd\n"
-        f"WHERE report_month = {latest_month_sql}",
-        "Total OPD patient count across every payor in the latest month present in gold.revenue_by_payor_opd.",
+        "SELECT CAST(SUM(patient_count) AS SIGNED) AS total_patients\n"
+        "FROM gold.agg_revenue_monthly\n"
+        f"WHERE care_type = 'OPD' AND report_month = {latest_month_sql}",
+        "Total OPD patient count across every payor in the latest month present in gold.fact_revenue_by_payor (OPD).",
     )
 
     VIZ_SETTINGS["แนวโน้มรายได้รายเดือน (12 เดือน)"] = {
@@ -1697,11 +1695,11 @@ def build_revenue_questions(session: str, db_id: int, card_ids_by_name: dict[str
     }
     card_ids_by_name["แนวโน้มรายได้รายเดือน (12 เดือน)"] = create_question(
         session, db_id, "แนวโน้มรายได้รายเดือน (12 เดือน)", "line",
-        "SELECT report_month, SUM(total_revenue) AS total_revenue\n"
-        "FROM gold.revenue_by_payor_opd\n"
-        "GROUP BY report_month\n"
+        "SELECT report_month, total_revenue\n"
+        "FROM gold.agg_revenue_monthly\n"
+        "WHERE care_type = 'OPD'\n"
         "ORDER BY report_month",
-        "Total OPD revenue per month, every month present in gold.revenue_by_payor_opd.",
+        "Total OPD revenue per month, every month present in gold.fact_revenue_by_payor (OPD).",
     )
 
     VIZ_SETTINGS["รายได้แยกตามสิทธิการรักษา รายเดือน"] = {
@@ -1711,7 +1709,8 @@ def build_revenue_questions(session: str, db_id: int, card_ids_by_name: dict[str
     card_ids_by_name["รายได้แยกตามสิทธิการรักษา รายเดือน"] = create_question(
         session, db_id, "รายได้แยกตามสิทธิการรักษา รายเดือน", "bar",
         "SELECT report_month, payor_name, SUM(total_revenue) AS total_revenue\n"
-        "FROM gold.revenue_by_payor_opd\n"
+        "FROM gold.fact_revenue_by_payor\n"
+        "WHERE care_type = 'OPD'\n"
         "GROUP BY report_month, payor_name\n"
         "ORDER BY report_month, payor_name",
         "OPD revenue per month, stacked by payor (สิทธิการรักษา).",
@@ -1724,14 +1723,14 @@ def build_revenue_questions(session: str, db_id: int, card_ids_by_name: dict[str
         "),\n"
         "cur AS (\n"
         "    SELECT r.payor_name, SUM(r.total_revenue) AS revenue\n"
-        "    FROM gold.revenue_by_payor_opd r, bounds b\n"
-        "    WHERE r.report_month = b.cur_month\n"
+        "    FROM gold.fact_revenue_by_payor r, bounds b\n"
+        "    WHERE r.care_type = 'OPD' AND r.report_month = b.cur_month\n"
         "    GROUP BY r.payor_name\n"
         "),\n"
         "prev AS (\n"
         "    SELECT r.payor_name, SUM(r.total_revenue) AS revenue\n"
-        "    FROM gold.revenue_by_payor_opd r, bounds b\n"
-        "    WHERE r.report_month = DATE_SUB(b.cur_month, INTERVAL 1 MONTH)\n"
+        "    FROM gold.fact_revenue_by_payor r, bounds b\n"
+        "    WHERE r.care_type = 'OPD' AND r.report_month = DATE_SUB(b.cur_month, INTERVAL 1 MONTH)\n"
         "    GROUP BY r.payor_name\n"
         "),\n"
         "ranked AS (\n"
@@ -1757,25 +1756,25 @@ def build_visitor_profile_questions(session: str, db_id: int, card_ids_by_name: 
     card by explicit choice: the OPD export has none, and the appointment
     list only covers about half of OPD patients.
 
-    "New patient" = first visit found anywhere in gold.outpatientstatistics
+    "New patient" = first visit found anywhere in gold.fact_opd_visit
     (computed before the filters apply), so the data's earliest months
     overstate it. The filtered table is never aliased -- the date Field
     Filter substitutes its fully-qualified column name.
     """
-    op_date = get_field_id(session, db_id, "outpatientstatistics", "date")
+    op_date = get_field_id(session, db_id, "fact_opd_visit", "date")
 
     def base(both: bool = True) -> str:
         return (
             "base AS (\n"
-            "    SELECT hn, age, payor, icd10, problem, `date` AS visit_date\n"
-            "    FROM gold.outpatientstatistics\n"
+            "    SELECT hn, age, payor, icd10, opd_problem AS problem, `date` AS visit_date\n"
+            "    FROM gold.fact_opd_visit LEFT JOIN gold.dim_diagnosis USING (icd10)\n"
             "    WHERE 1=1\n"
             "    [[AND fiscal_year = {{fiscal_year}}]]\n"
             + ("    [[AND {{date_range}}]]\n" if both else "")
             + ")"
         )
 
-    firsts = "firsts AS (SELECT hn, MIN(`date`) AS first_date FROM gold.outpatientstatistics GROUP BY hn)"
+    firsts = "firsts AS (SELECT hn, first_opd_visit_date AS first_date FROM gold.dim_patient)"
 
     def make(name, display, sql, description, both=True):
         tags = {"fiscal_year": _fy_tag()}
@@ -1864,7 +1863,7 @@ IPD_BEDS = 60
 
 
 def build_ipd_questions(session: str, db_id: int, card_ids_by_name: dict[str, int]) -> None:
-    """Every card on "IPD Dashboard". Period metrics walk gold.calendar, so a
+    """Every card on "IPD Dashboard". Period metrics walk gold.dim_date, so a
     day with no admission still counts towards occupancy, and the shared
     ปีงบประมาณ/กรองระหว่างวัน filters bind to the calendar's own columns. A
     patient occupies a bed on a day if admitted on or before it and not yet
@@ -1874,37 +1873,48 @@ def build_ipd_questions(session: str, db_id: int, card_ids_by_name: dict[str, in
     No per-ward card: the exports carry only bed codes, with no list mapping
     beds to wards.
     """
-    cal_date = get_field_id(session, db_id, "calendar", "date")
+    cal_date = get_field_id(session, db_id, "dim_date", "date")
+    census_date = get_field_id(session, db_id, "agg_ipd_census_daily", "date")
     stays = (
         "stays AS (\n"
         "    SELECT w.an, w.hn, w.date AS admit_date, x.discharged_date,\n"
-        "        w.age, w.payor, w.nationality, w.icd10, w.problem\n"
-        "    FROM gold.patient_on_wards w\n"
-        "    LEFT JOIN gold.discharged_patient_list x ON x.an = w.an\n"
+        "        w.age, w.payor, w.nationality, w.icd10, g.ipd_problem AS problem\n"
+        "    FROM gold.fact_ipd_admission w\n"
+        "    LEFT JOIN gold.fact_ipd_discharge x ON x.an = w.an\n"
+        "    LEFT JOIN gold.dim_diagnosis g ON g.icd10 = w.icd10\n"
         ")"
     )
     in_data = (
-        "`date` >= (SELECT MIN(`date`) FROM gold.patient_on_wards)\n"
+        "`date` >= (SELECT MIN(`date`) FROM gold.fact_ipd_admission)\n"
         "      AND `date` <= (SELECT GREATEST(MAX(admitted_date), MAX(discharged_date))\n"
-        "                     FROM gold.discharged_patient_list)"
+        "                     FROM gold.fact_ipd_discharge)"
     )
 
     def days(dated: bool = True) -> str:
         return (
             "days AS (\n"
-            "    SELECT `date` AS d FROM gold.calendar\n"
+            "    SELECT `date` AS d FROM gold.dim_date\n"
             f"    WHERE {in_data}\n"
             "    [[AND fiscal_year = {{fiscal_year}}]]\n"
             + ("    [[AND {{date_range}}]]\n" if dated else "")
             + ")"
         )
 
-    def make(name, display, sql, description, viz=None, filters="both"):
+    def census(dated: bool = True) -> str:
+        """FROM/WHERE over the daily census (already limited to days with data)."""
+        return (
+            "FROM gold.agg_ipd_census_daily\n"
+            "WHERE 1=1\n"
+            "[[AND fiscal_year = {{fiscal_year}}]]"
+            + ("\n[[AND {{date_range}}]]" if dated else "")
+        )
+
+    def make(name, display, sql, description, viz=None, filters="both", date_field=None):
         tags = {}
         if filters:
             tags["fiscal_year"] = _fy_tag()
         if filters == "both":
-            tags["date_range"] = _dr_tag("date_range", cal_date)
+            tags["date_range"] = _dr_tag("date_range", date_field or cal_date)
         if viz:
             VIZ_SETTINGS[name] = viz
         card_ids_by_name[name] = create_question(
@@ -1914,7 +1924,7 @@ def build_ipd_questions(session: str, db_id: int, card_ids_by_name: dict[str, in
     admitted = f"WITH {stays},\n{days()},\nadm AS (SELECT s.* FROM stays s JOIN days d ON s.admit_date = d.d)"
     discharged = (
         f"WITH {days()},\n"
-        "dc AS (SELECT x.* FROM gold.discharged_patient_list x JOIN days d ON x.discharged_date = d.d)"
+        "dc AS (SELECT x.* FROM gold.fact_ipd_discharge x JOIN days d ON x.discharged_date = d.d)"
     )
 
     def readmit_rate(table: str) -> str:
@@ -1922,7 +1932,7 @@ def build_ipd_questions(session: str, db_id: int, card_ids_by_name: dict[str, in
             f"WITH {days()}\n"
             "SELECT ROUND(100 *\n"
             f"    (SELECT COUNT(*) FROM gold.{table} r JOIN days d ON r.last_discharge_date = d.d)\n"
-            "    / NULLIF((SELECT COUNT(*) FROM gold.discharged_patient_list x\n"
+            "    / NULLIF((SELECT COUNT(*) FROM gold.fact_ipd_discharge x\n"
             "              JOIN days d ON x.discharged_date = d.d), 0), 2) AS readmit_pct"
         )
 
@@ -1931,40 +1941,35 @@ def build_ipd_questions(session: str, db_id: int, card_ids_by_name: dict[str, in
          f"SELECT COUNT(DISTINCT s.an) AS inpatients FROM days d JOIN stays s ON {occupied}",
          "Admissions that occupied a bed at any time in the selected period.")
     make("ผู้ป่วยรับใหม่ (IPD)", "scalar",
-         f"{admitted}\nSELECT COUNT(*) AS admissions FROM adm",
-         "Admissions in the selected period.")
+         f"SELECT CAST(COALESCE(SUM(admissions), 0) AS SIGNED) AS admissions\n{census()}",
+         "Admissions in the selected period.", date_field=census_date)
     make("ผู้ป่วยจำหน่าย (IPD)", "scalar",
-         f"{discharged}\nSELECT COUNT(*) AS discharges FROM dc",
-         "Discharges in the selected period.")
+         f"SELECT CAST(COALESCE(SUM(discharges), 0) AS SIGNED) AS discharges\n{census()}",
+         "Discharges in the selected period.", date_field=census_date)
     make("อัตราครองเตียง % (IPD)", "scalar",
-         f"WITH {stays},\n{days()}\n"
-         f"SELECT ROUND(100 * COUNT(s.an) / NULLIF({IPD_BEDS} * COUNT(DISTINCT d.d), 0), 1) AS occupancy_pct\n"
-         f"FROM days d LEFT JOIN stays s ON {occupied}",
-         f"Patient-days divided by {IPD_BEDS} beds times the days in the selected period.")
+         f"SELECT ROUND(100 * SUM(occupied_beds) / NULLIF({IPD_BEDS} * COUNT(*), 0), 1) AS occupancy_pct\n"
+         f"{census()}",
+         f"Patient-days divided by {IPD_BEDS} beds times the days in the selected period.",
+         date_field=census_date)
     make("วันนอนเฉลี่ย (IPD)", "scalar",
          f"{discharged}\nSELECT ROUND(AVG(los), 2) AS average_los FROM dc",
          "Average length of stay of patients discharged in the selected period.")
-    make("อัตรากลับมานอนซ้ำใน 24 ชม. % (IPD)", "scalar", readmit_rate("readmit_24hr"),
+    make("อัตรากลับมานอนซ้ำใน 24 ชม. % (IPD)", "scalar", readmit_rate("fact_readmit_24hr"),
          "24-hour readmissions per 100 discharges, dated by the previous discharge.")
-    make("อัตรากลับมานอนซ้ำใน 28 วัน % (IPD)", "scalar", readmit_rate("readmit_28day"),
+    make("อัตรากลับมานอนซ้ำใน 28 วัน % (IPD)", "scalar", readmit_rate("fact_readmit_28day"),
          "28-day readmissions per 100 discharges, dated by the previous discharge.")
 
     make("แนวโน้มผู้ป่วยรับใหม่และจำหน่าย (12 เดือน)", "combo",
-         f"WITH {stays},\n"
-         "days AS (\n"
-         "    SELECT `date` AS d FROM gold.calendar\n"
-         f"    WHERE {in_data}\n"
-         "),\n"
-         "months AS (\n"
-         "    SELECT DATE_FORMAT(d, '%Y-%m') AS m, MAX(d) AS last_day FROM days\n"
+         "WITH months AS (\n"
+         "    SELECT DATE_FORMAT(`date`, '%Y-%m') AS m, MAX(`date`) AS last_day,\n"
+         "        CAST(SUM(admissions) AS SIGNED) AS admitted, CAST(SUM(discharges) AS SIGNED) AS discharged\n"
+         "    FROM gold.agg_ipd_census_daily\n"
          "    GROUP BY m ORDER BY m DESC LIMIT 12\n"
          ")\n"
-         "SELECT m AS `เดือน`,\n"
-         "    (SELECT COUNT(*) FROM stays s WHERE DATE_FORMAT(s.admit_date, '%Y-%m') = m) AS `รับใหม่`,\n"
-         "    (SELECT COUNT(*) FROM stays s WHERE DATE_FORMAT(s.discharged_date, '%Y-%m') = m) AS `จำหน่าย`,\n"
-         "    (SELECT COUNT(*) FROM stays s WHERE s.admit_date <= last_day\n"
-         "        AND (s.discharged_date IS NULL OR s.discharged_date > last_day)) AS `ผู้ป่วยในปัจจุบัน`\n"
-         "FROM months ORDER BY m",
+         "SELECT m AS `เดือน`, admitted AS `รับใหม่`, discharged AS `จำหน่าย`,\n"
+         "    c.occupied_beds AS `ผู้ป่วยในปัจจุบัน`\n"
+         "FROM months JOIN gold.agg_ipd_census_daily c ON c.`date` = last_day\n"
+         "ORDER BY m",
          "Admissions and discharges per month (bars) and patients still in a bed at month end (line), "
          "for the last 12 months of data.",
          viz={
@@ -1978,10 +1983,9 @@ def build_ipd_questions(session: str, db_id: int, card_ids_by_name: dict[str, in
          }, filters=None)
 
     make("อัตราครองเตียงรายเดือน % (IPD)", "line",
-         f"WITH {stays},\n{days(dated=False)}\n"
-         "SELECT DATE_FORMAT(d.d, '%Y-%m') AS `เดือน`,\n"
-         f"    ROUND(100 * COUNT(s.an) / ({IPD_BEDS} * COUNT(DISTINCT d.d)), 1) AS `อัตราครองเตียง`\n"
-         f"FROM days d LEFT JOIN stays s ON {occupied}\n"
+         "SELECT DATE_FORMAT(`date`, '%Y-%m') AS `เดือน`,\n"
+         f"    ROUND(100 * SUM(occupied_beds) / ({IPD_BEDS} * COUNT(*)), 1) AS `อัตราครองเตียง`\n"
+         f"{census(dated=False)}\n"
          "GROUP BY `เดือน` ORDER BY `เดือน`",
          f"Monthly patient-days over {IPD_BEDS} beds. Follows ปีงบประมาณ only.",
          viz={"graph.dimensions": ["เดือน"], "graph.metrics": ["อัตราครองเตียง"],
@@ -2010,12 +2014,11 @@ def build_ipd_questions(session: str, db_id: int, card_ids_by_name: dict[str, in
          viz={"graph.dimensions": ["กลุ่มอายุ"], "graph.metrics": ["จำนวนผู้ป่วย"],
               "graph.x_axis.scale": "ordinal"})
     make("ผู้ป่วยในตามเพศ (IPD)", "pie",
-         f"{admitted},\n"
-         "sexes AS (SELECT hn, MAX(sex) AS sex FROM gold.discharged_patient_list GROUP BY hn)\n"
+         f"{admitted}\n"
          "SELECT CASE x.sex WHEN 'M' THEN 'ชาย' WHEN 'F' THEN 'หญิง' ELSE 'ไม่ทราบ' END AS `เพศ`,\n"
          "    COUNT(DISTINCT a.hn) AS `จำนวนผู้ป่วย`\n"
-         "FROM adm a LEFT JOIN sexes x ON x.hn = a.hn GROUP BY `เพศ`",
-         "Unique patients by sex, taken from the discharge list.")
+         "FROM adm a LEFT JOIN gold.dim_patient x ON x.hn = a.hn GROUP BY `เพศ`",
+         "Unique patients by sex (dim_patient, taken from the discharge list).")
     make("ผู้ป่วยในตามสิทธิการรักษา (IPD)", "row",
          f"{admitted}\n"
          "SELECT payor AS `สิทธิการรักษา`, COUNT(*) AS `จำนวนครั้ง` FROM adm\n"
@@ -2039,7 +2042,7 @@ def build_ipd_questions(session: str, db_id: int, card_ids_by_name: dict[str, in
     make("สถานะการจำหน่ายรายเดือน (IPD)", "bar",
          f"WITH {days(dated=False)}\n"
          "SELECT DATE_FORMAT(x.discharged_date, '%Y-%m') AS `เดือน`, x.medical_dc AS `สถานะ`, COUNT(*) AS `จำนวน`\n"
-         "FROM gold.discharged_patient_list x JOIN days d ON x.discharged_date = d.d\n"
+         "FROM gold.fact_ipd_discharge x JOIN days d ON x.discharged_date = d.d\n"
          "GROUP BY `เดือน`, `สถานะ` ORDER BY `เดือน`, `สถานะ`",
          "Discharge outcome per month. Follows ปีงบประมาณ only.",
          viz={"graph.dimensions": ["เดือน", "สถานะ"], "graph.metrics": ["จำนวน"],
@@ -2048,29 +2051,34 @@ def build_ipd_questions(session: str, db_id: int, card_ids_by_name: dict[str, in
          f"WITH {days(dated=False)},\n"
          "months AS (SELECT DISTINCT DATE_FORMAT(d, '%Y-%m') AS m FROM days)\n"
          "SELECT m AS `เดือน`,\n"
-         "    (SELECT COUNT(*) FROM gold.readmit_24hr r WHERE DATE_FORMAT(r.last_discharge_date, '%Y-%m') = m) AS `ใน 24 ชม.`,\n"
-         "    (SELECT COUNT(*) FROM gold.readmit_28day r WHERE DATE_FORMAT(r.last_discharge_date, '%Y-%m') = m) AS `ใน 28 วัน`\n"
+         "    (SELECT COUNT(*) FROM gold.fact_readmit_24hr r WHERE DATE_FORMAT(r.last_discharge_date, '%Y-%m') = m) AS `ใน 24 ชม.`,\n"
+         "    (SELECT COUNT(*) FROM gold.fact_readmit_28day r WHERE DATE_FORMAT(r.last_discharge_date, '%Y-%m') = m) AS `ใน 28 วัน`\n"
          "FROM months ORDER BY m",
          "Readmissions per month of the previous discharge. Follows ปีงบประมาณ only.",
          viz={"graph.dimensions": ["เดือน"], "graph.metrics": ["ใน 24 ชม.", "ใน 28 วัน"],
               "graph.x_axis.scale": "ordinal"}, filters="fy")
 
-    table = "gold.revenue_by_payor_ipd"
-    latest = f"(SELECT MAX(report_month) FROM {table})"
+    monthly = "gold.agg_revenue_monthly"
+    ipd_only = "care_type = 'IPD'"
+    latest = f"(SELECT MAX(report_month) FROM {monthly} WHERE {ipd_only})"
+    table = "gold.fact_revenue_by_payor"
     make("รายได้รวมเดือนล่าสุด (IPD)", "scalar",
-         f"SELECT SUM(total_revenue) AS total_revenue FROM {table} WHERE report_month = {latest}",
+         f"SELECT CAST(SUM(total_revenue) AS DECIMAL(14,2)) AS total_revenue FROM {monthly} "
+         f"WHERE {ipd_only} AND report_month = {latest}",
          "IPD revenue across every payor in the latest revenue month.", filters=None)
     make("จำนวนผู้ป่วยรวมเดือนล่าสุด (IPD)", "scalar",
-         f"SELECT SUM(patient_count) AS total_patients FROM {table} WHERE report_month = {latest}",
+         f"SELECT CAST(SUM(patient_count) AS SIGNED) AS total_patients FROM {monthly} "
+         f"WHERE {ipd_only} AND report_month = {latest}",
          "Patient count in the latest IPD revenue month.", filters=None)
     make("แนวโน้มรายได้รายเดือน IPD (12 เดือน)", "line",
-         f"SELECT report_month, SUM(total_revenue) AS total_revenue FROM {table}\n"
-         f"WHERE report_month > DATE_SUB({latest}, INTERVAL 12 MONTH)\n"
-         "GROUP BY report_month ORDER BY report_month",
+         f"SELECT report_month, total_revenue FROM {monthly}\n"
+         f"WHERE {ipd_only} AND report_month > DATE_SUB({latest}, INTERVAL 12 MONTH)\n"
+         "ORDER BY report_month",
          "IPD revenue per month.",
          viz={"graph.dimensions": ["report_month"], "graph.metrics": ["total_revenue"]}, filters=None)
     make("รายได้ IPD แยกตามสิทธิการรักษา รายเดือน", "bar",
          f"SELECT report_month, payor_name, SUM(total_revenue) AS total_revenue FROM {table}\n"
+         f"WHERE {ipd_only}\n"
          "GROUP BY report_month, payor_name ORDER BY report_month, payor_name",
          "IPD revenue per month, stacked by payor.",
          viz={"graph.dimensions": ["report_month", "payor_name"], "graph.metrics": ["total_revenue"],
@@ -2078,11 +2086,11 @@ def build_ipd_questions(session: str, db_id: int, card_ids_by_name: dict[str, in
     make("อันดับสิทธิการรักษาตามรายได้ IPD (เดือนนี้เทียบเดือนก่อน)", "table",
          "WITH cur AS (\n"
          f"    SELECT payor_name, SUM(total_revenue) AS revenue FROM {table}\n"
-         f"    WHERE report_month = {latest} GROUP BY payor_name\n"
+         f"    WHERE {ipd_only} AND report_month = {latest} GROUP BY payor_name\n"
          "),\n"
          "prev AS (\n"
          f"    SELECT payor_name, SUM(total_revenue) AS revenue FROM {table}\n"
-         f"    WHERE report_month = DATE_SUB({latest}, INTERVAL 1 MONTH) GROUP BY payor_name\n"
+         f"    WHERE {ipd_only} AND report_month = DATE_SUB({latest}, INTERVAL 1 MONTH) GROUP BY payor_name\n"
          "),\n"
          "ranked AS (\n"
          "    SELECT c.payor_name, c.revenue AS cur_revenue,\n"
@@ -2317,8 +2325,8 @@ def main() -> None:
             continue
         card_ids_by_name[question_name] = create_question(session, db_id, question_name, display, sql, description)
 
-    opd_tags, opd_params = build_month_filter("opd_month", get_field_id(session, db_id, "outpatientstatistics", "date"))
-    ipd_tags, ipd_params = build_month_filter("ipd_month", get_field_id(session, db_id, "patient_on_wards", "date"))
+    opd_tags, opd_params = build_month_filter("opd_month", get_field_id(session, db_id, "fact_opd_visit", "date"))
+    ipd_tags, ipd_params = build_month_filter("ipd_month", get_field_id(session, db_id, "fact_ipd_admission", "date"))
     opd_tags["fiscal_year"] = _fy_tag()
     ipd_tags["fiscal_year"] = _fy_tag()
     card_ids_by_name[ICD10_RANK_OPD_NAME] = create_question(
