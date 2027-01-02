@@ -17,9 +17,8 @@
     hospital activity.
 
     After extracting this archive on the production machine:
-      1. copy data_platform/.env.example to data_platform/.env
-      2. fill in real secrets
-      3. set ENVIRONMENT=production in that file (do this before
+      1. copy .env.example to .env
+      2. set ENVIRONMENT=production in that file (do this before
          anything else -- it's what mock_data/_env_guard.py checks,
          though mock_data/ won't even be present to run)
 
@@ -76,6 +75,5 @@ Write-Host "Done: $OutputZip"
 Write-Host "Verified: no mock_data/ directory in the archive."
 Write-Host ""
 Write-Host "On the production machine, after extracting:"
-Write-Host "  1. copy data_platform/.env.example to data_platform/.env"
-Write-Host "  2. fill in real secrets"
-Write-Host "  3. set ENVIRONMENT=production in that file"
+Write-Host "  1. copy .env.example to .env"
+Write-Host "  2. set ENVIRONMENT=production in that file"

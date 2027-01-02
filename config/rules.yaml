@@ -31,10 +31,11 @@
 #
 # requires_report_month: true -- this rule's source file is a monthly
 # snapshot export with NO date column of its own (revenuebypayoropd/ipd
-# are the only examples so far). upload-web requires an explicit month
-# (picked by whoever uploads it, not parsed from a filename) and writes
-# it into the manifest as "report_month" before the pair is stored; the
-# pipeline then carries it through as bronze's _report_month metadata
+# are the only examples so far). The upload page (kmch-admin) requires a
+# month (filled in from the file name when it has one, e.g. _2026-11, and
+# editable by whoever uploads it) and writes it into the manifest as
+# "report_month" before the pair is stored; the kmch-bi pipeline then
+# carries it through as bronze's _report_month metadata
 # column into silver/gold. Omit this key (or leave it false) for any
 # rule whose rows already carry their own date/timestamp column.
 policy:

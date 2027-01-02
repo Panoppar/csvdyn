@@ -304,13 +304,13 @@ part of the trust boundary, and the question of whether to add a
 server-side pepper/key (reversing part of A4) should be revisited at that
 point. None of that is decided or implemented here.
 
-**Update: Phase 2 now exists**, in [`data_platform/`](data_platform/) --
-a separate server-side deployment (upload web page -> SeaweedFS ->
-MySQL bronze/silver/gold -> Metabase), built exactly on the chokepoint
-and controller/presenter split described above. It never runs on an end
-user's machine and never changes anything about Phase 1 itself. See
-[`data_platform/README.md`](data_platform/README.md) for its own
-architecture and threat-model notes (server-side re-validation of every
-upload, least-privilege database users, and an explicit "what this
-prototype does not solve" list -- its upload authentication in
-particular is a placeholder shared secret, not real per-user auth).
+**Update: Phase 2 now exists, outside this repository.** Staff upload
+csvdyn's output (the `.processed.csv` + `.manifest.json` pair) through
+the web page [kmch-admin](https://github.com/Panoppar/kmch-admin)
+(per-user sign-in, audit log), which re-checks every pair and lands it
+in the [kmch-bi](https://github.com/Panoppar/kmch-bi) warehouse, where
+the pipeline checks it again before loading. Neither runs on an end
+user's machine, and neither changes anything about Phase 1: csvdyn
+itself still has no upload code and never opens a network connection.
+The earlier in-repo prototype (`data_platform/`, with a shared-secret
+upload page) was removed; it is kept at the tag `data-platform-final`.

@@ -67,18 +67,28 @@ See [build_windows.ps1](build_windows.ps1) and
 
 ## Keeping mock data out of production
 
-`mock_data/`'s scripts generate and upload fictional hospital data --
-useful for local dev/demos, but it must never reach a machine holding
-real patient data. Two layers enforce this:
+`mock_data/`'s scripts generate fictional hospital data -- useful for
+local dev/demos, but it must never reach a machine holding real patient
+data. Two layers enforce this:
 
-- `data_platform/.env`'s `ENVIRONMENT` setting: every mock-data script
-  (`generate_mock_data.py`, `process_and_upload_all.py`,
-  `process_and_upload_batch.py`) hard-refuses to run at all when it's
-  `production` (see `mock_data/_env_guard.py`).
+- The `ENVIRONMENT` setting in this repository's `.env` (copy
+  `.env.example`; gitignored): `generate_mock_data.py` hard-refuses to
+  run at all when it's `production` (see `mock_data/_env_guard.py`).
 - [package_for_production.ps1](package_for_production.ps1): builds a
   deployable archive via `git archive` with `mock_data/` excluded
   entirely, not just blocked at runtime. Use this (not a manual
   copy/zip) when packaging this repo for a production machine.
+
+## Where the output goes
+
+csvdyn stops at files on the user's own disk. Staff upload each
+`.processed.csv` + `.manifest.json` pair through the web page
+[kmch-admin](https://github.com/Panoppar/kmch-admin), which lands it in
+the [kmch-bi](https://github.com/Panoppar/kmch-bi) data warehouse
+(pipeline and Metabase dashboards). `config/rules.yaml` here is the one
+source of truth for both: kmch-admin and kmch-bi read it to recognise
+and re-check each report. The old in-repo web platform (`data_platform/`)
+was removed; it is kept at the tag `data-platform-final`.
 
 ## Design notes worth knowing before touching the code
 

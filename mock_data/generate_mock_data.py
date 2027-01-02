@@ -144,8 +144,8 @@ OPD_ICD10 = [
     ("F32.9", "Major depressive disorder, single episode, unspecified", 1),
     ("G43.9", "Migraine, unspecified", 2),
     # One representative ICD-10 code per dangerous communicable disease
-    # (Communicable Disease Act B.E. 2558, see data_platform/pipeline/sql/
-    # gold/17_dangerous_disease_13_map.sql) that actually has a code
+    # (Communicable Disease Act B.E. 2558, see kmch-bi's dangerous-disease
+    # reference table) that actually has a code
     # assigned in Thailand's coding system -- 3 of the 13 (Nipah, Hendra,
     # XDR-TB) genuinely have none, so they're correctly left out here too
     # and will always read 0 on the dashboard's 13-disease trend tab.
@@ -829,9 +829,9 @@ def write_revenue_by_payor():
     """revenuebypayoropd.csv / revenuebypayoripd.csv: a monthly export of
     patient count + revenue per payor. Real exports arrive one month at a
     time, named e.g. revenuebypayoropd_2026-11.csv -- the month itself is
-    NOT read from this filename (see upload-web's month field); it's only
-    there so process_and_upload_revenue.py can tell each mock file apart
-    and pick the right month to type into that field.
+    used by the upload page (kmch-admin) only to pre-fill its month field,
+    which whoever uploads can change; each mock file is named this way so
+    the right month is filled in.
 
     Scaled against each month's actual OPD visit / IPD admission counts
     (not independent random noise) so a dip in real visits shows up as a

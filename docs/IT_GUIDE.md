@@ -8,7 +8,8 @@ end-user Windows machines.
 csvdyn converts a CSV export (currently: appointment lists) into a
 de-identified-looking CSV plus a metadata manifest, entirely on the
 user's own machine. **It never connects to any network.** It does not
-upload anything -- that is a separate, not-yet-built Phase 2.
+upload anything: staff upload its output files themselves through the
+separate web page kmch-admin (see README, "Where the output goes").
 
 **Important:** the output is hashed but NOT truly anonymous (see
 SECURITY.md). Output files must be handled as personal data under your
