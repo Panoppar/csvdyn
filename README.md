@@ -1,5 +1,9 @@
 # csvdyn (Phase 1)
 
+<!-- kmch-stack:start -->
+> Part of the **KMCH stack**. How the repos fit together: [stack overview](https://github.com/Panoppar/kmch-bi/blob/main/docs/stack.md). Related repos are listed at the end of this page.
+<!-- kmch-stack:end -->
+
 A local-only desktop tool that reads a hospital CSV export, cuts/formats
 columns, and hashes personal-data columns with Argon2id, per the rules in
 `config/rules.yaml`. **Phase 1 has no network access and no upload
@@ -107,3 +111,20 @@ was removed; it is kept at the tag `data-platform-final`.
 - **No new dependency that talks to a network**, ever, in Phase 1. If a
   future dependency transitively pulls one in, that's a problem to flag,
   not silence.
+
+<!-- kmch-stack-repos:start -->
+## Related repositories
+
+Part of the KMCH stack; see the [stack overview](https://github.com/Panoppar/kmch-bi/blob/main/docs/stack.md) for how they fit together, ports and the order to start them in.
+
+| Repo | What |
+|---|---|
+| [KMCH-Screening-PoC](https://github.com/Panoppar/KMCH-Screening-PoC) | Patient screening app (LINE LIFF) and satisfaction survey |
+| [kmch-screening-backend](https://github.com/Panoppar/kmch-screening-backend) | Screening API |
+| [kmch-screening-db](https://github.com/Panoppar/kmch-screening-db) | Screening database migrations (golang-migrate) |
+| [kmch-screening-engine](https://github.com/Panoppar/kmch-screening-engine) | Shared scoring engine and types for the app and the API |
+| [csvdyn](https://github.com/Panoppar/csvdyn) (this repo) | Desktop app that de-identifies hospital CSV exports on the staff PC |
+| [kmch-admin](https://github.com/Panoppar/kmch-admin) | Staff upload page: lands csvdyn output in the warehouse |
+| [kmch-bi](https://github.com/Panoppar/kmch-bi) | Data warehouse (bronze/silver/gold), pipeline and Metabase dashboards |
+| [ML](https://github.com/Panoppar/ML) | Area clustering and priority models on the warehouse |
+<!-- kmch-stack-repos:end -->
