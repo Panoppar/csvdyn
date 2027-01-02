@@ -138,4 +138,5 @@ Part of the KMCH stack; see the [stack overview](https://github.com/Panoppar/kmc
 | [kmch-admin](https://github.com/Panoppar/kmch-admin) | Staff upload page: lands csvdyn output in the warehouse |
 | [kmch-bi](https://github.com/Panoppar/kmch-bi) | Data warehouse (bronze/silver/gold), pipeline and Metabase dashboards |
 | [ML](https://github.com/Panoppar/ML) | Area clustering and priority models on the warehouse |
+| [VM_Hardening](https://github.com/Panoppar/VM_Hardening) (private) | Front door (Caddy + Coraza WAF, HTTPS), monitoring and server hardening |
 <!-- kmch-stack-repos:end -->
