@@ -1,4 +1,4 @@
-# csvdyn (Phase 1)
+# csvdyn
 
 <!-- kmch-stack:start -->
 > Part of the **KMCH stack**. How the repos fit together: [stack overview](https://github.com/Panoppar/kmch-bi/blob/main/docs/stack.md). Related repos are listed at the end of this page.
@@ -6,8 +6,10 @@
 
 A local-only desktop tool that reads a hospital CSV export, cuts/formats
 columns, and hashes personal-data columns with Argon2id, per the rules in
-`config/rules.yaml`. **Phase 1 has no network access and no upload
-step** -- see [SECURITY.md](SECURITY.md) for the full threat model and
+`config/rules.yaml` (17 report types). **It has no network access and no
+upload step**: staff upload its output with the separate web app
+[kmch-admin](https://github.com/Panoppar/kmch-admin), which lands it in the
+kmch-bi warehouse. See [SECURITY.md](SECURITY.md) for the full threat model and
 [docs/IT_GUIDE.md](docs/IT_GUIDE.md) / [docs/USER_GUIDE_TH.md](docs/USER_GUIDE_TH.md)
 for deployment and end-user instructions.
 
@@ -20,7 +22,7 @@ csvdyn/
   transform.py         # applies a matched rule's column actions
   policy.py            # the pre-release policy gate (section "Policy gate" in SECURITY.md)
   output_writer.py     # atomic, collision-safe writes; CSV/manifest/rejects
-  release.py           # release_output() -- the single Phase-2 chokepoint
+  release.py           # release_output() -- the single chokepoint before files are written
   history.py           # local JSON "already converted this file" tracker
   logging_setup.py     # value-free, rotating logging
   controller.py         # orchestrates the full pipeline (no UI code)
@@ -29,9 +31,6 @@ config/
   rules.yaml           # column rules + policy thresholds (read-only at runtime)
 sample_data/
   appointmentlist.csv  # small fixed fixture -- several tests assert its exact contents
-mock_data/
-  generate_mock_data.py # produces realistic multi-month mock hospital data, all 15 file types
-  *.csv                 # its output -- for manual testing/demos/dashboards, NOT test fixtures
 tests/                 # unit + required security tests
 docs/
   IT_GUIDE.md
@@ -54,7 +53,7 @@ python -m venv .venv
 .\.venv\Scripts\python -m pytest tests/ -v
 ```
 
-43 tests, including the required security tests from spec section 6:
+The tests include the required security tests from spec section 6:
 no-plaintext-leak, policy-blocks-all-output-on-failure, no-cell-values-in-logs,
 no-network-connection-ever, and no-pepper/keyring-code-anywhere.
 
@@ -105,12 +104,24 @@ was removed; it is kept at the tag `data-platform-final`.
   is written. Don't remove that re-check as "redundant" -- it is the
   thing that catches a transform bug before it becomes a data leak.
 - **`release_output()` is the only path from "approved data" to "bytes on
-  disk that Phase 2 can see."** Phase 2 upload code should be added after
-  this function, consuming its `ReleasedOutput` return value -- never a
-  raw path.
-- **No new dependency that talks to a network**, ever, in Phase 1. If a
-  future dependency transitively pulls one in, that's a problem to flag,
-  not silence.
+  disk that staff can upload."** Anything that consumes the output must
+  start from its `ReleasedOutput` return value -- never a raw path. Upload
+  itself lives in kmch-admin, not here.
+- **No new dependency that talks to a network**, ever. If a future
+  dependency transitively pulls one in, that's a problem to flag, not
+  silence.
+
+## Branches: main is production, dev has the mock data
+
+- `main` is deployment-ready: the desktop app, its rules, its tests and the
+  small fixed test fixture in `sample_data/` (the tests need it; it is never
+  packaged). CI runs every test on Windows, GUI test included.
+- `dev` is `main` plus `mock_data/`: the generator for realistic
+  multi-month mock exports of all 17 report types, its output, and the
+  `.env` guard that refuses to run it when `ENVIRONMENT=production`. Use it
+  for demos and dashboard testing (see `dev/README.md` there).
+- Work goes to `main` (feature branch → pull request); `main` is merged into
+  `dev`, never the other way. CI fails if `mock_data/` reaches `main`.
 
 <!-- kmch-stack-repos:start -->
 ## Related repositories
@@ -119,7 +130,7 @@ Part of the KMCH stack; see the [stack overview](https://github.com/Panoppar/kmc
 
 | Repo | What |
 |---|---|
-| [KMCH-Screening-PoC](https://github.com/Panoppar/KMCH-Screening-PoC) | Patient screening app (LINE LIFF) and satisfaction survey |
+| [kmch-screening-frontend](https://github.com/Panoppar/kmch-screening-frontend) | Patient screening app (LINE LIFF) and satisfaction survey |
 | [kmch-screening-backend](https://github.com/Panoppar/kmch-screening-backend) | Screening API |
 | [kmch-screening-db](https://github.com/Panoppar/kmch-screening-db) | Screening database migrations (golang-migrate) |
 | [kmch-screening-engine](https://github.com/Panoppar/kmch-screening-engine) | Shared scoring engine and types for the app and the API |

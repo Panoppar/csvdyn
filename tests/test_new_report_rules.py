@@ -352,12 +352,36 @@ def test_every_rule_name_is_unique():
     assert len(names) == len(set(names))
 
 
-def test_no_two_rules_share_the_same_normalized_header():
-    seen = {}
+def test_rules_with_the_same_header_are_told_apart_by_filename():
+    """Two rules may share a header (the OPD and IPD revenue exports do) only
+    if every rule in that group has its own filename_hint and no hint is
+    contained in another, so RuleSet.match can always pick exactly one."""
+    groups = {}
     for rule in RULESET.rules:
-        key = rule.normalized_header_set()
-        assert key not in seen, f"{rule.name} and {seen.get(key)} have identical normalized headers"
-        seen[key] = rule.name
+        groups.setdefault(rule.normalized_header_set(), []).append(rule)
+    for rules in groups.values():
+        if len(rules) == 1:
+            continue
+        names = [r.name for r in rules]
+        hints = [(r.filename_hint or "").lower() for r in rules]
+        assert all(hints), f"{names} share a header, so each needs a filename_hint"
+        for i, a in enumerate(hints):
+            for j, b in enumerate(hints):
+                assert i == j or a not in b, f"filename_hint {a!r} is inside {b!r} ({names})"
+
+
+def test_revenue_exports_route_by_filename():
+    opd = next(r for r in RULESET.rules if r.name == "revenuebypayoropd")
+    header = [c.source for c in opd.columns]
+    assert RULESET.match(header, "revenuebypayoropd_2026-03.csv").name == "revenuebypayoropd"
+    assert RULESET.match(header, "RevenueByPayorIPD_2026-03.csv").name == "revenuebypayoripd"
+
+
+def test_shared_header_without_a_telling_filename_is_refused():
+    opd = next(r for r in RULESET.rules if r.name == "revenuebypayoropd")
+    header = [c.source for c in opd.columns]
+    assert RULESET.match(header) is None
+    assert RULESET.match(header, "revenue_march.csv") is None
 
 
 def test_vn_and_an_shaped_columns_are_sha256_everywhere():

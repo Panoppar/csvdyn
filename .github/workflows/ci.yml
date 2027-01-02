@@ -1,0 +1,28 @@
+name: ci
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+jobs:
+  tests-windows:
+    # Staff run the desktop app on Windows, so the tests (GUI included) run there.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements.lock
+      - run: python -m pip install pytest
+      - run: python -m pytest tests -q
+  main-stays-deployment-ready:
+    if: github.ref == 'refs/heads/main' || github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          bad=0
+          for p in dev mock_data data_platform .env.example; do
+            [ -e "$p" ] && { echo "::error::$p does not belong on main"; bad=1; }
+          done
+          exit $bad

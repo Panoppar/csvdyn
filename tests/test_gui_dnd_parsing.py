@@ -8,13 +8,13 @@ from csvdyn.gui import _parse_dnd_file_list
 
 
 def test_single_windows_path_without_spaces():
-    data = r"C:\Users\PunPun\Desktop\Workspace\KMITL\DocProcessing\sample_data\appointmentlist.csv"
+    data = r"C:\Users\Staff\Desktop\csvdyn\sample_data\appointmentlist.csv"
     assert _parse_dnd_file_list(data) == [data]
 
 
 def test_single_path_with_spaces_is_braced():
-    data = r"{C:\Users\Pun Pun\Documents\my file.csv}"
-    assert _parse_dnd_file_list(data) == [r"C:\Users\Pun Pun\Documents\my file.csv"]
+    data = r"{C:\Users\Some User\Documents\my file.csv}"
+    assert _parse_dnd_file_list(data) == [r"C:\Users\Some User\Documents\my file.csv"]
 
 
 def test_multiple_paths_mixed_braced_and_plain():
